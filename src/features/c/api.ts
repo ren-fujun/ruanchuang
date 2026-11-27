@@ -19,19 +19,28 @@ export interface Bundle {
   items: BundleItem[];
   reason?: string;
 }
+export type AppointmentCategory = "consultation" | "signature" | "academic";
+export type AppointmentBookingMode = "exclusive" | "shareable" | "quick-signing";
+
 export interface Slot {
   id: string;
+  counselorId: string;
   startsAt: string;
   endsAt: string;
   ownerName: string;
   available: boolean;
   full?: boolean;
+  allowQuickSigning?: boolean;
+  quickSigningAvailable?: boolean;
 }
 export interface Appointment {
   id: string;
   version: number;
   status: string;
   topic: string;
+  minutes?: number;
+  category?: AppointmentCategory;
+  bookingMode?: AppointmentBookingMode;
   startsAt: string;
   endsAt: string;
   ownerName: string;

@@ -25,7 +25,7 @@ let report
 try{
   await start();let teacher=await login('chenyuan'),other=await login('sprint-other');const tokens=await Promise.all(students.map(s=>login(s.account)))
   const t=Math.ceil((Date.now()+86400000)/300000)*300000
-  const open=async(offset,length)=>(await call('/appointments/slots',teacher,{startsAt:new Date(t+offset*60000).toISOString(),endsAt:new Date(t+(offset+length)*60000).toISOString()},201)).item
+  const open=async(offset,length,allowQuickSigning=false)=>(await call('/appointments/slots',teacher,{startsAt:new Date(t+offset*60000).toISOString(),endsAt:new Date(t+(offset+length)*60000).toISOString(),allowQuickSigning},201)).item
   const a=await open(0,30),b=await open(60,30)
   const request={slotIds:[a.id,b.id],topic:'虚构测试签字',minutes:5,requestId:crypto.randomUUID()}
   const duplicates=await Promise.all(Array.from({length:8},()=>fetch(base+'/appointments',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${tokens[0]}`},body:JSON.stringify(request)}).then(async r=>{assert([200,201].includes(r.status));return (await r.json()).item.id})))
@@ -66,12 +66,79 @@ try{
   await call('/appointments/batch',teacher,{slotId:prioritySlot.id})
   const prioritized=(await call('/appointments',teacher)).items.find(x=>x.id===priorityItems[1].id)
   assert.equal(prioritized.status,'scheduled');checks++
+  const shared = await open(420, 10, true)
+  const independent = await open(450, 15)
+  const submit = async (student, slot, category, minutes, bookingMode, status = 201) => {
+    const data = await call('/appointments', tokens[student], {
+      slotIds: [slot.id], topic: '短签字与沟通测试', category, minutes, bookingMode, requestId: crypto.randomUUID(),
+    }, status)
+    return data.item
+  }
+  await submit(0, independent, 'signature', 3, 'quick-signing', 400)
+  await submit(0, shared, 'signature', 6, 'quick-signing', 400)
+  await submit(0, shared, 'academic', 10, 'shareable', 400)
+  await submit(0, shared, 'signature', 2.5, 'exclusive', 400)
+  const talk = await submit(0, shared, 'consultation', 10, 'shareable')
+  await call('/appointments/batch', teacher, { slotId: shared.id })
+  const sameStudent = await submit(0, shared, 'signature', 3, 'quick-signing')
+  const privateMeeting = await submit(1, shared, 'academic', 5, 'exclusive')
+  const signs = []
+  for (const student of [2, 3, 4]) {
+    const signing = await submit(student, shared, 'signature', 3, 'quick-signing')
+    signs.push(signing)
+    await call('/appointments/batch', teacher, { slotId: shared.id })
+  }
+  const [publicWindow] = (await call('/appointments/slots', tokens[5])).items.filter(slot => slot.id === shared.id)
+  assert.equal(publicWindow.full, true)
+  assert.equal(publicWindow.quickSigningAvailable, true)
+  assert.equal('studentName' in publicWindow, false)
+  const replacement = await submit(5, shared, 'signature', 3, 'quick-signing')
+  const getAppointments = async () => new Map((await call('/appointments', teacher)).items.map(item => [item.id, item]))
+  await call('/appointments/batch', teacher, { slotId: shared.id })
+  let schedule = await getAppointments()
+  const startsAt = Date.parse(schedule.get(talk.id).startsAt)
+  assert.equal(Date.parse(schedule.get(talk.id).endsAt) - startsAt, 10 * 60000)
+  for (const [index, signing] of signs.entries()) {
+    const placed = schedule.get(signing.id)
+    assert.equal(placed.status, 'scheduled')
+    assert.equal(Date.parse(placed.startsAt), startsAt + index * 3 * 60000)
+    assert.equal(Date.parse(placed.endsAt), startsAt + (index + 1) * 3 * 60000)
+  }
+  for (const item of [sameStudent, privateMeeting, replacement]) assert.equal(schedule.get(item.id).status, 'waitlisted')
+  await call(`/appointments/${signs[1].id}/cancel`, tokens[3], { version: schedule.get(signs[1].id).version })
+  schedule = await getAppointments()
+  assert.equal(schedule.get(replacement.id).status, 'scheduled')
+  assert.equal(Date.parse(schedule.get(replacement.id).startsAt), startsAt + 3 * 60000)
+  assert.equal(schedule.get(talk.id).version, talk.version + 1)
+  const privateWindow = await open(480, 15, true)
+  const privateTalk = await submit(6, privateWindow, 'academic', 10, 'exclusive')
+  await call('/appointments/batch', teacher, { slotId: privateWindow.id })
+  const separateSign = await submit(7, privateWindow, 'signature', 3, 'quick-signing')
+  await call('/appointments/batch', teacher, { slotId: privateWindow.id })
+  schedule = await getAppointments()
+  assert.equal(schedule.get(separateSign.id).startsAt, schedule.get(privateTalk.id).endsAt)
+  assert.equal((await call('/appointments', tokens[2])).items.some(item => item.id === talk.id), false)
+  checks += 21
+  const gapWindow = await open(510, 20, true)
+  const held = await submit(8, gapWindow, 'consultation', 10, 'exclusive')
+  await call('/appointments/batch', teacher, { slotId: gapWindow.id })
+  const laterTalk = await submit(9, gapWindow, 'consultation', 10, 'shareable')
+  await call('/appointments/batch', teacher, { slotId: gapWindow.id })
+  await call(`/appointments/${held.id}/cancel`, tokens[8], {})
+  const overlapFirst = await submit(10, gapWindow, 'signature', 3, 'quick-signing')
+  await call('/appointments/batch', teacher, { slotId: gapWindow.id })
+  const useGap = await submit(11, gapWindow, 'academic', 10, 'exclusive')
+  await call('/appointments/batch', teacher, { slotId: gapWindow.id })
+  schedule = await getAppointments()
+  assert.equal(schedule.get(overlapFirst.id).startsAt, schedule.get(laterTalk.id).startsAt)
+  assert.equal(schedule.get(useGap.id).startsAt, gapWindow.startsAt)
+  checks += 2
   await new Promise(r=>setTimeout(r,100));await stop();await start();teacher=await login('chenyuan');const token=await login(students[0].account)
   assert.equal((await call('/appointments',teacher)).items.filter(x=>x.topic==='虚构测试签字').length,20);checks++
+  assert.equal((await getAppointments()).get(replacement.id).bookingMode, 'quick-signing');checks++
   assert.equal((await call(`/appointments/${own.id}/messages`,token)).items.length,2);checks++
   const saved=JSON.parse(await readFile(file,'utf8'));assert.equal(saved.appointments.filter(x=>x.topic==='虚构测试签字').length,20);checks++
   if(process.argv.includes('--ui')){
-    await open(300,30)
     const {createServer: createVite}=await import('vite'),{chromium}=await import('playwright')
     process.env.PORTAL_API_URL=`http://127.0.0.1:${port}`
     const web=await createVite({configFile:'apps/student/vite.config.mjs',server:{port:await freePort(),open:false}}), teacherWeb=await createVite({configFile:'apps/counselor/vite.config.mjs',server:{port:await freePort(),open:false}});let browser
@@ -79,17 +146,39 @@ try{
       await web.listen();const origin=`http://127.0.0.1:${web.httpServer.address().port}`
       browser=await chromium.launch({channel:'msedge',headless:true})
       const context=await browser.newContext({viewport:{width:390,height:844},recordVideo:{dir:path.join(dir,'video'),size:{width:390,height:844}}})
-      const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message))
-      await page.goto(origin);await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token);await page.goto(origin+'/student/appointments');await page.getByLabel('预约事项').waitFor()
-      await page.getByLabel('预约事项').fill('浏览器签字预约');await page.getByRole('button',{name:'获取事项建议',exact:true}).click()
-      await page.waitForFunction(()=>document.querySelector('input[type=number]')?.value==='5')
-      await page.locator('.c-appointment-slot').last().click();await page.getByRole('button',{name:/提交申请/}).click();await page.getByText('浏览器签字预约',{exact:true}).waitFor()
-      for(const width of [390,412]){await page.setViewportSize({width,height:844});await page.screenshot({path:path.join(dir,`student-${width}.png`),fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'页面横向溢出');checks++}
-      const appointment=(await call('/appointments',token)).items.find(x=>x.topic==='浏览器签字预约')
       await teacherWeb.listen();const teacherOrigin=`http://127.0.0.1:${teacherWeb.httpServer.address().port}`
       const teacherPage=await context.newPage();await teacherPage.goto(teacherOrigin);await teacherPage.evaluate(token=>localStorage.setItem('zhihui_token',token),teacher);await teacherPage.goto(teacherOrigin+'/counselor/appointments');await teacherPage.setViewportSize({width:1440,height:1000})
-      const entry=teacherPage.locator('.c-appointment-entry').filter({hasText:'浏览器签字预约'})
-      await entry.getByLabel('办理截止时间').fill(new Date(t+360*60000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16));await entry.getByRole('button',{name:'确认办理期限',exact:true}).click();await teacherPage.getByText('办理期限已设置',{exact:true}).waitFor()
+      const localInput = at => new Date(at - new Date(at).getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+      const uiStart = t + 600 * 60000
+      const uiEnd = uiStart + 30 * 60000
+      await teacherPage.getByLabel('开始时间').fill(localInput(uiStart))
+      await teacherPage.getByLabel('结束时间').fill(localInput(uiEnd))
+      await teacherPage.getByLabel(/允许穿插签字/).check()
+      await teacherPage.getByRole('button',{name:'开放预约窗口',exact:true}).click()
+      await teacherPage.getByText('预约窗口已开放',{exact:true}).waitFor()
+      const uiWindow = (await call('/appointments/slots',teacher)).items.find(slot => Date.parse(slot.startsAt) === uiStart)
+      assert.equal(uiWindow.allowQuickSigning, true);checks++
+      const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message))
+      await page.goto(origin);await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token);await page.goto(origin+'/student/appointments');await page.getByLabel('预约事项').waitFor()
+      const signingTopic = '浏览器签字预约，预计3分钟'
+      await page.getByLabel('预约事项').fill(signingTopic)
+      await page.getByLabel('预计时长（分钟）').fill('10')
+      await page.getByRole('button',{name:'获取 AI 时长建议',exact:true}).click()
+      const applyAdvice = page.getByRole('button',{name:'采用建议',exact:true})
+      await applyAdvice.waitFor()
+      assert.equal(await page.getByLabel('预计时长（分钟）').inputValue(),'10');checks++
+      await applyAdvice.click()
+      assert.equal(await page.getByLabel('预计时长（分钟）').inputValue(),'3');checks++
+      const clock = at => new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
+      await page.locator('.c-appointment-slot').filter({hasText: `${clock(uiStart)}–${clock(uiEnd)}`}).click()
+      await page.getByLabel(/只需签字或盖章/).check()
+      await page.getByRole('button',{name:/提交申请/}).click();await page.getByText(signingTopic,{exact:true}).waitFor()
+      for(const width of [390,412]){await page.setViewportSize({width,height:844});await page.screenshot({path:path.join(dir,`student-${width}.png`),fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'页面横向溢出');checks++}
+      const appointment=(await call('/appointments',token)).items.find(x=>x.topic===signingTopic)
+      assert.equal(appointment.bookingMode,'quick-signing');checks++
+      await teacherPage.reload()
+      const entry=teacherPage.locator('.c-appointment-entry').filter({hasText:signingTopic})
+      await entry.getByLabel('办理截止时间').fill(localInput(uiEnd));await entry.getByRole('button',{name:'确认办理期限',exact:true}).click();await teacherPage.getByText('办理期限已设置',{exact:true}).waitFor()
       await call('/appointments/batch',teacher,{slotId:appointment.slotId});await teacherPage.reload();await entry.getByLabel('帮扶结果').fill('浏览器验证：已核对材料');await entry.getByRole('button',{name:'完成并记录结果',exact:true}).click();await teacherPage.getByText('帮扶结果已记录',{exact:true}).waitFor()
       await entry.locator('summary').click();await entry.getByLabel('留言',{exact:true}).fill('浏览器老师留言');await entry.getByRole('button',{name:'发送',exact:true}).click();await entry.getByText('留言已发送',{exact:true}).waitFor()
       await teacherPage.screenshot({path:path.join(dir,'counselor.png'),fullPage:true})

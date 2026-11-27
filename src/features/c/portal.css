@@ -353,6 +353,14 @@
 }
 .c-appointments * { box-sizing: border-box; }
 .c-appointments input { max-width: 100%; min-width: 0; }
+.c-appointment-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+.c-appointments .c-choice { padding-block: 2px; }
+.c-appointments .c-choice input { accent-color: var(--primary, #315efb); }
+.c-appointments .c-choice small { margin-top: 3px; color: var(--muted, #65708a); }
 .c-appointment-slot:disabled { opacity: .62; }
 .c-appointment-slot small { color: var(--muted, #65708a); }
 .c-appointment-entry { padding: 12px 0; border-bottom: 1px solid var(--border, #e5e9f0); }
