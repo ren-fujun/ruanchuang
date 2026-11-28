@@ -38,6 +38,8 @@ try {
   assert.equal((await call('/api/trial/feedback',{...feedback,description:'不同内容'},ok.body.token)).status,409)
   assert.equal((await call('/api/trial/feedback',null,ok.body.token)).status,403)
   const staff=(await call('/api/auth/login',{account:'trial-counselor',password:'staff-pass-123'})).body.token
+  assert.equal((await call('/api/ai/llm/fault',{mode:'offline'},staff)).status,404)
+  assert.equal((await call('/api/ai/llm/reset',{},staff)).status,404)
   assert.equal((await call('/api/trial/feedback',null,staff)).status,403)
   const admin=(await call('/api/auth/login',{account:'trial-admin',password:'admin-pass-123'})).body.token
   const academicAdmin=(await call('/api/auth/login',{account:'academic-admin',password:'admin-pass-123'})).body.token

@@ -9,6 +9,10 @@ scripts/ai/out/
 .env
 .env.local
 .env.*.local
+# Secrets may also be stored in provider/environment-specific dotenv files.
+.env.*
+!.env.example
+!.env.*.example
 .DS_Store
 
 dist-portals/

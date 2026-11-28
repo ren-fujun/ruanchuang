@@ -531,6 +531,8 @@ app.post('/api/ai/attribution', requireAuth, requireRole('counselor'), async (re
 
 // 容灾演练开关：模拟大模型超时 / 离线 / 脏 JSON / 5xx，验证自动回退到规则链路
 app.post('/api/ai/llm/fault', requireAuth, requireRole('counselor'), (req, res) => {
+  // Global fault injection must not be available to trial or production users.
+  if (trialMode || process.env.NODE_ENV === 'production') return res.status(404).json({ message: '该服务未启用。' })
   const mode = req.body?.mode ?? null
   try {
     const applied = simulateLlmFault(mode)
@@ -541,6 +543,7 @@ app.post('/api/ai/llm/fault', requireAuth, requireRole('counselor'), (req, res) 
 })
 
 app.post('/api/ai/llm/reset', requireAuth, requireRole('counselor'), (req, res) => {
+  if (trialMode || process.env.NODE_ENV === 'production') return res.status(404).json({ message: '该服务未启用。' })
   res.json({ ok: true, llm: resetLlm() })
 })
 
