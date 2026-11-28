@@ -9,6 +9,7 @@ import { consultationFocus, requestsHuman, immediateDanger } from './consultatio
 import { makeKnowledgeDrafts } from './knowledge-import.js'
 import { answerFromReviewedKnowledge } from './knowledge-answer.js'
 import { officialKnowledge } from './official-knowledge.js'
+import { academicRelationsValid, canAccessAcademicCase, canFollowAcademicCase } from '../academic-relations.js'
 const id = () => crypto.randomUUID(),
   now = () => new Date().toISOString()
 export function mountB(app, { db, save, requireAuth }) {
@@ -78,14 +79,7 @@ export function mountB(app, { db, save, requireAuth }) {
     roles.includes(req.user.role)
       ? next()
       : res.status(403).json({ message: '无权访问此业务' })
-  const visible = (c, u) =>
-    u.role === 'mentor'
-      ? c.mentorId === u.id
-      : u.role === 'counselor'
-        ? c.counselorId === u.id && Array.isArray(u.studentIds) && u.studentIds.includes(c.studentId)
-        : u.role === 'academic'
-          ? Boolean(u.college && c.college === u.college && Array.isArray(u.academicStudentIds) && u.academicStudentIds.includes(c.studentId))
-          : false
+  const visible = (c, u) => canAccessAcademicCase(c, u, db.users)
   const projected = caseView
   mountLeaves(r, { db, save, state, audit })
   mountCollaboration(r, { db, save, state, visible, audit })
@@ -99,22 +93,10 @@ export function mountB(app, { db, save, requireAuth }) {
         u.role === 'student' &&
         u.college === req.user.college,
     )
-    const mentor = db.users.find(
-      (u) =>
-        u.id === mentorId &&
-        u.role === 'mentor' &&
-        u.college === req.user.college,
-    )
-    const counselor = db.users.find(
-      (u) => u.id === counselorId && u.role === 'counselor',
-    )
     if (
       !student ||
       !Array.isArray(req.user.academicStudentIds) || !req.user.academicStudentIds.includes(studentId) ||
-      !mentor ||
-      !counselor ||
-      !Array.isArray(counselor.studentIds) || !counselor.studentIds.includes(studentId) ||
-      !(Array.isArray(student.counselorIds) ? student.counselorIds.includes(counselor.id) : student.counselor === counselor.name) ||
+      !academicRelationsValid(req.user, [{ studentId, mentorId, counselorId }], db.users) ||
       typeof course !== 'string' ||
       !course.trim() ||
       course.length > 100
@@ -162,12 +144,13 @@ export function mountB(app, { db, save, requireAuth }) {
       (c) => c.id === req.params.id && visible(c, req.user),
     )
     if (!c) return fail(res, '无权访问该学业任务', 403)
+    if (!canFollowAcademicCase(c, req.user, db.users)) return fail(res, '学生已停用或过期，不能新增跟进', 409)
     const finish = operation(req, res, state, 'event:' + c.id); if (!finish) return
     const { type, text = '', scheduledAt, version, summary = '', visibility = 'private' } = req.body || {}
     if (version !== c.version) return fail(res, '任务已更新，请刷新后重试', 409)
     if (c.status === 'completed')
       return fail(res, '已结束任务不能追加办理动作', 409)
-    if (c.collaboration?.status !== 'agreed') return fail(res, '请先协商并由被指定人确认安排', 409)
+    if (c.collaboration?.status !== 'agreed' || !db.users.some(user => user.id === c.collaboration.assigneeId && canFollowAcademicCase(c, user, db.users))) return fail(res, '请先协商并由有效的被指定人确认安排', 409)
     if (!['contact', 'interview', 'remind', 'referral'].includes(type)) return fail(res, '不支持的跟进动作')
     if (!['private', 'shared'].includes(visibility) || typeof summary !== 'string' || summary.length > 500)
       return fail(res, '请检查可见范围与500字以内的协同摘要')
@@ -218,26 +201,35 @@ export function mountB(app, { db, save, requireAuth }) {
     )
     if (!c) return fail(res, '无权更新', 403)
     if (c.correctionCancelled) return fail(res, '名单更正撤销的事项不能回写结果', 409)
-    if (c.version !== req.body.version) return fail(res, '版本冲突', 409)
+    const { version, result, source, correctionReason } = req.body || {}
+    if (c.version !== version) return fail(res, '版本冲突', 409)
     if (
-      !['passed', 'failed'].includes(req.body.result) ||
-      !String(req.body.source || '').trim()
+      !['passed', 'failed'].includes(result) ||
+      typeof source !== 'string' || !source.trim() || source.length > 500
     )
       return fail(res, '需要正式结果及来源说明')
+    if (c.result?.value === result && c.result.source === source.trim()) return res.json({ item: projected(c, req.user) })
+    if (c.result && (typeof correctionReason !== 'string' || !correctionReason.trim() || correctionReason.length > 1000)) return fail(res, '修改已有正式结果须填写1000字以内的更正原因', 409)
+    if (result === 'failed' && state.cases.some(other => other.id !== c.id && other.studentId === c.studentId && other.course === c.course && other.status !== 'completed')) return fail(res, '已有同学生同课程的未结束任务，请人工核对后更正', 409)
+    const previous = c.result ? structuredClone(c.result) : null
+    const at = now()
     c.result = {
-      value: req.body.result,
-      source: String(req.body.source).slice(0, 500),
-      at: now(),
+      value: result,
+      source: source.trim(),
+      at,
       actor: req.user.id,
     }
+    c.resultHistory ||= []
+    c.resultHistory.push({ before: previous, after: structuredClone(c.result), reason: previous ? correctionReason.trim() : null, actor: req.user.id, at })
     c.records.push({
       id: id(),
       type: 'official_result',
       text: c.result.source,
-      at: now(),
+      at,
       actor: req.user.id,
     })
-    c.status = req.body.result === 'passed' ? 'completed' : 'pending_contact'
+    c.status = result === 'passed' ? 'completed' : 'pending_contact'
+    if (result === 'failed') c.collaboration = { status: 'unassigned', history: [...(c.collaboration?.history || []), { id: id(), action: 'result_reset', actor: req.user.id, at }] }
     c.version++
     audit(req, 'official_result', c.id)
     res.json({ item: projected(c, req.user) })

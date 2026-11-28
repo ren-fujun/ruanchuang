@@ -140,7 +140,7 @@ try {
   task=(await request(`/api/b/cases/${task.id}/collaboration`,mentor,{action:'accept',version:task.version,requestId:'academic-accept-1'})).body.item
   for (const type of ['contact','interview','remind']) { const response=await request(`/api/b/cases/${task.id}/events`,mentor,{type,text:'跟进记录',version:task.version,requestId:`academic-event-${type}`}); assert.equal(response.status,200); task=response.body.item }
   const result=await request(`/api/b/cases/${task.id}/result`,academic,{result:'failed',source:'教务测试结果',version:task.version},'PATCH'); assert.equal(result.body.item.status,'pending_contact')
-  const passed=await request(`/api/b/cases/${task.id}/result`,academic,{result:'passed',source:'教务测试结果',version:result.body.item.version},'PATCH'); assert.equal(passed.body.item.status,'completed')
+  const passed=await request(`/api/b/cases/${task.id}/result`,academic,{result:'passed',source:'教务测试结果',correctionReason:'正式结果复核通过',version:result.body.item.version},'PATCH'); assert.equal(passed.status,200); assert.equal(passed.body.item.status,'completed')
  })
 } finally {
  child.kill(); await new Promise(r=>setTimeout(r,100)); await rm(dir,{recursive:true,force:true})

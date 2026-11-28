@@ -160,7 +160,7 @@ try {
     await call(
       '/b/cases/' + c.id + '/result',
       academic,
-      { result: 'passed', source: '教务名单第2版', version: c.version },
+      { result: 'passed', source: '教务名单第2版', correctionReason: '以最新正式名单更正测试结果', version: c.version },
       'PATCH',
     )
   ).item
