@@ -7,6 +7,15 @@ const bundle = () => ({ status: 'dispatched', version: 1, items: [{ ticketId: 't
 const args = (overrides = {}) => ({ ticket: ticket(), bundle: bundle(), actorId: 's1', action: 'reopen', text: '问题仍然没有得到解决', expectedUpdatedAt: 'v1', requestId: 'r1', now: 'v2', ...overrides })
 
 test('requires matching student ownership', () => assert.equal(planStudentTicketChange(args({ actorId: 's2' })).status, 404))
+
+test('student can reject a direct counselor resolution without confirming or bypassing department rules', () => {
+  const source = { ...ticket(), resolutionMode: 'counselor-direct' }
+  const result = planStudentTicketChange(args({ ticket: source, bundle: undefined }))
+  assert.equal(result.ok, true); assert.equal(result.ticket.status, 'pending_review')
+  assert.equal(result.ticket.resolutionMode, undefined); assert.equal(source.resolutionMode, 'counselor-direct')
+  assert.equal(planStudentTicketChange(args({ bundle: undefined })).status, 409)
+  assert.equal(planStudentTicketChange(args({ ticket: source, bundle: { ...bundle(), items: [{ ticketId: 't1', status: 'processing' }] } })).status, 409)
+})
 test('validates text, version, and request id', () => {
   assert.equal(planStudentTicketChange(args({ text: ' ' })).status, 400)
   assert.equal(planStudentTicketChange(args({ expectedUpdatedAt: 'stale' })).status, 409)

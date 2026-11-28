@@ -22,7 +22,7 @@ import { hashPassword, verifyPassword, createLoginLimiter } from './trial-auth.j
 import { mountTrialFeedback } from './trial-feedback.js'
 import { mountTrialAdmin } from './trial-admin.js'
 import { parseAcademicCsv } from './academic-csv.js'
-import { mountTicketChat, ticketChatFields, resolveTicketCounselor, chatError } from './ticket-chat.js'
+import { mountTicketChat, ticketChatFields, ticketCounselorId, resolveTicketCounselor, chatError } from './ticket-chat.js'
 import { mountTicketDraft, prepareTicketHandoff, createTicketCreationCoordinator } from './ticket-handoff.js'
 import { STATUS_LABELS, URGENCY_LABELS, RISK_LABELS, detectRisk, generateCounselorBrief } from './ai.js'
 import {
@@ -115,6 +115,15 @@ const ticketForUser = (ticket, user) => {
     }),
   }
 }
+
+const ticketNotificationCounselor = ticket => {
+  const student = db.users.find(user => user.id === ticket.studentId && user.role === 'student')
+  const current = resolveTicketCounselor(db, student)
+  return current && ticketCounselorId(db, ticket) === current ? current : null
+}
+const canResolveDirectly = (ticket, user) => user.role === 'counselor' && ticket.status === 'pending_review' &&
+  !(ticket.departmentIds || []).length && ticketNotificationCounselor(ticket) === user.id &&
+  !(db.issueBundles || []).some(bundle => ['draft', 'dispatched'].includes(bundle.status) && bundle.ticketIds.includes(ticket.id))
 
 const publicUser = (user) => {
   if (!user) return null
@@ -694,6 +703,7 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
       canReview: req.user.role === 'counselor' && ticket.status === 'pending_review',
       canUrge: req.user.role === 'counselor' && ['assigned', 'processing'].includes(ticket.status),
       canProgress: req.user.role === 'counselor' && ['assigned', 'processing'].includes(ticket.status),
+      canResolveDirectly: canResolveDirectly(ticket, req.user),
       canConfirm: req.user.role === 'student' && ticket.status === 'awaiting_confirm',
       canRate: req.user.role === 'student' && ticket.status === 'completed' && !ticket.rating,
       canStudentUrge:
@@ -839,8 +849,9 @@ app.post('/api/tickets/:id/confirm', requireAuth, requireRole('student'), (req, 
     ticketId: ticket.id,
     tone: 'mint',
   })
-  addNotification({
-    userId: 'cou-chen',
+  const counselorId = ticketNotificationCounselor(ticket)
+  if (counselorId) addNotification({
+    userId: counselorId,
     type: 'ticket',
     title: '学生确认办结',
     body: `${req.user.name}已确认「${ticket.title}」办结${ticket.rating ? `，评价 ${score} 星` : ''}。`,
@@ -882,8 +893,9 @@ app.post('/api/tickets/:id/urge-student', requireAuth, requireRole('student'), (
   ticket.timeline.push(
     makeTimelineEvent('urge', '学生发起一次温和催办', String(req.body?.note || '想了解最新进展，辛苦老师帮忙看看。'), req.user.name),
   )
-  addNotification({
-    userId: 'cou-chen',
+  const counselorId = ticketNotificationCounselor(ticket)
+  if (counselorId) addNotification({
+    userId: counselorId,
     type: 'sla',
     title: '学生催办提醒',
     body: `${req.user.name}希望了解「${ticket.title}」的最新进展。`,
@@ -982,6 +994,7 @@ app.patch('/api/tickets/:id/review', requireAuth, requireRole('counselor'), (req
   }
   const note = String(req.body?.note || '').trim()
   ticket.departmentIds = [...new Set(departmentIds)].slice(0, 4)
+  delete ticket.resolutionMode
   ticket.assignee = ticket.departmentIds
     .map((id) => departmentMap[id]?.contact)
     .filter(Boolean)
@@ -1039,10 +1052,16 @@ app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (r
       tone: 'mint',
     })
   } else if (action === 'resolve') {
-    if (!['assigned', 'processing'].includes(ticket.status)) {
+    const direct = canResolveDirectly(ticket, req.user)
+    if (!direct && !['assigned', 'processing'].includes(ticket.status)) {
       return res.status(409).json({ message: '当前状态无法录入办结结果。' })
     }
-    if (!result) return res.status(400).json({ message: '请填写部门的处置结果。' })
+    if (direct && req.body.expectedUpdatedAt !== ticket.updatedAt) return res.status(409).json({ code: 'TICKET_STALE', message: '诉求已更新，请刷新后核对再提交答复结果。' })
+    if (direct && result.length > 2000) return res.status(400).json({ code: 'INVALID_RESOLUTION', message: '直接答复结果不能超过2000字。' })
+    if (!result) return res.status(400).json({ message: direct ? '请填写辅导员答复结果。' : '请填写部门的处置结果。' })
+    if (direct) ticket.chatCounselorId ||= ticketNotificationCounselor(ticket)
+    if (direct) ticket.resolutionMode = 'counselor-direct'
+    else delete ticket.resolutionMode
     ticket.status = 'awaiting_confirm'
     ticket.updatedAt = nowIso()
     ticket.timeline.push(
@@ -1050,7 +1069,7 @@ app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (r
         'awaiting_confirm',
         '处置完成，等待学生确认',
         result,
-        ticket.departmentIds[0] ? departmentMap[ticket.departmentIds[0]].short : '经办部门',
+        direct ? req.user.name : ticket.departmentIds[0] ? departmentMap[ticket.departmentIds[0]].short : '经办部门',
       ),
     )
     addNotification({

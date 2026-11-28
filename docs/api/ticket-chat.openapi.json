@@ -264,7 +264,8 @@
               }
             }
           }
-        }
+        },
+        "description": "详情permissions新增canResolveDirectly:boolean，其他权限字段保持原契约。"
       }
     },
     "/api/tickets/{id}/messages": {
@@ -898,6 +899,86 @@
           }
         }
       }
+    },
+    "/api/tickets/{id}/progress": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "现有进度接口：辅导员直接答复普通咨询",
+        "description": "仅pending_review、未分派部门且不在草稿/分发问题包中的诉求支持直接答复。详情permissions.canResolveDirectly指示资格。仍需学生最终确认，旧部门流程不变。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectResolutionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "进入awaiting_confirm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ticket",
+                    "message"
+                  ],
+                  "properties": {
+                    "ticket": {
+                      "$ref": "#/components/schemas/Ticket"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "结果无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态或expectedUpdatedAt冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1365,6 +1446,28 @@
           "id",
           "status"
         ]
+      },
+      "DirectResolutionInput": {
+        "type": "object",
+        "required": [
+          "action",
+          "result",
+          "expectedUpdatedAt"
+        ],
+        "properties": {
+          "action": {
+            "const": "resolve"
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   }

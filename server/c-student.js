@@ -11,7 +11,8 @@ export function planStudentTicketChange({ ticket, bundle, actorId, text, expecte
   if (ticket.updatedAt !== expectedUpdatedAt) return failure(409, '工单已更新，请刷新后重试。')
   if (action === 'reopen') {
     if (!['awaiting_confirm', 'completed'].includes(ticket.status)) return failure(409, '当前状态不能反馈未解决。')
-    if (ticket.status === 'awaiting_confirm' && (!bundle || bundle.status !== 'dispatched' || !bundle.items?.some(item => item.ticketId === ticket.id && item.status === 'resolved'))) return failure(409, '当前工单尚不支持此操作。')
+    const directResolution = !bundle && ticket.resolutionMode === 'counselor-direct'
+    if (ticket.status === 'awaiting_confirm' && !directResolution && (!bundle || bundle.status !== 'dispatched' || !bundle.items?.some(item => item.ticketId === ticket.id && item.status === 'resolved'))) return failure(409, '当前工单尚不支持此操作。')
     if (bundle && (bundle.status !== 'dispatched' || !bundle.items?.some(item => item.ticketId === ticket.id && item.status === 'resolved'))) return failure(409, '问题包状态已变化。')
   } else if (action === 'supplement') {
     if (!['pending_review', 'assigned', 'processing', 'awaiting_confirm'].includes(ticket.status)) return failure(409, '当前状态不能补充说明。')
@@ -23,6 +24,7 @@ export function planStudentTicketChange({ ticket, bundle, actorId, text, expecte
   next.timeline = [...(next.timeline || []), { id: entry.id, type: action === 'reopen' ? 'reopened' : 'student_supplement', title: action === 'reopen' ? '学生反馈尚未解决' : '学生补充说明', desc: entry.text, actor: actorId, at: now }]
   let nextBundle
   if (action === 'reopen') {
+    delete next.resolutionMode
     next.status = 'pending_review'
     if (next.rating) { next.previousRatings = [...(next.previousRatings || []), next.rating]; next.rating = null }
     if (bundle) {

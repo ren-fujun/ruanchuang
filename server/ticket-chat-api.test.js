@@ -46,8 +46,8 @@ test('real application: automatic counselor, private handoff, chat, appointments
     }
     throw Error('test API startup timeout')
   }
-  async function request(url, token, body, expected = 200) {
-    const response = await fetch(base + url, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(4000) })
+  async function request(url, token, body, expected = 200, method = 'POST') {
+    const response = await fetch(base + url, { method: body === undefined ? 'GET' : method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(4000) })
     const result = await response.json(); assert.equal(response.status, expected, url + ': ' + JSON.stringify(result)); return result
   }
   async function login(account) { return (await request('/auth/login', null, { account, password: 'test-only-password' })).token }
@@ -94,19 +94,53 @@ test('real application: automatic counselor, private handoff, chat, appointments
   await request('/appointments', student, { topic: '错误老师', minutes: 15, slotIds: ['slot-c2'], requestId: 'appointment-wrong-teacher', ticketId: ticket.id }, 400)
   await request(`/tickets/${ticket.id}/appointments`, student, { appointmentId: appointment.id })
   assert.equal((await request(`/tickets/${ticket.id}`, teacher)).ticket.linkedAppointments[0].id, appointment.id)
+  // Direct consultation resolution must not require routing to an unrelated department.
+  const direct = (await request('/tickets', student, { description: '我的政策咨询已与老师沟通，需要预约核对后确认结果', clientRequestId: 'direct-closure-request' }, 201)).ticket
+  assert.equal((await request(`/tickets/${direct.id}`, teacher)).permissions.canResolveDirectly, true)
+  assert.equal((await request(`/tickets/${direct.id}`, otherTeacher)).permissions.canResolveDirectly, false)
+  await request(`/tickets/${direct.id}/progress`, otherTeacher, { action: 'resolve', result: '其他老师不能直接结束', expectedUpdatedAt: direct.updatedAt }, 409, 'PATCH')
+  await request(`/tickets/${direct.id}/progress`, teacher, { action: 'resolve', result: '核对完成', expectedUpdatedAt: 'stale' }, 409, 'PATCH')
+  await request(`/tickets/${direct.id}/messages`, student, { text: '老师我想进一步核对', clientMessageId: 'direct-student-msg' }, 201)
+  await request(`/tickets/${direct.id}/messages`, teacher, { text: '可以预约后核对具体项目', clientMessageId: 'direct-teacher-msg' }, 201)
+  let directAppointment = (await request('/appointments', student, { topic: '复核沟通', minutes: 15, slotIds: ['slot-c'], requestId: 'direct-appointment', ticketId: direct.id }, 201)).item
+  const batch = await request('/appointments/batch', teacher, { slotId: 'slot-c' })
+  directAppointment = batch.items.find(item => item.id === directAppointment.id)
+  assert.equal(directAppointment.status, 'scheduled')
+  const outcomeDraft = (await request(`/appointments/${directAppointment.id}/outcome-draft`, teacher, { notes: '核对学生问题；说明正式办理渠道', version: directAppointment.version })).item
+  assert.equal(outcomeDraft.engine, 'original-notes')
+  await request(`/appointments/${directAppointment.id}/complete`, teacher, { version: directAppointment.version, outcome: outcomeDraft.draft }, 200, 'PATCH')
+  assert.equal((await request(`/tickets/${direct.id}`, student)).ticket.status, 'pending_review')
+  await request(`/tickets/${direct.id}/progress`, teacher, { action: 'resolve', result: '已完成咨询与面谈核对，请学生确认是否解决', expectedUpdatedAt: direct.updatedAt }, 200, 'PATCH')
+  const proposed = (await request(`/tickets/${direct.id}`, student)).ticket
+  assert.equal(proposed.status, 'awaiting_confirm')
+  await request(`/tickets/${direct.id}/reopen`, student, { text: '仍有一个具体问题需要继续核对', expectedUpdatedAt: proposed.updatedAt, requestId: 'direct-not-resolved' })
+  const reopenedDirect = (await request(`/tickets/${direct.id}`, student)).ticket
+  assert.equal(reopenedDirect.status, 'pending_review'); assert.equal(reopenedDirect.resolutionMode, undefined)
+  await request(`/tickets/${direct.id}/progress`, teacher, { action: 'resolve', result: '继续核对后已答复，请学生再次确认', expectedUpdatedAt: reopenedDirect.updatedAt }, 200, 'PATCH')
+  await request(`/tickets/${direct.id}/confirm`, student, { score: 5, comment: '问题已解答' })
+  const closed = (await request(`/tickets/${direct.id}`, student)).ticket
+  assert.equal(closed.status, 'completed'); assert.deepEqual(closed.departmentIds, [])
+  await request(`/tickets/${direct.id}/messages`, student, { text: '完成后只读', clientMessageId: 'direct-closed-msg' }, 409)
+  assert.equal((await request('/notifications', teacher)).notifications.some(note => note.ticketId === direct.id && note.title === '学生确认办结'), true)
+  assert.equal((await request('/notifications', otherTeacher)).notifications.some(note => note.ticketId === direct.id && note.title === '学生确认办结'), false)
   const completed = (await request('/tickets/chat-completed', student)).ticket
   await request('/tickets/chat-completed/messages', student, { text: '完成后不可发送', clientMessageId: 'completed-message' }, 409)
   await request('/tickets/chat-completed/reopen', student, { text: '我的问题仍未解决请老师继续处理', expectedUpdatedAt: completed.updatedAt, requestId: 'reopen-completed-chat' })
   await request('/tickets/chat-completed/messages', student, { text: '重新打开后可继续交流', clientMessageId: 'reopened-message' }, 201)
   // The department view must not contain either chat text or the shared consultation snapshot.
   const bundle = (await request('/issue-bundles', teacher, { ticketIds: [ticket.id], note: '' }, 201)).bundle
+  assert.equal((await request(`/tickets/${ticket.id}`, teacher)).permissions.canResolveDirectly, false)
+  await request(`/tickets/${ticket.id}/progress`, teacher, { action: 'resolve', result: '不得绕过问题包结束', expectedUpdatedAt: ticket.updatedAt }, 409, 'PATCH')
   await request(`/issue-bundles/${bundle.id}/dispatch`, teacher, { version: 1, recipientId: 'chat-log', departmentId: 'logistics', note: '' })
+  await request(`/tickets/${ticket.id}/urge-student`, student, { note: '想了解办理进度' })
+  assert.equal((await request('/notifications', teacher)).notifications.some(note => note.ticketId === ticket.id && note.title === '学生催办提醒'), true)
+  assert.equal((await request('/notifications', otherTeacher)).notifications.some(note => note.ticketId === ticket.id && note.title === '学生催办提醒'), false)
   const workOrders = JSON.stringify(await request('/logistics/work-orders', await login('chat-log')))
   assert.equal(workOrders.includes('PRIVATE_CHAT_TEXT_ONLY'), false); assert.equal(workOrders.includes('ONLY_SHARED_POLICY_REFERENCE'), false)
   const deadline = Date.now() + 3000
   while (true) {
     const saved = JSON.parse(await readFile(file, 'utf8'))
-    if (saved.ticketMessages?.length === 2 && saved.ticketMessageReads?.some(r => r.lastReadSeq === 1) && saved.issueBundles?.some(b => b.id === bundle.id && b.status === 'dispatched')) break
+    if (saved.ticketMessages?.length === 4 && saved.ticketMessageReads?.some(r => r.lastReadSeq === 1) && saved.issueBundles?.some(b => b.id === bundle.id && b.status === 'dispatched') && saved.tickets.some(item => item.id === direct.id && item.status === 'completed')) break
     if (Date.now() > deadline) throw Error('chat snapshot was not persisted')
     await new Promise(resolve => setTimeout(resolve, 30))
   }

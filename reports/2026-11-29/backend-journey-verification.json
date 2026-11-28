@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "scope": "backend-closure-and-evidence-only",
+  "backendTests": {
+    "passed": 110,
+    "failed": 0
+  },
+  "journeys": {
+    "offline": {
+      "status": "passed",
+      "httpSteps": 20,
+      "externalModels": false
+    },
+    "live": {
+      "status": "passed",
+      "httpSteps": 20,
+      "engine": "hybrid-rag",
+      "evidenceStatus": "partial",
+      "citationCount": 4,
+      "outcomeEngine": "model-organized"
+    }
+  },
+  "checks": {
+    "typescript": "passed",
+    "deliveryTypes": "passed",
+    "openapiJsonAndLocalReferences": "passed",
+    "frontend": "not-run-no-frontend-changes",
+    "academicAndMentorBusiness": "unchanged-regressed-by-backend-tests"
+  },
+  "pending": {
+    "humanAnswerReview": true,
+    "teacherStudentTrial": true,
+    "actualBilledCostCny": null,
+    "couponDeduction": "not-verified"
+  },
+  "notes": [
+    "One live synthetic scenario is integration evidence, not answer accuracy, P95 or efficiency evidence.",
+    "Recorded usage excludes legacy ticket cognition costs; do not present it as total billing.",
+    "Student can reject direct resolution before confirming; department bundle checks remain strict."
+  ]
+}

@@ -34,3 +34,7 @@ export interface LinkAppointmentResult { item: { id: string; ticketId: string; s
 /** Add to the existing POST /api/appointments input. */
 export interface AppointmentCreationExtensions { ticketId?: string }
 export interface ApiError { code?: string; message: string }
+/** Extension to existing GET /api/tickets/:id.permissions. */
+export interface DirectResolutionPermission { canResolveDirectly: boolean }
+/** PATCH /api/tickets/:id/progress for a pending, unassigned consultation. */
+export interface DirectResolutionInput { action: 'resolve'; result: string; expectedUpdatedAt: string }

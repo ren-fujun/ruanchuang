@@ -62,3 +62,17 @@ Authorization: Bearer {{studentToken}}
 Content-Type: application/json
 
 {"appointmentId":"{{appointmentId}}"}
+
+### Counselor submits the result of direct consultation; use the latest ticket.updatedAt
+PATCH {{base}}/tickets/{{ticketId}}/progress
+Authorization: Bearer {{counselorToken}}
+Content-Type: application/json
+
+{"action":"resolve","result":"已核对问题并说明办理方式，请学生确认是否解决。","expectedUpdatedAt":"REPLACE_WITH_LATEST_UPDATED_AT"}
+
+### Student makes the final confirmation (not done automatically by AI or counselor)
+POST {{base}}/tickets/{{ticketId}}/confirm
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"score":5,"comment":"问题已解答"}

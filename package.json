@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test:appointments": "node --test server/appointments.test.js server/b/appointment-advice.test.js",
     "test:ticket-chat": "node --test server/ticket-chat.test.js server/ticket-chat-api.test.js",
+    "test:backend-journey": "node scripts/e2e/backend-journey.mjs",
     "test:appointments:e2e": "node scripts/e2e/appointment-sprint.mjs",
     "demo": "npm run build && node scripts/demo.mjs",
     "test:e2e:api": "node scripts/e2e/api.mjs",
