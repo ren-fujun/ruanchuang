@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { appointmentAdvice } from './b/appointment-advice.js'
 import { organizeOutcome } from './ai/outcome-draft.js'
+import { chatError, validateTicketAppointment } from './ticket-chat.js'
 
 export function mountAppointments(app, { db, save, requireAuth, generate }) {
   const outcomeLocks = new Set()
@@ -30,7 +31,8 @@ export function mountAppointments(app, { db, save, requireAuth, generate }) {
   })
   app.get('/api/appointments', requireAuth, (req,res)=>res.json({items:items().filter(a=>owns(req.user,a)).map(a=>view(a,req.user))}))
   app.post('/api/appointments/advice', requireAuth, async(req,res)=>{if(req.user.role!=='student')return res.sendStatus(403);const text=req.body?.text;if(typeof text!=='string'||!text.trim()||text.length>1000)return bad(res,'请填写1至1000字的事项。');res.json({item:await appointmentAdvice(text.trim())})})
-  app.post('/api/appointments', requireAuth, (req,res)=>{
+  app.post('/api/appointments', requireAuth, (req,res,next)=>{
+    try {
     if(req.user.role!=='student')return res.sendStatus(403)
     const {topic,minutes,requestId}=req.body||{}; const ids=Array.isArray(req.body?.slotIds)?req.body.slotIds:(req.body?.slotId?[req.body.slotId]:[])
     if(!ids.length||ids.length>2||new Set(ids).size!==ids.length)return bad(res,'请选择1至2个意向时段。')
@@ -39,20 +41,31 @@ export function mountAppointments(app, { db, save, requireAuth, generate }) {
     const consultationTurn = req.body.consultationTurn
     if (consultationTurn !== undefined && (!consultationSessionId || !Number.isInteger(consultationTurn) || consultationTurn < 1)) return bad(res, '咨询轮次无效。')
     const consultation = consultationSessionId ? (db.aiConsultations || []).find(s => s.id === consultationSessionId && s.userId === req.user.id) : null
+    const ticketId = req.body.ticketId
+    let linkedTicket
+    if (ticketId !== undefined) {
+      const ticket = db.tickets?.find(t => t.id === ticketId && t.studentId === req.user.id)
+      if (!ticket) throw chatError(404, 'TICKET_NOT_FOUND', '诉求不存在或不属于你。')
+      const counselorId = slots().find(s => s.id === ids[0])?.counselorId
+      validateTicketAppointment(db, ticket, req.user, { studentId: req.user.id, counselorId })
+      linkedTicket = ticket
+    }
     const confirmedSummary = req.body.consultationSummary === undefined ? topic.trim() : req.body.consultationSummary
     if (typeof confirmedSummary !== 'string' || !confirmedSummary.trim() || confirmedSummary.length > 2000) return bad(res, '确认摘要须为1至2000字。')
     if (consultationSessionId && (!consultation || !consultation.turns.length || consultation.turns.at(-1).result.action === 'urgent_handoff')) return bad(res, '咨询会话不可用于此预约。', 400)
-    const existing=items().find(a=>a.studentId===req.user.id&&a.requestId===requestId);if(existing){const matched=JSON.stringify(existing.slotIds||[existing.slotId])===JSON.stringify(ids)&&existing.topic===topic.trim()&&existing.minutes===minutes&&(existing.consultationSessionId||null)===(consultationSessionId||null)&&(!consultation || existing.consultationSummary?.studentStatement===confirmedSummary.trim())&&(consultationTurn===undefined||existing.consultationSummary?.sourceTurn===consultationTurn);return matched?res.json({item:view(existing,req.user)}):bad(res,'请求标识已用于其他申请内容。',409)}
+    const existing=items().find(a=>a.studentId===req.user.id&&a.requestId===requestId);if(existing){const matched=JSON.stringify(existing.slotIds||[existing.slotId])===JSON.stringify(ids)&&existing.topic===topic.trim()&&existing.minutes===minutes&&(existing.consultationSessionId||null)===(consultationSessionId||null)&&(existing.ticketId||null)===(ticketId||null)&&(!consultation || existing.consultationSummary?.studentStatement===confirmedSummary.trim())&&(consultationTurn===undefined||existing.consultationSummary?.sourceTurn===consultationTurn);return matched?res.json({item:view(existing,req.user)}):bad(res,'请求标识已用于其他申请内容。',409)}
     if (consultationTurn !== undefined && consultationTurn !== consultation.turns.length) return bad(res, '咨询内容已更新，请返回咨询页核对最新草稿后再预约。', 409)
     const selected=ids.map(id=>slots().find(s=>s.id===id&&related(req.user,s)&&Date.parse(s.endsAt)>Date.now()))
     if(selected.some(x=>!x)||selected.some(s=>s.counselorId!==selected[0].counselorId))return bad(res,'时段不可用或不属于同一辅导员。',404)
     const item={id:crypto.randomUUID(),slotIds:ids,slotId:ids[0],studentId:req.user.id,counselorId:selected[0].counselorId,topic:topic.trim(),minutes,requestId,status:'pending',createdAt:new Date().toISOString(),version:1}
+    if (ticketId !== undefined) { item.ticketId = ticketId; linkedTicket.chatCounselorId ||= item.counselorId }
     if (consultation) {
       const result = consultation.turns.at(-1).result
       item.consultationSessionId = consultation.id
       item.consultationSummary = structuredClone({ studentStatement: confirmedSummary.trim(), policyReferences: (result.citations || []).map(c => ({ id: c.id, title: c.title, source: c.source, documentId: c.documentId, clauseId: c.clauseId, policyVersion: c.policyVersion })), questions: result.questions || [], materials: result.materials || [], facts: result.context?.facts || [], goal: result.context?.goal && confirmedSummary.includes(result.context.goal) ? result.context.goal : '', evidenceStatus: result.evidenceStatus || 'unverified-legacy', supportedClaims: result.claims || [], sourceTurn: consultation.turns.length, status: 'student-confirmed-draft' })
     }
     items().push(item);notify(item.counselorId,'appointment_request',item.id,'收到新的预约申请');save();res.status(201).json({item:view(item,req.user)})
+    } catch (error) { if (error.status) res.status(error.status).json({ code: error.code, message: error.message }); else next(error) }
   })
   const place=a=>{
     for(const slotId of a.slotIds||[a.slotId]){const slot=slots().find(s=>s.id===slotId&&s.counselorId===a.counselorId);if(!slot)continue

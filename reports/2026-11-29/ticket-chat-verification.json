@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-29",
+  "branch": "feat/a-five-portals-backend",
+  "scope": "backend-ticket-chat-with-automatic-unique-counselor",
+  "aiFoundationCommit": "b4e7e2f",
+  "changes": {
+    "counselorSelection": false,
+    "automaticUniqueCounselor": true,
+    "frontendPagesChanged": false,
+    "academicMentorBusinessChanged": false
+  },
+  "checks": {
+    "newChatTests": {
+      "passed": 8,
+      "failed": 0,
+      "mode": "isolated-http-and-real-entrypoint-no-external-model"
+    },
+    "finalCombinedBackendRegression": {
+      "passed": 109,
+      "failed": 0,
+      "command": "node --test --test-reporter=dot server/*.test.js server/ai/consult.test.js server/ai/consult-context.test.js server/ai/feedback.test.js server/ai/evidence.test.js server/ai/model-usage.test.js server/ai/outcome-draft.test.js server/ai/rag/rag.test.js server/b/leaves.test.js server/b/appointment-advice.test.js scripts/ai/review-rag.test.mjs"
+    },
+    "bWorkflow": {
+      "checks": 65,
+      "status": "passed"
+    },
+    "bTrial": {
+      "checks": 98,
+      "status": "passed-including-existing-browser-flows"
+    },
+    "academicLive": {
+      "status": "passed"
+    },
+    "projectTypecheck": "passed",
+    "deliveryTypesTypecheck": "passed",
+    "openapi": {
+      "jsonParse": "passed",
+      "localSchemaRefs": "passed",
+      "paths": 7,
+      "schemas": 13,
+      "fullExternalOpenapiValidator": "not-run"
+    },
+    "consultationSkill": {
+      "executed": 36,
+      "passed": 22,
+      "failed": 0,
+      "needsHumanReview": 14,
+      "realModel": "not-run"
+    },
+    "newChatFrontendBrowser": "not-run-backend-only",
+    "httpExampleCollection": "not-executed-placeholder-tokens"
+  },
+  "observations": [
+    {
+      "check": "academic-freeze-api.test.js normal-snapshot persistence",
+      "initialCombinedRuns": "2 failed persistence polls",
+      "isolatedRun": "passed",
+      "finalCombinedRun": "passed",
+      "rootCause": "not-confirmed",
+      "action": "captured child stderr/exit and synthetic saved case metadata on failure; did not relax assertions or alter academic business"
+    }
+  ],
+  "limitations": [
+    "single-node JSON debounced persistence; no synchronous durability or multi-instance transactions",
+    "frontend teammates must implement the chat interface using delivered contract",
+    "existing fixed consultation cases still require 14 human reviews",
+    "no real model quality or billing claims in this backend verification"
+  ]
+}

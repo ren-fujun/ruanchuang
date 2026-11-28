@@ -1,0 +1,64 @@
+### All credentials/tokens/IDs below are fictitious placeholders. Set local variables in your HTTP client.
+@base = http://127.0.0.1:8787/api
+@studentToken = REPLACE_LOCALLY
+@counselorToken = REPLACE_LOCALLY
+@ticketId = REPLACE_WITH_CREATED_TICKET_ID
+@sessionId = REPLACE_WITH_OWN_CONSULTATION_ID
+@appointmentId = REPLACE_WITH_OWN_APPOINTMENT_ID
+
+### Create without choosing a counselor (use a new clientRequestId for a new problem)
+POST {{base}}/tickets
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"description":"我想咨询综测复核的办理方式","clientRequestId":"demo-create-0001"}
+
+### Get the confirmed problem and chat permission
+GET {{base}}/tickets/{{ticketId}}
+Authorization: Bearer {{studentToken}}
+
+### Student sends; retry with exactly the same ID and content
+POST {{base}}/tickets/{{ticketId}}/messages
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"text":"老师您好，我想进一步说明我的问题。","clientMessageId":"demo-message-0001"}
+
+### Counselor reads incrementally; retain returned nextAfterSeq
+GET {{base}}/tickets/{{ticketId}}/messages?afterSeq=0&limit=30
+Authorization: Bearer {{counselorToken}}
+
+### Counselor replies
+POST {{base}}/tickets/{{ticketId}}/messages
+Authorization: Bearer {{counselorToken}}
+Content-Type: application/json
+
+{"text":"请说明需要复核的是哪一项。","clientMessageId":"demo-teacher-0001"}
+
+### Mark only messages actually rendered (replace 1 with an observed seq)
+POST {{base}}/tickets/{{ticketId}}/messages/read
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"lastReadSeq":1}
+
+### Generate an editable draft; creates no ticket and calls no model
+POST {{base}}/ai/consult/{{sessionId}}/ticket-draft
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"turn":1}
+
+### Submit a reviewed consultation statement; [] means share no policy references
+POST {{base}}/tickets
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"description":"我已确认的问题描述：综测公示项目有遗漏，想了解如何核对。","clientRequestId":"demo-handoff-0001","consultationSessionId":"{{sessionId}}","consultationTurn":1,"shareCitationIds":[]}
+
+### Link an existing appointment with the same student and counselor
+POST {{base}}/tickets/{{ticketId}}/appointments
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{"appointmentId":"{{appointmentId}}"}

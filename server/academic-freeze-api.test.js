@@ -12,7 +12,7 @@ test('real API: single/batch assignment parity and result correction persist', {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const directory = await mkdtemp(path.join(tmpdir(), 'academic-freeze-'))
   const file = path.join(directory, 'store.json')
-  let child, base
+  let child, base, childErrors = ''
   t.after(async () => {
     if (child && child.exitCode === null) { const exited = once(child, 'exit'); child.kill(); await exited }
     await rm(directory, { recursive: true, force: true })
@@ -52,7 +52,8 @@ test('real API: single/batch assignment parity and result correction persist', {
   base = `http://127.0.0.1:${port}/api`
   async function launch() {
     child = spawn(process.execPath, ['server/index.js'], { cwd: root, windowsHide: true,
-      env: { ...process.env, PORT: String(port), TRIAL_MODE: 'false', B_DEMO: 'false', ZHIHUI_DATA_FILE: file, DEEPSEEK_API_KEY: '' }, stdio: 'ignore' })
+      env: { ...process.env, PORT: String(port), TRIAL_MODE: 'false', B_DEMO: 'false', ZHIHUI_DATA_FILE: file, DEEPSEEK_API_KEY: '' }, stdio: ['ignore', 'ignore', 'pipe'] })
+    child.stderr.on('data', chunk => { childErrors += chunk })
     const deadline = Date.now() + 10000
     while (Date.now() < deadline) {
       if (child.exitCode !== null) throw Error('isolated API exited: ' + child.exitCode)
@@ -94,7 +95,7 @@ test('real API: single/batch assignment parity and result correction persist', {
   while (true) {
     const saved = JSON.parse(await readFile(file, 'utf8'))
     if (saved.b?.cases?.some(entry => entry.id === item.id && entry.resultHistory?.length === 2)) break
-    if (Date.now() > deadline) throw Error('result history was not persisted')
+    if (Date.now() > deadline) throw Error('result history was not persisted: ' + JSON.stringify({ exitCode: child.exitCode, expectedId: item.id, cases: saved.b?.cases?.map(entry => ({ id: entry.id, history: entry.resultHistory?.length })), childErrors }))
     await new Promise(resolve => setTimeout(resolve, 30))
   }
   const exited = once(child, 'exit'); child.kill(); await exited

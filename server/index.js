@@ -16,12 +16,14 @@ import { dispatchBundle, applyLogisticsAction } from './logistics-workflow.js'
 import { mountRepairRoutes } from './repair-routes.js'
 import { planStudentTicketChange } from './c-student.js'
 import { createAcademicVersion, canReadAcademicVersion } from './academic-versions.js'
-import { academicRelationsValid } from './academic-relations.js'
+import { academicRelationsValid, isAcademicPersonActive } from './academic-relations.js'
 import { planAcademicCorrection } from './academic-correction.js'
 import { hashPassword, verifyPassword, createLoginLimiter } from './trial-auth.js'
 import { mountTrialFeedback } from './trial-feedback.js'
 import { mountTrialAdmin } from './trial-admin.js'
 import { parseAcademicCsv } from './academic-csv.js'
+import { mountTicketChat, ticketChatFields, resolveTicketCounselor, chatError } from './ticket-chat.js'
+import { mountTicketDraft, prepareTicketHandoff, createTicketCreationCoordinator } from './ticket-handoff.js'
 import { STATUS_LABELS, URGENCY_LABELS, RISK_LABELS, detectRisk, generateCounselorBrief } from './ai.js'
 import {
   AGENT_VERSION,
@@ -101,7 +103,7 @@ const decorateTicket = (ticket) => {
 
 // Keep counselor-only follow-up content out of every student ticket response.
 const ticketForUser = (ticket, user) => {
-  const decorated = decorateTicket(ticket)
+  const decorated = { ...decorateTicket(ticket), ...ticketChatFields(db, ticket, user) }
   if (user?.role !== 'student') return decorated
   return {
     ...decorated,
@@ -700,11 +702,13 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
   })
 })
 
+const createTicketOnce = createTicketCreationCoordinator({ db, save })
 app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (req, res) => {
+  const ticket = await createTicketOnce(req.user, req.body || {}, async () => {
   const text = String(req.body?.description || '').trim()
-  if (text.length < 6) {
-    return res.status(400).json({ message: '请至少用一句话描述你遇到的问题。' })
-  }
+  if (text.length < 6 || text.length > 2000) throw chatError(400, 'INVALID_DESCRIPTION', '请用6至2000字描述你遇到的问题。')
+  if (req.body?.counselorId !== undefined) throw chatError(400, 'AUTOMATIC_COUNSELOR', '辅导员由系统关系自动确定，无需选择。')
+  prepareTicketHandoff(db, req.user, { ...req.body, description: text })
   const category = req.body?.category && req.body.category !== '智能识别' ? req.body.category : undefined
   const location = String(req.body?.location || '')
   // B 侧认知链路：意图解析 → 风险筛查 / GraphRAG 路由 / 知识库检索 → 规则修正 → 护栏
@@ -716,6 +720,10 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     history: studentHistory(req.user.id),
   })
   const analysis = chain.analysis
+  // The model call yields: resolve the current unique relationship and source round again.
+  if (!isAcademicPersonActive(req.user)) throw chatError(403, 'ACCOUNT_UNAVAILABLE', '账号已停用或过期。')
+  const counselorId = resolveTicketCounselor(db, req.user)
+  const handoff = prepareTicketHandoff(db, req.user, { ...req.body, description: text })
   const createdAt = nowIso()
   const id = nextTicketId()
   const timeline = [
@@ -771,11 +779,13 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     lastUrgedAt: null,
     source: '学生端 · H5',
     parentId: null,
+    chatCounselorId: counselorId,
   }
   db.tickets.unshift(ticket)
+  if (handoff) (db.ticketConsultations ||= []).push({ ...handoff, ticketId: ticket.id })
 
-  addNotification({
-    userId: 'cou-chen',
+  if (counselorId) addNotification({
+    userId: counselorId,
     type: analysis.risk === 'high' ? 'risk' : 'ticket',
     title: analysis.risk === 'high' ? '高风险预警 · 新工单' : '收到一条新诉求',
     body:
@@ -787,7 +797,10 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
   })
 
   save()
-  res.status(201).json({ ticket: ticketForUser(ticket, req.user), message: '诉求已提交，辅导员会尽快查看。' })
+  return ticket
+  })
+  const projected = ticketForUser(ticket, req.user)
+  res.status(201).json({ ticket: projected, message: projected.chat.canSend ? '诉求已提交，可与自己的辅导员继续交流。' : '诉求已保存，辅导员关系缺失或异常，请联系管理员核对后再交流。' })
 }))
 
 app.post('/api/tickets/:id/confirm', requireAuth, requireRole('student'), (req, res) => {
@@ -1656,6 +1669,8 @@ app.get('/api/academic/cases/mine', requireAuth, requireRole('student'), (req, r
 mountB(app, {db, save, requireAuth})
 mountAppointments(app, {db, save, requireAuth})
 mountConsult(app, { db, save, requireAuth, retrieve })
+mountTicketChat(app, { db, save, requireAuth })
+mountTicketDraft(app, { db, requireAuth })
 mountTrialFeedback(app, {db, save, requireAuth, trialMode})
 mountTrialAdmin(app, {db, save, requireAuth, trialMode})
 mountRepairRoutes(app, { db, save, requireAuth })
@@ -1665,6 +1680,7 @@ app.use('/api', (req, res) => {
 })
 
 app.use((error, req, res, next) => {
+  if (error.status && error.code) return res.status(error.status).json({ code: error.code, message: error.message })
   console.error(error)
   res.status(500).json({ message: '中枢开小差了，请稍后再试。' })
 })
