@@ -57,5 +57,77 @@
     "reviewed": false,
     "reviewedAt": null,
     "note": "待确认来源；不能用栏目页证明团队整理内容，需核查后填写对应原始来源。"
+  },
+  {
+    "id": "csu-cse-evaluation-principles-2024",
+    "title": "综测适用范围与基本原则（2024版条款）",
+    "file": "rag-evaluation-principles-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-11-29",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Compared supplied source section to official 2024 web page; 2026 notice lists same rules. Human pilot review remains pending.",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅审核本节；不替代当年通知、不判断个人资格。2026级暂未发布。"
+  },
+  {
+    "id": "csu-cse-evaluation-grading-2024",
+    "title": "综测计分构成（2024版条款）",
+    "file": "rag-evaluation-grading-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-11-29",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Compared supplied source section to official 2024 web page; 2026 notice lists same rules. Human pilot review remains pending.",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅审核本节；不替代当年通知、不判断个人资格。2026级暂未发布。"
+  },
+  {
+    "id": "csu-cse-evaluation-objections-2024",
+    "title": "综测异议反馈与规则解释（2024版条款）",
+    "file": "rag-evaluation-objections-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-11-29",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Compared supplied source section to official 2024 web page; 2026 notice lists same rules. Human pilot review remains pending.",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅审核本节；不替代当年通知、不判断个人资格。2026级暂未发布。"
   }
 ]

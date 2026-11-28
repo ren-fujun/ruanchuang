@@ -1,0 +1,145 @@
+{
+  "comparisonSha256": "00614d0eacc2de69a8cac77e8939e0f3d0800ef39e4e90da25e88f3ea6dba1a6",
+  "datasetDigest": "784c573f2947698cc4607cca23d44720a8d1ca70ff74e53feb2f76937486c74a",
+  "corpusDigest": "4e8a61bdf23e854ab5f114fab45c8dfbc59e4acf77595aa9d2c8ade894aca17c",
+  "reviewer": "",
+  "reviewedAt": null,
+  "instructions": "人工逐题对照原始回答、适用范围和引用条款。correct未审核保持null；supportedClaims统计原文真正支持的主张。relevantClauseIds须人工确定，不能复制检索结果作为标准答案。",
+  "rows": [
+    {
+      "caseId": "rag-001",
+      "group": "keyword",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-001",
+      "group": "direct",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-001",
+      "group": "hybrid",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-002",
+      "group": "keyword",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-002",
+      "group": "direct",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-002",
+      "group": "hybrid",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-003",
+      "group": "keyword",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-003",
+      "group": "direct",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-003",
+      "group": "hybrid",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-004",
+      "group": "keyword",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-004",
+      "group": "direct",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-004",
+      "group": "hybrid",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-005",
+      "group": "keyword",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-005",
+      "group": "direct",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    },
+    {
+      "caseId": "rag-005",
+      "group": "hybrid",
+      "correct": null,
+      "citationClaims": null,
+      "supportedClaims": null,
+      "relevantClauseIds": null,
+      "notes": ""
+    }
+  ]
+}

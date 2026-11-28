@@ -44,7 +44,9 @@
     "rag:check": "node scripts/ai/rag-check.mjs",
     "rag:import": "node scripts/ai/import-rag.mjs",
     "rag:eval": "node scripts/ai/eval-rag.mjs",
-    "test:rag": "node --test server/ai/consult.test.js server/ai/consult-context.test.js server/ai/feedback.test.js server/ai/outcome-draft.test.js server/ai/rag/rag.test.js",
+    "test:rag": "node --test server/ai/consult.test.js server/ai/consult-context.test.js server/ai/feedback.test.js server/ai/evidence.test.js server/ai/model-usage.test.js server/ai/outcome-draft.test.js server/ai/rag/rag.test.js scripts/ai/review-rag.test.mjs",
+    "rag:review": "node scripts/ai/review-rag.mjs",
+    "rag:prepare-review": "node scripts/ai/prepare-rag-review.mjs",
     "test:rag:ui": "node scripts/e2e/rag-ui.mjs"
   },
   "dependencies": {

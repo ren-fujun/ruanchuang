@@ -6,6 +6,9 @@ import { tokenize } from '../knowledge.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const hash = value => crypto.createHash('sha256').update(value).digest('hex')
+const queryVectorCache = new Map(), CACHE_TTL = 60 * 60 * 1000
+const implementationIds = new WeakMap(); let nextImplementationId = 1
+function implementationId(fn) { if (!implementationIds.has(fn)) implementationIds.set(fn, nextImplementationId++); return implementationIds.get(fn) }
 const dataDir = () => path.resolve(process.env.RAG_DATA_DIR || path.join(root, 'server/data/rag'))
 const snapshotPath = () => path.join(dataDir(), 'index.json')
 const atomicJson = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(`${file}.tmp`, JSON.stringify(data)); fs.renameSync(`${file}.tmp`, file) }
@@ -34,9 +37,12 @@ async function qdrant(route, body, method = 'POST', fetchImpl = fetch) {
   return jsonFetch(`${ragConfig().qdrant}${route}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, fetchImpl)
 }
 export function chunkText(text, size = 650, overlap = 80) {
-  const clean = text.replace(/\r/g, '').replace(/\n-\s*\d+\s*-\n/g, '\n').trim()
-  const chunks = []; let current = ''
+  const clean = text.replace(/\r/g, '').replace(/\n-\s*\d+\s*-\n/g, '\n').replace(/\n(?=(?:\d+[.、．]|[（(]\d+[）)]))/g, '\n\n').trim()
+  const chunks = []; let current = '', hasClause = false
   for (const para of clean.split(/\n\s*\n/).filter(Boolean)) {
+    const clause = /^(?:\d+[.、．]|[（(]\d+[）)])/.test(para.trim())
+    if (clause && hasClause && current) { chunks.push(current); current = current.slice(-overlap) }
+    if (clause) hasClause = true
     if (current && current.length + para.length > size) { chunks.push(current); current = current.slice(-overlap) }
     for (let offset = 0; offset < para.length; offset += size - overlap) {
       const part = para.slice(offset, offset + size - overlap)
@@ -60,13 +66,13 @@ export function loadCorpus(manifest, sourceDir) {
     if (!file.startsWith(`${path.resolve(sourceDir)}${path.sep}`) || !/\.(md|txt)$/.test(file)) throw new Error('Invalid source file')
     const text = fs.readFileSync(file, 'utf8').trim()
     if (text.length < 100 || /链接汇总只提供入口|链接入口，不代替/.test(text)) throw new Error(`Not substantive source: ${doc.id}`)
-    for (const [position, excerpt] of chunkText(text).entries()) {
+  for (const [position, excerpt] of chunkText(text).entries()) {
       const digest = hash(`${JSON.stringify(doc.scope)}:${doc.kind}:${excerpt.replace(/\s+/g, '')}`)
       if (seen.has(digest)) continue
       seen.add(digest)
       chunks.push({ id: hash(`${doc.id}:${position}:${digest}`).slice(0, 32), title: doc.title, excerpt, source: doc.source, scope: doc.scope,
         kind: doc.kind, reviewedAt: doc.reviewedAt, effectiveFrom: doc.effectiveFrom || null, effectiveUntil: doc.effectiveUntil || null,
-        policyVersion: doc.policyVersion || '未标明版本', documentId: doc.id, position, digest })
+        policyVersion: doc.policyVersion || '未标明版本', documentId: doc.id, position, clauseId: `${doc.id}:${position}`, digest })
     }
   }
   return chunks
@@ -124,21 +130,49 @@ export async function importCorpus({ manifest, sourceDir, fetchImpl = fetch, emb
     throw error
   }
 }
-export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed } = {}) {
+export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid' } = {}) {
   let snapshot
   try { snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
   const candidates = snapshot.chunks.filter(c => permitted(c, scope))
   if (!candidates.length) return { citations: [], engine: 'unavailable', reason: 'no-applicable-reviewed-documents' }
-  const lexical = lexicalSearch(query, candidates)
+  const lexical = lexicalSearch(query, candidates), started = Date.now()
+  if (mode === 'lexical') {
+    const byId = new Map(candidates.map(c => [c.id, c]))
+    const citations = lexical.slice(0, 6).map(row => { const c = byId.get(row.id); return { ...c, clauseId: c.clauseId || `${c.documentId}:${c.position}` } })
+    return { citations, engine: 'bm25-baseline', usage: null, cacheHit: false, rankedCandidates: citations.map((c,i) => ({id:c.id, clauseId:c.clauseId, rank:i+1})), stages: {embeddingMs:0,searchMs:0} }
+  }
   let dense = [], engine = 'hybrid', reason = null, usage = null
   try {
     const cfg = ragConfig()
     if (cfg.model !== snapshot.model || cfg.embeddingBase !== snapshot.embeddingBase || cfg.dimensions !== snapshot.dimensions) throw new Error('Embedding configuration changed; rebuild index')
-    const embedding = await embedImpl([query], { fetchImpl }); usage = embedding.usage
+    const cacheKey = hash(JSON.stringify([snapshot.collection, snapshot.model, snapshot.embeddingBase, snapshot.dimensions, query, implementationId(fetchImpl), implementationId(embedImpl)]))
+    let entry = queryVectorCache.get(cacheKey)
+    if (entry && entry.expires <= Date.now()) { queryVectorCache.delete(cacheKey); entry = null }
+    let cacheHit = !!entry, embeddingStart = Date.now(), embedding
+    if (entry) embedding = entry.value || await entry.promise
+    else {
+      const pending = { promise: null, expires: Date.now() + CACHE_TTL }; queryVectorCache.set(cacheKey, pending)
+      while (queryVectorCache.size > 256) queryVectorCache.delete(queryVectorCache.keys().next().value)
+      try { pending.promise = embedImpl([query], { fetchImpl }) }
+      catch (error) { if (queryVectorCache.get(cacheKey) === pending) queryVectorCache.delete(cacheKey); throw error }
+      entry = pending
+      try { embedding = await pending.promise; pending.value = embedding }
+      catch (error) { if (queryVectorCache.get(cacheKey) === pending) queryVectorCache.delete(cacheKey); throw error }
+    }
+    if (entry.value) { embedding = entry.value; if (cacheHit) usage = null; else usage = embedding.usage }
+    if (cacheHit) usage = null
+    const embeddingMs = Date.now() - embeddingStart
+    while (queryVectorCache.size > 256) queryVectorCache.delete(queryVectorCache.keys().next().value)
+    const searchStart = Date.now()
     const response = await qdrant(`/collections/${snapshot.collection}/points/query`, { query: embedding.vectors[0], limit: 20,
       filter: { must: [{ key: 'chunkId', match: { any: candidates.map(c => c.id) } }] } }, 'POST', fetchImpl)
-    dense = response.result?.points || []
+    dense = response.result?.points || []; var searchMs = Date.now() - searchStart
+    var telemetry = { cacheHit, embeddingMs, searchMs, latencyMs: Date.now() - started }
   } catch { engine = 'bm25-degraded'; reason = 'vector-service-unavailable-or-config-changed' }
   const byId = new Map(candidates.map(c => [c.id, c]))
-  return { citations: fuse(lexical, dense.filter(c => byId.has(String(c.id)))).map(id => byId.get(id)), engine, reason, usage }
+  const ranked = fuse(lexical, dense.filter(c => byId.has(String(c.id)))), citations = ranked.map(id => byId.get(id))
+  const rankedCandidates = citations.map((c, i) => ({ rank: i + 1, id: c.id, clauseId: c.clauseId || `${c.documentId}:${c.position}` }))
+  const stages = { embeddingMs: telemetry?.embeddingMs || 0, searchMs: telemetry?.searchMs || 0 }
+  return { citations: citations.map(c => c.clauseId ? c : { ...c, clauseId: `${c.documentId}:${c.position}` }), engine, reason, usage, cacheHit: telemetry?.cacheHit || false, stages, rankedCandidates,
+    telemetry: { ...(telemetry || { cacheHit: false, embeddingMs: 0, searchMs: 0 }), latencyMs: Date.now() - started, rankedCandidates } }
 }

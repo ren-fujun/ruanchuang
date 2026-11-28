@@ -50,7 +50,7 @@ export function mountAppointments(app, { db, save, requireAuth, generate }) {
     if (consultation) {
       const result = consultation.turns.at(-1).result
       item.consultationSessionId = consultation.id
-      item.consultationSummary = structuredClone({ studentStatement: confirmedSummary.trim(), policyReferences: (result.citations || []).map(c => ({ id: c.id, title: c.title, source: c.source, documentId: c.documentId, policyVersion: c.policyVersion })), questions: result.questions || [], materials: result.materials || [], facts: result.context?.facts || [], sourceTurn: consultation.turns.length, status: 'student-confirmed-draft' })
+      item.consultationSummary = structuredClone({ studentStatement: confirmedSummary.trim(), policyReferences: (result.citations || []).map(c => ({ id: c.id, title: c.title, source: c.source, documentId: c.documentId, clauseId: c.clauseId, policyVersion: c.policyVersion })), questions: result.questions || [], materials: result.materials || [], facts: result.context?.facts || [], goal: result.context?.goal && confirmedSummary.includes(result.context.goal) ? result.context.goal : '', evidenceStatus: result.evidenceStatus || 'unverified-legacy', supportedClaims: result.claims || [], sourceTurn: consultation.turns.length, status: 'student-confirmed-draft' })
     }
     items().push(item);notify(item.counselorId,'appointment_request',item.id,'收到新的预约申请');save();res.status(201).json({item:view(item,req.user)})
   })
@@ -76,7 +76,7 @@ export function mountAppointments(app, { db, save, requireAuth, generate }) {
     const version = a.version
     outcomeLocks.add(a.id)
     try {
-      const item = await organizeOutcome({ notes: notes.trim(), db, save, generate })
+      const item = await organizeOutcome({ notes: notes.trim(), db, save, generate, actorId: req.user.id })
       if (a.version !== version || a.status !== 'scheduled') return bad(res, '预约状态已更新，草稿未应用。', 409)
       return res.json({ item })
     } catch (error) { return next(error) }

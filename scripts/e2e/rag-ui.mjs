@@ -26,6 +26,7 @@ try {
   browser = await chromium.launch({ channel: 'msedge', headless: true })
   page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); page.on('pageerror', error => errors.push(error.message))
   const response = { sessionId: 'stub-session', answer: '此处为界面合成测试：可提交复核申请。[1]', engine: 'hybrid-rag', traceId: 'stub-trace', clarification: null,
+    evidenceStatus: 'supported', claims: [{ text: '合成引用展示', support: [{ citationId: 'stub-evidence', quote: '仅用于验证展示，不代表学校政策。' }] }],
     citations: [{ id: 'stub-evidence', title: '合成测试资料', excerpt: '仅用于验证展示，不代表学校政策。', source: 'https://example.org/policy', scope: { school: '合成学校', college: '合成学院', grades: ['2023'] } }],
     actionDraft: { topic: '综测复核咨询', minutes: 15, sourceTurn: 1, summary: '合成学生咨询内容', materials: [], questions: ['请老师确认办理期限'] } }
   await page.route('**/api/**', async route => {
@@ -42,6 +43,7 @@ try {
   await page.getByLabel('咨询内容').fill('综测复核怎么做'); await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByText('此处为界面合成测试：可提交复核申请。[1]', { exact: true }).waitFor()
   await page.getByText('合成测试资料', { exact: true }).click(); assert.ok(await page.getByRole('link', { name: '查看资料原文' }).isVisible())
+  assert.ok(await page.getByText('本次采用的原文：仅用于验证展示，不代表学校政策。', { exact: true }).isVisible())
   assert.ok(!(await page.locator('body').innerText()).includes('[object Object]'))
   await page.reload(); await page.getByText('预约草稿（可编辑）', { exact: true }).waitFor()
   for (const width of [390, 412]) {

@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-29",
+  "backend": {
+    "passed": 93,
+    "failed": 0
+  },
+  "finalTargetedChecks": {
+    "passed": 16,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "browser": "passed-consultation-and-outcome-stubbed",
+  "realImport": {
+    "reviewedSections": 4,
+    "chunks": 21,
+    "pendingEntries": 2
+  },
+  "realDevelopmentSmoke": {
+    "cases": 5,
+    "groups": [
+      "keyword",
+      "direct",
+      "hybrid"
+    ],
+    "structuralPassed": 5,
+    "structuralFailed": 0,
+    "answerAccuracy": null,
+    "citationSupportRate": null,
+    "groupLatency": {
+      "keyword": {
+        "count": 5,
+        "p50Ms": 5,
+        "p95Ms": 8
+      },
+      "direct": {
+        "count": 5,
+        "p50Ms": 694,
+        "p95Ms": 914
+      },
+      "hybrid": {
+        "count": 5,
+        "p50Ms": 2199,
+        "p95Ms": 2601
+      }
+    },
+    "firstRunStructuralPassed": 4,
+    "firstRunStructuralFailed": 1,
+    "attemptsRetained": 2,
+    "warning": "Development smoke before human expected-answer review, not independent accuracy evaluation."
+  },
+  "formalHoldout": "not-run-pending-approved-dataset",
+  "teacherStudentTrial": "not-run",
+  "actualBilledCostCny": null,
+  "couponDeduction": "not-verified",
+  "changesPushed": false
+}

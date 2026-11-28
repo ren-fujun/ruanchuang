@@ -21,7 +21,7 @@ test('validated steps and materials share citations; fake items cannot leak into
   const db = {}, citation = { id: 'p', excerpt: '复核应准备成绩单，提交申请。', source: 'https://example.org/p', title: '合成政策' }
   const service = createConsultService({ db, save() {}, retrieve: async () => ({ citations: [citation], engine: 'hybrid' }),
     generate: async ({ prompt }) => ({ ok: true, data: prompt.id.endsWith('understand') ? { topic: '综测复核' } : {
-      insufficient: false, claims: [{ text: '准备成绩单。', kind: 'material', citationIds: ['p'] }, { text: '提交申请。', kind: 'step', citationIds: ['p'] }], materials: ['伪造收费凭证'] } }) })
+      insufficient: false, claims: [{ text: '准备成绩单。', kind: 'material', citationIds: ['p'], support:[{citationId:'p',quote:citation.excerpt}] }, { text: '提交申请。', kind: 'step', citationIds: ['p'], support:[{citationId:'p',quote:citation.excerpt}] }], materials: ['伪造收费凭证'] } }) })
   const result = await service.consult({ id: 's' }, { text: '综测复核怎么做' })
   assert.equal(result.nextSteps[0].text, '提交申请。')
   assert.equal(result.actionDraft.materials[0].text, '准备成绩单。')
@@ -70,4 +70,19 @@ test('model history excludes replaced rounds on subsequent followups', async () 
   await service.consult(user, { text: '想聊学习计划', sessionId: first.sessionId })
   assert.deepEqual(inputs[2].history.map(t => t.turn), [2])
   assert.doesNotMatch(JSON.stringify(inputs[2].context), /签字/)
+})
+test('local correction replaces only affected facts and cannot invent replacement facts', () => {
+  const first = consultationContext({ turns: [] }, '我挂科了')
+  const session = { turns: [{ text: '我挂科了' }], context: first }
+  session.context = consultationContext(session, '我想复核录入成绩')
+  session.turns.push({ text: '我想复核录入成绩' })
+  const target = session.context.facts.find(f => f.text === '我挂科了')
+  const corrected = consultationContext(session, '不是挂科，是成绩录入有误', { updateMode: 'correct', replaceFactIds: [target.id, 'fake-id'], facts: [{ quote: '成绩录入有误', sourceTurn: 3 }], goal: '保证获得批准' })
+  assert.equal(corrected.updateMode, 'correct')
+  assert.ok(corrected.facts.some(f => f.text === '我想复核录入成绩'))
+  assert.ok(!corrected.facts.some(f => f.id === target.id))
+  assert.equal(corrected.goal, '')
+  session.turns.push({text:'不是挂科，是成绩录入有误'}); session.context = corrected
+  const followup = consultationContext(session, '还想了解排名', {facts:[{quote:'挂科',sourceTurn:1}]})
+  assert.ok(!followup.facts.some(f => f.text === '挂科'))
 })

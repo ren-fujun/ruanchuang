@@ -17,6 +17,12 @@ test('scope and validity are enforced before retrieval', () => {
   assert.equal(permitted(c, { ...scope, grade: '' }), false)
   assert.equal(permitted({ ...c, effectiveUntil: '2020-01-01' }, scope), false)
 })
+test('numbered clauses remain independently retrievable with surrounding context', () => {
+  const chunks = chunkText('二、组织流程\n1.测评分以专业排名。\n2.成绩应由学工办复核。\n（3）公示至少三个工作日。')
+  assert.ok(chunks.length >= 2)
+  assert.ok(chunks.some(c => c.includes('（3）公示至少三个工作日。')))
+  assert.ok(chunks.every(c => c.length <= 651))
+})
 test('rank fusion and lexical retrieval use actual matching candidates', () => {
   assert.deepEqual(fuse([{ id: 'a' }, { id: 'b' }], [{ id: 'b' }, { id: 'c' }]), ['b', 'a', 'c'])
   assert.equal(lexicalSearch('综测复核', [{ id: 'a', title: '综测', excerpt: '提交复核材料' }, { id: 'b', title: '就业', excerpt: '软件开发' }])[0].id, 'a')
@@ -52,7 +58,31 @@ test('import reuses embeddings, failure preserves index, queries filter IDs, una
     assert.equal(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'), old); fail = false
     const found = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(found.engine, 'hybrid'); assert.equal(found.citations.length, 1)
     assert.equal(requestedFilter.must[0].match.any.length, 1)
+    assert.equal(found.telemetry.cacheHit, false); assert.ok(found.telemetry.rankedCandidates[0].clauseId)
+    assert.equal(calls, 2); assert.equal(found.usage.total_tokens, 10)
+    const cached = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(cached.telemetry.cacheHit, true); assert.equal(cached.usage, null); assert.equal(calls, 2)
+    const baseline = await retrieve('综测', { scope, embedImpl, fetchImpl, mode: 'lexical' }); assert.equal(baseline.engine, 'bm25-baseline'); assert.equal(baseline.cacheHit, false); assert.equal(calls, 2)
+    const isolated = await retrieve('综测', { scope, embedImpl: async texts => { calls++; return { vectors: texts.map(() => Array(1024).fill(.2)), usage: { total_tokens: 10 } } }, fetchImpl }); assert.equal(isolated.telemetry.cacheHit, false); assert.equal(calls, 3)
+    const beforeCollection = JSON.parse(fs.readFileSync(path.join(dir, 'index.json')))
+    fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ ...beforeCollection, collection: `${beforeCollection.collection}_new` }))
+    const newCollection = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(newCollection.telemetry.cacheHit, false); assert.equal(calls, 4)
+    const realNow = Date.now
+    try { Date.now = () => realNow() + 3600001; const expired = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(expired.cacheHit, false); assert.equal(calls, 5) }
+    finally { Date.now = realNow }
+    let release, parallelCalls = 0
+    const parallelEmbed = async () => { parallelCalls++; await new Promise(resolve => { release = resolve }); return { vectors: [Array(1024).fill(.3)], usage: { total_tokens: 1 } } }
+    const pendingA = retrieve('并发向量', { scope, embedImpl: parallelEmbed, fetchImpl })
+    const pendingB = retrieve('并发向量', { scope, embedImpl: parallelEmbed, fetchImpl })
+    release(); const parallel = await Promise.all([pendingA, pendingB]); assert.equal(parallelCalls, 1); assert.equal(parallel[1].cacheHit, true)
     const unavailable = await retrieve('综测', { scope, embedImpl: async () => { throw new Error('offline') } }); assert.equal(unavailable.engine, 'bm25-degraded')
+    let failures = 0
+    const flaky = async texts => { failures++; if (failures === 1) throw new Error('temporary'); return { vectors: texts.map(() => Array(1024).fill(.3)), usage: { total_tokens: 1 } } }
+    assert.equal((await retrieve('失败重试', { scope, embedImpl: flaky, fetchImpl })).engine, 'bm25-degraded')
+    assert.equal((await retrieve('失败重试', { scope, embedImpl: flaky, fetchImpl })).engine, 'hybrid'); assert.equal(failures, 2)
+    let synchronousCalls = 0
+    const synchronous = texts => { synchronousCalls++; if (synchronousCalls === 1) throw new Error('sync failure'); return Promise.resolve({vectors:texts.map(()=>Array(1024).fill(.1))}) }
+    assert.equal((await retrieve('同步失败', {scope, embedImpl:synchronous, fetchImpl})).engine, 'bm25-degraded')
+    assert.equal((await retrieve('同步失败', {scope, embedImpl:synchronous, fetchImpl})).engine, 'hybrid'); assert.equal(synchronousCalls, 2)
     assert.equal((await retrieve('综测', { scope: { ...scope, college: '其他学院' }, embedImpl, fetchImpl })).citations.length, 0)
   } finally { if (previous === undefined) delete process.env.RAG_DATA_DIR; else process.env.RAG_DATA_DIR = previous; fs.rmSync(dir, { recursive: true }) }
 })

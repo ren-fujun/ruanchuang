@@ -8,7 +8,7 @@ const user = { id: 's', role: 'student', college: '计算机学院', grade: '202
 const evidence = { id: 'p1', title: '测试条款（合成）', excerpt: '学生可以提交综测复核申请。', source: 'https://example.org/policy', scope: { school: '中南大学', college: '计算机学院' } }
 function harness(overrides = {}) {
   const db = { users: [user, { id: 'teacher', role: 'counselor', studentIds: ['s'] }] }
-  const generate = async ({ prompt }) => ({ ok: true, data: prompt.id.endsWith('understand') ? { query: '综测复核', topic: '综测复核' } : { insufficient: false, claims: [{ text: '可以提交复核申请。', citationIds: ['p1'] }], questions: ['请老师确认办理期限'] }, meta: { model: 'test-mock', usage: { prompt_tokens: 10, completion_tokens: 5 } } })
+  const generate = async ({ prompt }) => ({ ok: true, data: prompt.id.endsWith('understand') ? { query: '综测复核', topic: '综测复核' } : { insufficient: false, claims: [{ text: '可以提交复核申请。', citationIds: ['p1'], support: [{citationId:'p1',quote:evidence.excerpt}] }], questions: ['请老师确认办理期限'] }, meta: { model: 'test-mock', usage: { prompt_tokens: 10, completion_tokens: 5 } } })
   const options = { db, save: () => {}, retrieve: async () => ({ citations: [evidence], engine: 'hybrid' }), generate, ...overrides }
   return { ...options, service: createConsultService(options) }
 }

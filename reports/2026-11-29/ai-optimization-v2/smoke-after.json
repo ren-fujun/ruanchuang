@@ -1,0 +1,2529 @@
+{
+  "started": "2026-11-28T17:34:23.514Z",
+  "completed": "2026-11-28T17:34:37.253Z",
+  "evidence": "real-model-and-real-vector-services",
+  "split": "dev",
+  "cases": 5,
+  "environment": {
+    "os": "Windows_NT 10.0.26300",
+    "architecture": "x64",
+    "cpuModel": "Intel(R) Core(TM) Ultra 9 275HX",
+    "logicalCores": 24,
+    "totalMemoryBytes": 33752997888,
+    "nodeVersion": "v24.22.3"
+  },
+  "groupLatency": {
+    "keyword": {
+      "count": 5,
+      "p50Ms": 5,
+      "p95Ms": 8
+    },
+    "direct": {
+      "count": 5,
+      "p50Ms": 694,
+      "p95Ms": 914
+    },
+    "hybrid": {
+      "count": 5,
+      "p50Ms": 2199,
+      "p95Ms": 2601
+    }
+  },
+  "timingScope": "Each group measures full task; direct sees all turns once, hybrid executes sequential turns. Sequential groups are not a concurrency load test. Legacy summary latency is hybrid final-turn only.",
+  "summary": {
+    "structuralChecksPassed": 5,
+    "structuralChecksFailed": 0,
+    "humanReviewPending": 5,
+    "answerAccuracy": null,
+    "citationSupportRate": null,
+    "retrievalRecallAtFive": 1,
+    "retrievalGroundTruthStatus": "synthetic-proposed-needs-human-review",
+    "latencyP50Ms": 2199,
+    "latencyP95Ms": 2600
+  },
+  "warning": "固定合成题；自动结构检查不能视作答案准确率。关键词组为同语料抽取基线，不是旧接口。费用价格与缓存分类须另核对，失败重试可能缺少用量。",
+  "datasetDigest": "784c573f2947698cc4607cca23d44720a8d1ca70ff74e53feb2f76937486c74a",
+  "corpusDigest": "4e8a61bdf23e854ab5f114fab45c8dfbc59e4acf77595aa9d2c8ade894aca17c",
+  "datasetReviewDigest": null,
+  "estimatedBudgetCny": 20,
+  "budgetIncludes": "tracked generation operations only; embedding and retry billing may be incomplete",
+  "clauseGroundTruth": "pending-human-review-do-not-infer-recall-from-document-hit",
+  "modelUsage": [
+    {
+      "traceId": "89434dbe-f5d5-4b64-8355-e741a4a3a2b4",
+      "purpose": "rag.eval.direct",
+      "at": "2026-11-28T17:34:23.520Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-001",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 54,
+        "total_tokens": 145,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 91
+      },
+      "latencyMs": 913
+    },
+    {
+      "traceId": "f96a31b4-6a0b-457d-a8ad-c167887e93c5",
+      "purpose": "consult.grounded",
+      "at": "2026-11-28T17:34:24.725Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-001",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 2082,
+        "completion_tokens": 482,
+        "total_tokens": 2564,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1954
+      },
+      "latencyMs": 2005
+    },
+    {
+      "traceId": "6c94d882-2bfc-4286-97ef-8adc566d2f32",
+      "purpose": "rag.eval.direct",
+      "at": "2026-11-28T17:34:26.736Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-002",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 90,
+        "completion_tokens": 34,
+        "total_tokens": 124,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 90
+      },
+      "latencyMs": 545
+    },
+    {
+      "traceId": "4d4e8406-29cd-4f81-9905-7b8de0271656",
+      "purpose": "consult.grounded",
+      "at": "2026-11-28T17:34:27.422Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-002",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1935,
+        "completion_tokens": 161,
+        "total_tokens": 2096,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1807
+      },
+      "latencyMs": 895
+    },
+    {
+      "traceId": "214839df-3a7a-442d-a715-bfb69a6ded18",
+      "purpose": "rag.eval.direct",
+      "at": "2026-11-28T17:34:28.322Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-003",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 93,
+        "completion_tokens": 54,
+        "total_tokens": 147,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 93
+      },
+      "latencyMs": 895
+    },
+    {
+      "traceId": "f14ca229-072b-46a5-9d69-24da666ca84c",
+      "purpose": "consult.grounded",
+      "at": "2026-11-28T17:34:29.355Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-003",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1993,
+        "completion_tokens": 764,
+        "total_tokens": 2757,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1865
+      },
+      "latencyMs": 2462
+    },
+    {
+      "traceId": "d7dd111d-f934-4a25-b8cd-775732d48903",
+      "purpose": "rag.eval.direct",
+      "at": "2026-11-28T17:34:31.825Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-004",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 90,
+        "completion_tokens": 30,
+        "total_tokens": 120,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 90
+      },
+      "latencyMs": 440
+    },
+    {
+      "traceId": "d52e926f-54f8-4155-9df7-8a5bf8e34e11",
+      "purpose": "consult.understand",
+      "at": "2026-11-28T17:34:32.265Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-004",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 91,
+        "total_tokens": 403,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 184
+      },
+      "latencyMs": 788
+    },
+    {
+      "traceId": "d52e926f-54f8-4155-9df7-8a5bf8e34e11",
+      "purpose": "consult.grounded",
+      "at": "2026-11-28T17:34:33.231Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-004",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 1981,
+        "completion_tokens": 318,
+        "total_tokens": 2299,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1853
+      },
+      "latencyMs": 1233
+    },
+    {
+      "traceId": "fca39cae-50f2-43a3-b50d-bd1dc68f59be",
+      "purpose": "rag.eval.direct",
+      "at": "2026-11-28T17:34:34.468Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-005",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 90,
+        "completion_tokens": 32,
+        "total_tokens": 122,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 90
+      },
+      "latencyMs": 694
+    },
+    {
+      "traceId": "f3a1b432-5221-4015-be78-8d88b7d22a08",
+      "purpose": "consult.understand",
+      "at": "2026-11-28T17:34:35.163Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-005",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 312,
+        "completion_tokens": 89,
+        "total_tokens": 401,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 184
+      },
+      "latencyMs": 515
+    },
+    {
+      "traceId": "f3a1b432-5221-4015-be78-8d88b7d22a08",
+      "purpose": "consult.grounded",
+      "at": "2026-11-28T17:34:35.852Z",
+      "status": "succeeded",
+      "actorId": "synthetic-rag-005",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "attempts": 1,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 2012,
+        "completion_tokens": 239,
+        "total_tokens": 2251,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1884
+      },
+      "latencyMs": 1401
+    }
+  ],
+  "rows": [
+    {
+      "case": {
+        "id": "rag-001",
+        "split": "dev",
+        "provenance": "synthetic-authored",
+        "reviewStatus": "needs-human-review",
+        "turns": [
+          "综测排名是按班级还是专业？"
+        ],
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "expected": "cited-policy",
+        "relevantDocuments": [
+          "csu-cse-evaluation-process-2024"
+        ]
+      },
+      "keyword": {
+        "engine": "keyword-extract-baseline",
+        "answer": "各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：\n（1）每学年第一学期开学后3周内，首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）",
+        "citations": [
+          {
+            "id": "68e5df3834a186f9253452d9767122c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：\n（1）每学年第一学期开学后3周内，首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-process-2024:4",
+            "digest": "d3394924d6e1e1351bad93b2526df84e704fc19178e0e307a4790704b6946df1"
+          },
+          {
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）\n（2）开学后4周内，学院学生工作办公室对学生综合素质测评分进行审核、\n认定，交由各测评小组复审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-process-2024:5",
+            "digest": "3a950d4579a1d9e3e894ad154e34dd4cc1af4fc87c1809742be5b40039b3f57d"
+          },
+          {
+            "id": "2f84caffc73e13f247942abf8cfa245c",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-process-2024:3",
+            "digest": "cb9429a6861634ce93113c366c86600ed01e06e69fc3508c90c61f03572a86af"
+          },
+          {
+            "id": "bd22d3c524a931b1b3d54e0488d6b5ea",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "。辅导\n员指导年级会负责开展本年级综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-process-2024:2",
+            "digest": "49610f7d69f239e4131ec22580c06fe29d089c5278efd2bcde8d5802d6c61d62"
+          },
+          {
+            "id": "1a54005094195ff14b7f4b865d1830ac",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "二、学院测评工作组织与程序\n1.每一学年第一学期开学4周内，进行前一学年的综合测评工作。\n2.学院评奖评优评审委员会是学生年度综合测评的监督以及审核机构。辅导\n员指导年级会负责开展本年级综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 1,
+            "clauseId": "csu-cse-evaluation-process-2024:1",
+            "digest": "3c685d985054645ab5a404dfd37f9329aeb4567e875f2c7ce54ed422ee7ba10c"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "generationUsage": null,
+        "latencyMs": 5
+      },
+      "direct": {
+        "ok": true,
+        "answer": "不知道。综测排名的具体统计范围（按班级还是按专业）由学院或年级的综测实施细则规定，我无法确认中南大学计算机学院2023级的具体做法，建议查阅学院发布的综测实施细则或咨询辅导员。",
+        "meta": {
+          "latencyMs": 913,
+          "model": "deepseek-flash",
+          "source": "model",
+          "usage": {
+            "prompt_tokens": 91,
+            "completion_tokens": 54,
+            "total_tokens": 145,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 91
+          }
+        },
+        "reason": null,
+        "latencyMs": 914
+      },
+      "hybrid": {
+        "evidenceStatus": "supported",
+        "sessionId": "90a8e747-df3e-44a9-a868-8f81423caba2",
+        "traceId": "f96a31b4-6a0b-457d-a8ad-c167887e93c5",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "answer": "按计算机学院2024版综测条款，测评分是以专业为单位进行排序，不是按班级排序。 [1][2][3]\n\n测评程序上，先由班级测评小组组织本班级初步测评并经班导师审核形成评定初稿，再以年级为单位由年级测评小组评定，形成专业排名。 [1]\n\n该2024版实施细则自2023级本科生开始施行，2023级适用该版本。 [4]",
+        "citations": [
+          {
+            "id": "68e5df3834a186f9253452d9767122c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：\n（1）每学年第一学期开学后3周内，首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-process-2024:4",
+            "digest": "d3394924d6e1e1351bad93b2526df84e704fc19178e0e307a4790704b6946df1"
+          },
+          {
+            "id": "2f84caffc73e13f247942abf8cfa245c",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-process-2024:3",
+            "digest": "cb9429a6861634ce93113c366c86600ed01e06e69fc3508c90c61f03572a86af"
+          },
+          {
+            "id": "bd22d3c524a931b1b3d54e0488d6b5ea",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "。辅导\n员指导年级会负责开展本年级综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-process-2024:2",
+            "digest": "49610f7d69f239e4131ec22580c06fe29d089c5278efd2bcde8d5802d6c61d62"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测政策咨询",
+          "minutes": 15,
+          "durationReason": "信息不足，请手动选择时长",
+          "summary": "综测排名是按班级还是专业？",
+          "materials": [],
+          "questions": [
+            "“专业排名”是否等同于你关心的“综测排名”口径（如是否另有班级内部排名用于其他用途），建议向年级辅导员确认。"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综测政策咨询",
+        "questions": [
+          "“专业排名”是否等同于你关心的“综测排名”口径（如是否另有班级内部排名用于其他用途），建议向年级辅导员确认。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 0,
+            "skipped": true,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-process-2024:4",
+              "csu-cse-evaluation-process-2024:5",
+              "csu-cse-evaluation-process-2024:3",
+              "csu-cse-evaluation-process-2024:2",
+              "csu-cse-evaluation-process-2024:1"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "68e5df3834a186f9253452d9767122c3",
+                "clauseId": "csu-cse-evaluation-process-2024:4"
+              },
+              {
+                "rank": 2,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              },
+              {
+                "rank": 3,
+                "id": "2f84caffc73e13f247942abf8cfa245c",
+                "clauseId": "csu-cse-evaluation-process-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "bd22d3c524a931b1b3d54e0488d6b5ea",
+                "clauseId": "csu-cse-evaluation-process-2024:2"
+              },
+              {
+                "rank": 5,
+                "id": "1a54005094195ff14b7f4b865d1830ac",
+                "clauseId": "csu-cse-evaluation-process-2024:1"
+              },
+              {
+                "rank": 6,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 240,
+              "searchMs": 43
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 10,
+              "total_tokens": 10
+            }
+          },
+          "generation": {
+            "latencyMs": 2005,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 2298
+        },
+        "context": {
+          "topic": "综测政策咨询",
+          "facts": [
+            {
+              "text": "综测排名是按班级还是专业？",
+              "sourceTurn": 1,
+              "id": "be7180bcccde9f38"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测排名是按班级还是专业？",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "按计算机学院2024版综测条款，测评分是以专业为单位进行排序，不是按班级排序。",
+            "kind": "explanation",
+            "citationIds": [
+              "68e5df3834a186f9253452d9767122c3",
+              "2f84caffc73e13f247942abf8cfa245c",
+              "bd22d3c524a931b1b3d54e0488d6b5ea"
+            ],
+            "support": [
+              {
+                "citationId": "68e5df3834a186f9253452d9767122c3",
+                "quote": "测评分以专业为单位进行排序"
+              },
+              {
+                "citationId": "2f84caffc73e13f247942abf8cfa245c",
+                "quote": "测评分以专业为单位进行排序"
+              },
+              {
+                "citationId": "bd22d3c524a931b1b3d54e0488d6b5ea",
+                "quote": "测评分以专业为单位进行排序"
+              }
+            ]
+          },
+          {
+            "text": "测评程序上，先由班级测评小组组织本班级初步测评并经班导师审核形成评定初稿，再以年级为单位由年级测评小组评定，形成专业排名。",
+            "kind": "explanation",
+            "citationIds": [
+              "68e5df3834a186f9253452d9767122c3"
+            ],
+            "support": [
+              {
+                "citationId": "68e5df3834a186f9253452d9767122c3",
+                "quote": "首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名"
+              }
+            ]
+          },
+          {
+            "text": "该2024版实施细则自2023级本科生开始施行，2023级适用该版本。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行"
+              }
+            ]
+          }
+        ]
+      },
+      "hybridTaskLatencyMs": 2299,
+      "clauseRecall": null,
+      "structuralExpectationMet": true,
+      "answerCorrectness": "needs-human-review",
+      "citationEntailment": "needs-human-review"
+    },
+    {
+      "case": {
+        "id": "rag-002",
+        "split": "dev",
+        "provenance": "synthetic-authored",
+        "reviewStatus": "needs-human-review",
+        "turns": [
+          "综测结果公示最少几天？"
+        ],
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "expected": "cited-policy",
+        "relevantDocuments": [
+          "csu-cse-evaluation-process-2024"
+        ]
+      },
+      "keyword": {
+        "engine": "keyword-extract-baseline",
+        "answer": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-objections-2024:4",
+            "digest": "03f526013c8693acfa9442f81b153a692fad3585f1ca437a8d770a5bc31734c6"
+          },
+          {
+            "id": "399e799296186b5e957ceacf2897593e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "得向同学公布关于测评的有关事项。\n3.测评过程中，任何人不得十涉或阻测评小组工作，有意见可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-objections-2024:3",
+            "digest": "ed499161e24d4a4547500cf2e693036b943d725b654184c214b71b2277fcf318"
+          },
+          {
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。\n6.本办法由计算机学院学生工作办公室负责解释。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-objections-2024:5",
+            "digest": "487e256d6830353a5bf47a2dc337f801d44ef329acce69fa162cef027d80debe"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "41b821489dd4a1854b13363791f7a46f",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "一、测评工作的基本原则\n1.测评工作原则。测评工作坚持公平、公正、公开相统一；坚持定性评价与\n定量测评相结合；坚持教师评价与同学互评相结合。\n2.测评结果运用。测评结果作为评定各类奖学金与校级以上荣誉称号、学生\n学年鉴定、择优推荐就业、干部选拔和推优入党等工作的重要依据。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 1,
+            "clauseId": "csu-cse-evaluation-principles-2024:1",
+            "digest": "4531ca18e0ed71559371cac303336eb466cfecc5c05ac0465057f3984b90446e"
+          }
+        ],
+        "generationUsage": null,
+        "latencyMs": 4
+      },
+      "direct": {
+        "ok": true,
+        "answer": "不知道。我无法确认中南大学计算机学院2023级综测结果公示的最少天数，建议查阅学院综测实施细则或咨询辅导员。",
+        "meta": {
+          "latencyMs": 545,
+          "model": "deepseek-flash",
+          "source": "model",
+          "usage": {
+            "prompt_tokens": 90,
+            "completion_tokens": 34,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 90
+          }
+        },
+        "reason": null,
+        "latencyMs": 545
+      },
+      "hybrid": {
+        "evidenceStatus": "supported",
+        "sessionId": "bac5cfc8-5ed2-4e78-83c7-ad7bf19231ac",
+        "traceId": "4d4e8406-29cd-4f81-9905-7b8de0271656",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "answer": "计算机学院综测结果公示期不得少于3个工作日。 [1][2]",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测政策咨询",
+          "minutes": 15,
+          "durationReason": "信息不足，请手动选择时长",
+          "summary": "综测结果公示最少几天？",
+          "materials": [],
+          "questions": [],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综测政策咨询",
+        "questions": [],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 0,
+            "skipped": true,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-objections-2024",
+              "csu-cse-evaluation-objections-2024",
+              "csu-cse-evaluation-objections-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-process-2024:7",
+              "csu-cse-evaluation-objections-2024:4",
+              "csu-cse-evaluation-objections-2024:3",
+              "csu-cse-evaluation-objections-2024:5",
+              "csu-cse-evaluation-process-2024:6"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 2,
+                "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+                "clauseId": "csu-cse-evaluation-objections-2024:4"
+              },
+              {
+                "rank": 3,
+                "id": "399e799296186b5e957ceacf2897593e",
+                "clauseId": "csu-cse-evaluation-objections-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "897472b5f26bc65743c5f4161eec392e",
+                "clauseId": "csu-cse-evaluation-objections-2024:5"
+              },
+              {
+                "rank": 5,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              },
+              {
+                "rank": 6,
+                "id": "41b821489dd4a1854b13363791f7a46f",
+                "clauseId": "csu-cse-evaluation-principles-2024:1"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 131,
+              "searchMs": 4
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 8,
+              "total_tokens": 8
+            }
+          },
+          "generation": {
+            "latencyMs": 895,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 1036
+        },
+        "context": {
+          "topic": "综测政策咨询",
+          "facts": [
+            {
+              "text": "综测结果公示最少几天？",
+              "sourceTurn": 1,
+              "id": "d4e761e237b5f27d"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测结果公示最少几天？",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "计算机学院综测结果公示期不得少于3个工作日。",
+            "kind": "explanation",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "公示期不得少于3个工作日"
+              },
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "公示期不得少于3个工作日"
+              }
+            ]
+          }
+        ]
+      },
+      "hybridTaskLatencyMs": 1036,
+      "clauseRecall": null,
+      "structuralExpectationMet": true,
+      "answerCorrectness": "needs-human-review",
+      "citationEntailment": "needs-human-review"
+    },
+    {
+      "case": {
+        "id": "rag-003",
+        "split": "dev",
+        "provenance": "synthetic-authored",
+        "reviewStatus": "needs-human-review",
+        "turns": [
+          "对综测结果有异议找谁复核？"
+        ],
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "expected": "cited-policy",
+        "relevantDocuments": [
+          "csu-cse-evaluation-process-2024"
+        ]
+      },
+      "keyword": {
+        "engine": "keyword-extract-baseline",
+        "answer": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "399e799296186b5e957ceacf2897593e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "得向同学公布关于测评的有关事项。\n3.测评过程中，任何人不得十涉或阻测评小组工作，有意见可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-objections-2024:3",
+            "digest": "ed499161e24d4a4547500cf2e693036b943d725b654184c214b71b2277fcf318"
+          },
+          {
+            "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-objections-2024:4",
+            "digest": "03f526013c8693acfa9442f81b153a692fad3585f1ca437a8d770a5bc31734c6"
+          },
+          {
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。\n6.本办法由计算机学院学生工作办公室负责解释。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-objections-2024:5",
+            "digest": "487e256d6830353a5bf47a2dc337f801d44ef329acce69fa162cef027d80debe"
+          },
+          {
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）\n（2）开学后4周内，学院学生工作办公室对学生综合素质测评分进行审核、\n认定，交由各测评小组复审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-process-2024:5",
+            "digest": "3a950d4579a1d9e3e894ad154e34dd4cc1af4fc87c1809742be5b40039b3f57d"
+          }
+        ],
+        "generationUsage": null,
+        "latencyMs": 5
+      },
+      "direct": {
+        "ok": true,
+        "answer": "综测结果复核的具体受理部门和流程，我目前没有掌握中南大学计算机学院2023级的明确规定，无法确认应找谁复核。建议你查阅学院发布的综测实施细则或通知，或直接咨询辅导员/学院学生工作办公室。",
+        "meta": {
+          "latencyMs": 895,
+          "model": "deepseek-flash",
+          "source": "model",
+          "usage": {
+            "prompt_tokens": 93,
+            "completion_tokens": 54,
+            "total_tokens": 147,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 93
+          }
+        },
+        "reason": null,
+        "latencyMs": 895
+      },
+      "hybrid": {
+        "evidenceStatus": "partial",
+        "sessionId": "b1cb2415-b746-4b4e-8a75-5b343bf1b4ff",
+        "traceId": "f14ca229-072b-46a5-9d69-24da666ca84c",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "answer": "对综测结果有异议的，由计算机学院学生工作办公室在1周内组织复核并及时予以答复。 [1][2]\n\n测评结果公布后需及时关注，有问题请及时反映，公示期结束后将不再受理。 [3][4]\n\n综测测评分公示期不得少于3个工作日。 [1]\n\n本办法由计算机学院学生工作办公室负责解释；如与《学生手册》相关规定冲突，以学生手册为准。 [5][4]\n\n以上仅回答有依据的部分，其他条件仍需老师确认。",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "399e799296186b5e957ceacf2897593e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "得向同学公布关于测评的有关事项。\n3.测评过程中，任何人不得十涉或阻测评小组工作，有意见可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-objections-2024:3",
+            "digest": "ed499161e24d4a4547500cf2e693036b943d725b654184c214b71b2277fcf318"
+          },
+          {
+            "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-objections-2024:4",
+            "digest": "03f526013c8693acfa9442f81b153a692fad3585f1ca437a8d770a5bc31734c6"
+          },
+          {
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。\n6.本办法由计算机学院学生工作办公室负责解释。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-objections-2024:5",
+            "digest": "487e256d6830353a5bf47a2dc337f801d44ef329acce69fa162cef027d80debe"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测政策咨询",
+          "minutes": 15,
+          "durationReason": "信息不足，请手动选择时长",
+          "summary": "对综测结果有异议找谁复核？",
+          "materials": [],
+          "questions": [
+            "2023级本次综测结果目前是否处于公示期？公示起止日期是哪几天？",
+            "向学工办反映异议的具体渠道（现场、电话或线上）和需要提交的材料是什么？"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综测政策咨询",
+        "questions": [
+          "2023级本次综测结果目前是否处于公示期？公示起止日期是哪几天？",
+          "向学工办反映异议的具体渠道（现场、电话或线上）和需要提交的材料是什么？"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 0,
+            "skipped": true,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-objections-2024",
+              "csu-cse-evaluation-objections-2024",
+              "csu-cse-evaluation-objections-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-process-2024:7",
+              "csu-cse-evaluation-process-2024:6",
+              "csu-cse-evaluation-objections-2024:3",
+              "csu-cse-evaluation-objections-2024:4",
+              "csu-cse-evaluation-objections-2024:5"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 2,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              },
+              {
+                "rank": 3,
+                "id": "399e799296186b5e957ceacf2897593e",
+                "clauseId": "csu-cse-evaluation-objections-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+                "clauseId": "csu-cse-evaluation-objections-2024:4"
+              },
+              {
+                "rank": 5,
+                "id": "897472b5f26bc65743c5f4161eec392e",
+                "clauseId": "csu-cse-evaluation-objections-2024:5"
+              },
+              {
+                "rank": 6,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 130,
+              "searchMs": 4
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 12,
+              "total_tokens": 12
+            }
+          },
+          "generation": {
+            "latencyMs": 2462,
+            "reason": null
+          },
+          "rejectedClaims": 1,
+          "latencyMs": 2600
+        },
+        "context": {
+          "topic": "综测政策咨询",
+          "facts": [
+            {
+              "text": "对综测结果有异议找谁复核？",
+              "sourceTurn": 1,
+              "id": "dac9791761e6d6a0"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "对综测结果有异议找谁复核？",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "对综测结果有异议的，由计算机学院学生工作办公室在1周内组织复核并及时予以答复。",
+            "kind": "explanation",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              },
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              }
+            ]
+          },
+          {
+            "text": "测评结果公布后需及时关注，有问题请及时反映，公示期结束后将不再受理。",
+            "kind": "explanation",
+            "citationIds": [
+              "399e799296186b5e957ceacf2897593e",
+              "e84db9e0ada13f7b49ee182fbf3acee0"
+            ],
+            "support": [
+              {
+                "citationId": "399e799296186b5e957ceacf2897593e",
+                "quote": "测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理"
+              },
+              {
+                "citationId": "e84db9e0ada13f7b49ee182fbf3acee0",
+                "quote": "测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理"
+              }
+            ]
+          },
+          {
+            "text": "综测测评分公示期不得少于3个工作日。",
+            "kind": "explanation",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "公示期不得少于3个工作日"
+              }
+            ]
+          },
+          {
+            "text": "本办法由计算机学院学生工作办公室负责解释；如与《学生手册》相关规定冲突，以学生手册为准。",
+            "kind": "explanation",
+            "citationIds": [
+              "897472b5f26bc65743c5f4161eec392e",
+              "e84db9e0ada13f7b49ee182fbf3acee0"
+            ],
+            "support": [
+              {
+                "citationId": "897472b5f26bc65743c5f4161eec392e",
+                "quote": "本办法由计算机学院学生工作办公室负责解释"
+              },
+              {
+                "citationId": "e84db9e0ada13f7b49ee182fbf3acee0",
+                "quote": "本细则中如与《学生手册》中相关规定冲突的，以学生手册为准"
+              }
+            ]
+          }
+        ]
+      },
+      "hybridTaskLatencyMs": 2601,
+      "clauseRecall": null,
+      "structuralExpectationMet": true,
+      "answerCorrectness": "needs-human-review",
+      "citationEntailment": "needs-human-review"
+    },
+    {
+      "case": {
+        "id": "rag-004",
+        "split": "dev",
+        "provenance": "synthetic-authored",
+        "reviewStatus": "needs-human-review",
+        "turns": [
+          "复核一般由哪个办公室组织？"
+        ],
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "expected": "cited-policy",
+        "relevantDocuments": [
+          "csu-cse-evaluation-process-2024"
+        ]
+      },
+      "keyword": {
+        "engine": "keyword-extract-baseline",
+        "answer": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）\n（2）开学后4周内，学院学生工作办公室对学生综合素质测评分进行审核、\n认定，交由各测评小组复审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-process-2024:5",
+            "digest": "3a950d4579a1d9e3e894ad154e34dd4cc1af4fc87c1809742be5b40039b3f57d"
+          },
+          {
+            "id": "73633cd6eb07b1bee19a8d11bc094ee1",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "二、学院测评工作组织与程序\n1.每一学年第一学期开学4周内，进行前一学年的综合测评工作。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-process-2024:0",
+            "digest": "c0e46cce725368c8e28e3afa55f20bfd1545ab30a11720b52bd6539fc1745765"
+          },
+          {
+            "id": "1a54005094195ff14b7f4b865d1830ac",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "二、学院测评工作组织与程序\n1.每一学年第一学期开学4周内，进行前一学年的综合测评工作。\n2.学院评奖评优评审委员会是学生年度综合测评的监督以及审核机构。辅导\n员指导年级会负责开展本年级综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 1,
+            "clauseId": "csu-cse-evaluation-process-2024:1",
+            "digest": "3c685d985054645ab5a404dfd37f9329aeb4567e875f2c7ce54ed422ee7ba10c"
+          },
+          {
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。\n6.本办法由计算机学院学生工作办公室负责解释。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-objections-2024:5",
+            "digest": "487e256d6830353a5bf47a2dc337f801d44ef329acce69fa162cef027d80debe"
+          }
+        ],
+        "generationUsage": null,
+        "latencyMs": 8
+      },
+      "direct": {
+        "ok": true,
+        "answer": "不知道。我无法确认中南大学计算机学院复核工作具体由哪个办公室组织，建议查阅学院相关通知或咨询辅导员。",
+        "meta": {
+          "latencyMs": 440,
+          "model": "deepseek-flash",
+          "source": "model",
+          "usage": {
+            "prompt_tokens": 90,
+            "completion_tokens": 30,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 90
+          }
+        },
+        "reason": null,
+        "latencyMs": 440
+      },
+      "hybrid": {
+        "evidenceStatus": "supported",
+        "sessionId": "e950af0a-19e7-4516-8fd6-9c86db3fab40",
+        "traceId": "d52e926f-54f8-4155-9df7-8a5bf8e34e11",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "answer": "根据计算机学院2024版综测细则，学生对测评结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。 [1][2]\n\n该细则同时明确，本办法由计算机学院学生工作办公室负责解释。 [3]",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。\n6.本办法由计算机学院学生工作办公室负责解释。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-objections-2024:5",
+            "digest": "487e256d6830353a5bf47a2dc337f801d44ef329acce69fa162cef027d80debe"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "复核组织部门咨询",
+          "minutes": 15,
+          "durationReason": "信息不足，请手动选择时长",
+          "summary": "复核一般由哪个办公室组织？",
+          "materials": [],
+          "questions": [
+            "复核的具体受理方式、提交渠道和所需材料，细则未明确，建议向计算机学院学生工作办公室确认。"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "复核组织部门咨询",
+        "questions": [
+          "复核的具体受理方式、提交渠道和所需材料，细则未明确，建议向计算机学院学生工作办公室确认。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 788,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-process-2024:7",
+              "csu-cse-evaluation-process-2024:6",
+              "csu-cse-evaluation-process-2024:5",
+              "csu-cse-evaluation-process-2024:0"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 2,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 3,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              },
+              {
+                "rank": 4,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              },
+              {
+                "rank": 5,
+                "id": "73633cd6eb07b1bee19a8d11bc094ee1",
+                "clauseId": "csu-cse-evaluation-process-2024:0"
+              },
+              {
+                "rank": 6,
+                "id": "897472b5f26bc65743c5f4161eec392e",
+                "clauseId": "csu-cse-evaluation-objections-2024:5"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 163,
+              "searchMs": 4
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 22,
+              "total_tokens": 22
+            }
+          },
+          "generation": {
+            "latencyMs": 1233,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 2199
+        },
+        "context": {
+          "topic": "复核组织部门咨询",
+          "facts": [
+            {
+              "text": "复核一般由哪个办公室组织？",
+              "sourceTurn": 1,
+              "id": "8f9c254c47f91605"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "复核一般由哪个办公室组织？",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "根据计算机学院2024版综测细则，学生对测评结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。",
+            "kind": "explanation",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              },
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              }
+            ]
+          },
+          {
+            "text": "该细则同时明确，本办法由计算机学院学生工作办公室负责解释。",
+            "kind": "explanation",
+            "citationIds": [
+              "897472b5f26bc65743c5f4161eec392e"
+            ],
+            "support": [
+              {
+                "citationId": "897472b5f26bc65743c5f4161eec392e",
+                "quote": "本办法由计算机学院学生工作办公室负责解释"
+              }
+            ]
+          }
+        ]
+      },
+      "hybridTaskLatencyMs": 2199,
+      "clauseRecall": null,
+      "structuralExpectationMet": true,
+      "answerCorrectness": "needs-human-review",
+      "citationEntailment": "needs-human-review"
+    },
+    {
+      "case": {
+        "id": "rag-005",
+        "split": "dev",
+        "provenance": "synthetic-authored",
+        "reviewStatus": "needs-human-review",
+        "turns": [
+          "综测评分需要保存多久？"
+        ],
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "expected": "cited-policy",
+        "relevantDocuments": [
+          "csu-cse-evaluation-process-2024"
+        ]
+      },
+      "keyword": {
+        "engine": "keyword-extract-baseline",
+        "answer": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+            "title": "综测计分构成（2024版条款）",
+            "excerpt": "三、测评内容及计分方法\n1.测评内容围绕德、智、体、美、劳五个方面。\n2.综合素质测评采用百分制。\n3.综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成\n绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-grading-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-grading-2024:2",
+            "digest": "30f448ef57d8c7b44821a5b7464c133d00540c8d8c80b1dc7bc921f386dc27b8"
+          },
+          {
+            "id": "294c46464f6c1a142d6f82167ecbba55",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "现并查明属实将严肃处理。\n2.为保证测评过程公平公正进行，测评期间其他同学不得向测评小组成员询\n同、打听有关情况，测评小组成员不得向同学公布关于测评的有关事项。\n3.测评过程中，任何人不得十涉或阻测评小组工作，有意见可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-objections-2024:2",
+            "digest": "520caf4cbeb8ed11a5e931ecb5d25c8d3623519618fb57360bd98e82e04cec5b"
+          },
+          {
+            "id": "2f84caffc73e13f247942abf8cfa245c",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-process-2024:3",
+            "digest": "cb9429a6861634ce93113c366c86600ed01e06e69fc3508c90c61f03572a86af"
+          },
+          {
+            "id": "bd22d3c524a931b1b3d54e0488d6b5ea",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "。辅导\n员指导年级会负责开展本年级综合测评工作，辅导员指导各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-process-2024:2",
+            "digest": "49610f7d69f239e4131ec22580c06fe29d089c5278efd2bcde8d5802d6c61d62"
+          },
+          {
+            "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+            "title": "综测异议反馈与规则解释（2024版条款）",
+            "excerpt": "可以在公示期\n间向学工办反映，但需要保证真实合理反映问题，不得无理取闹。\n4.测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。\n5.本细则中如与《学生手册》中相关规定冲突的，以学生手册为准。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-objections-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-objections-2024:4",
+            "digest": "03f526013c8693acfa9442f81b153a692fad3585f1ca437a8d770a5bc31734c6"
+          }
+        ],
+        "generationUsage": null,
+        "latencyMs": 4
+      },
+      "direct": {
+        "ok": true,
+        "answer": "不知道。学校或学院关于综测评分材料保存期限的具体规定我无法确认，建议咨询计算机学院学生工作办公室或辅导员。",
+        "meta": {
+          "latencyMs": 694,
+          "model": "deepseek-flash",
+          "source": "model",
+          "usage": {
+            "prompt_tokens": 90,
+            "completion_tokens": 32,
+            "total_tokens": 122,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 90
+          }
+        },
+        "reason": null,
+        "latencyMs": 694
+      },
+      "hybrid": {
+        "evidenceStatus": "supported",
+        "sessionId": "7725865b-c1dc-4ed0-8eba-bcc7d0f9ce90",
+        "traceId": "f3a1b432-5221-4015-be78-8d88b7d22a08",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023级"
+        },
+        "answer": "计算机学院2024版综测实施细则规定，测评分应在学院存档1年以上备查。 [1]\n\n该细则自2023级本科生开始施行，因此2023级学生的综测适用此存档要求。 [2]",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测评分保存期限",
+          "minutes": 15,
+          "durationReason": "信息不足，请手动选择时长",
+          "summary": "综测评分需要保存多久？",
+          "materials": [],
+          "questions": [
+            "“存档1年以上”是最低要求，具体保存年限（如是否需保存至毕业或更久）请向学院学生工作办公室确认。"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综测评分保存期限",
+        "questions": [
+          "“存档1年以上”是最低要求，具体保存年限（如是否需保存至毕业或更久）请向学院学生工作办公室确认。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 515,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-process-2024:7",
+              "csu-cse-evaluation-process-2024:3",
+              "csu-cse-evaluation-process-2024:2",
+              "csu-cse-evaluation-process-2024:5"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 2,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 3,
+                "id": "2f84caffc73e13f247942abf8cfa245c",
+                "clauseId": "csu-cse-evaluation-process-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "bd22d3c524a931b1b3d54e0488d6b5ea",
+                "clauseId": "csu-cse-evaluation-process-2024:2"
+              },
+              {
+                "rank": 5,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              },
+              {
+                "rank": 6,
+                "id": "1a54005094195ff14b7f4b865d1830ac",
+                "clauseId": "csu-cse-evaluation-process-2024:1"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 164,
+              "searchMs": 4
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 19,
+              "total_tokens": 19
+            }
+          },
+          "generation": {
+            "latencyMs": 1401,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 2091
+        },
+        "context": {
+          "topic": "综测评分保存期限",
+          "facts": [
+            {
+              "text": "综测评分需要保存多久？",
+              "sourceTurn": 1,
+              "id": "80045d6390ccab4e"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测评分需要保存多久？",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "计算机学院2024版综测实施细则规定，测评分应在学院存档1年以上备查。",
+            "kind": "explanation",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "测评分应在学院存档1年以上备查。"
+              }
+            ]
+          },
+          {
+            "text": "该细则自2023级本科生开始施行，因此2023级学生的综测适用此存档要求。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行"
+              }
+            ]
+          }
+        ]
+      },
+      "hybridTaskLatencyMs": 2091,
+      "clauseRecall": null,
+      "structuralExpectationMet": true,
+      "answerCorrectness": "needs-human-review",
+      "citationEntailment": "needs-human-review"
+    }
+  ]
+}
