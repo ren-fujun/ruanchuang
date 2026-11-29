@@ -1,0 +1,129 @@
+{
+  "synthetic": true,
+  "model": "substitute-not-real",
+  "normal": {
+    "status": 200,
+    "body": {
+      "item": {
+        "summary": [
+          {
+            "sourceId": "ticket",
+            "kind": "student-statement",
+            "text": "我需要确认提交状态",
+            "section": "request"
+          }
+        ],
+        "questions": [
+          "请核对上述陈述及当前处理进展后回复。"
+        ],
+        "focusQuestions": [],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "我需要确认提交状态"
+          },
+          "latest": {
+            "sourceId": "ticket",
+            "text": "我需要确认提交状态"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请核对上述陈述及当前处理进展后回复。",
+            "sourceIds": [
+              "ticket"
+            ]
+          }
+        ],
+        "claims": [],
+        "citations": [],
+        "draft": "你好，已收到你的问题。\n你最新补充：“我需要确认提交状态”\n请核对上述陈述及当前处理进展后回复。",
+        "status": "pending_review",
+        "appointments": [],
+        "sources": [
+          {
+            "id": "ticket",
+            "kind": "student-statement",
+            "text": "我需要确认提交状态"
+          }
+        ],
+        "inputVersion": "d99e25909b06e4b3598d171eb536512c7d5d106a4c8acbb88ed9eefd256d607e",
+        "generatedAt": "2026-11-29T10:03:14.336Z",
+        "truncated": false,
+        "engine": "model-source-selection",
+        "reason": null,
+        "urgent": false,
+        "requiresConfirmation": true
+      }
+    }
+  },
+  "degraded": {
+    "status": 200,
+    "body": {
+      "item": {
+        "summary": [
+          {
+            "sourceId": "ticket",
+            "kind": "student-statement",
+            "text": "我需要确认提交状态",
+            "section": "request"
+          }
+        ],
+        "questions": [
+          "请确认你希望本次沟通解决的问题。"
+        ],
+        "focusQuestions": [],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "我需要确认提交状态"
+          },
+          "latest": {
+            "sourceId": "ticket",
+            "text": "我需要确认提交状态"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请确认你希望本次沟通解决的问题。",
+            "sourceIds": [
+              "ticket"
+            ]
+          }
+        ],
+        "claims": [],
+        "citations": [],
+        "draft": "你好，已收到你的问题。\n你最新补充：“我需要确认提交状态”\n请确认你希望本次沟通解决的问题。",
+        "status": "pending_review",
+        "appointments": [],
+        "sources": [
+          {
+            "id": "ticket",
+            "kind": "student-statement",
+            "text": "我需要确认提交状态"
+          }
+        ],
+        "inputVersion": "d99e25909b06e4b3598d171eb536512c7d5d106a4c8acbb88ed9eefd256d607e",
+        "generatedAt": "2026-11-29T10:03:14.336Z",
+        "truncated": false,
+        "engine": "source-extract-fallback",
+        "reason": "timeout",
+        "urgent": false,
+        "requiresConfirmation": true
+      }
+    }
+  },
+  "stale": {
+    "status": 409,
+    "body": {
+      "code": "AI_CONTEXT_STALE",
+      "message": "信息已变化，请重新生成。"
+    }
+  }
+}
