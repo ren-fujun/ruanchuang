@@ -3,7 +3,7 @@ import type { PortalRole } from "./config";
 import { operationId, write, type Appointment, type AppointmentBookingMode, type AppointmentCategory, type Slot } from "./api";
 import { LoadState, Panel, statusLabel, useAction, useCData } from "./ui";
 import { request } from "../../lib/api";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AppointmentChat, useAppointmentActivity } from "./AppointmentChat";
 import { AppointmentWeek } from "./AppointmentWeek";
 
@@ -15,12 +15,12 @@ function bookingDetails(appointment: Appointment) {
   const mode = appointment.bookingMode === "quick-signing" ? "短签字" : appointment.bookingMode === "shareable" ? "同意穿插签字" : "独立预约";
   return [appointment.category && categoryNames[appointment.category], appointment.minutes && `${appointment.minutes} 分钟`, mode].filter(Boolean).join(" · ");
 }
-export function Appointments({ role }: { role: PortalRole }) {
+export function Appointments({ role, historyOnly = false }: { role: PortalRole; historyOnly?: boolean }) {
   const [query] = useSearchParams();
   const initialTopic = (query.get('topic') || '').slice(0, 200);
   const student = role === "student";
   const list = useCData<{ items: Appointment[] }>("/appointments");
-  const slots = useCData<{ items: Slot[] }>("/appointments/slots");
+  const slots = useCData<{ items: Slot[] }>(historyOnly ? null : "/appointments/slots");
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [onlyWaiting, setOnlyWaiting] = useState(false);
   useAppointmentActivity(list.refresh);
@@ -89,8 +89,12 @@ export function Appointments({ role }: { role: PortalRole }) {
     key.current = operationId();
   }
   return <div className="c-page c-appointments">
-    <h1>{student ? "申请预约" : "预约与排班"}</h1>
-    <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
+    <h1>{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>
+    {historyOnly && <div className="c-actions">
+      <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
+      <Link className="c-primary" to="/student/appointments">查看周课表</Link>
+    </div>}
+    {!historyOnly && <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
       <form className="c-form" onSubmit={e => {
         e.preventDefault();
         if (student ? !validRequest : !validTime) return;
@@ -167,7 +171,7 @@ export function Appointments({ role }: { role: PortalRole }) {
         </>}
         {action.feedback}<button className="c-primary" disabled={action.busy || (student ? !validRequest : !validTime)}>{student ? "提交申请（" + selected.length + "/2）" : "开放预约窗口"}</button>
       </form>
-    </Panel>
+    </Panel>}
     {!student && <Panel title="已开放窗口"><LoadState resource={slots}>
       {slotItems.map(slot => <div className="c-row" key={slot.id}>
         <span className="c-grow">{date(slot.startsAt)}–{clock(slot.endsAt)}
@@ -178,6 +182,7 @@ export function Appointments({ role }: { role: PortalRole }) {
       {!slotItems.length && <p>尚未开放窗口。</p>}
     </LoadState></Panel>}
     <Panel title={student ? "申请进度与候补结果" : "预约申请与排班结果"}><LoadState resource={list}>
+      {historyOnly && action.feedback}
       {!student && <div className="c-appointment-inbox" role="group" aria-label="筛选预约对话">
         <button type="button" aria-pressed={!onlyWaiting} onClick={() => setOnlyWaiting(false)}>全部预约</button>
         <button type="button" aria-pressed={onlyWaiting} onClick={() => setOnlyWaiting(true)}>待回复（{waitingCount}）</button>

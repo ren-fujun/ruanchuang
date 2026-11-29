@@ -14,7 +14,7 @@ import type { Role } from '../../types'
 
 const studentItems = [
   { to: '/student/home', label: '首页', icon: LayoutDashboard },
-  { to: '/student/tickets', label: '进度', icon: ClipboardList },
+  { to: '/student/progress', label: '进度', icon: ClipboardList },
   { to: '/student/messages', label: '消息', icon: Bell, badge: true },
   { to: '/student/profile', label: '我的', icon: UserRound },
 ]

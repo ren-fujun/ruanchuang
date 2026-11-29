@@ -1,0 +1,137 @@
+.student-progress {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.student-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.c-student .student-progress-card,
+.student-progress-attention {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.c-student .student-progress-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  padding: 14px;
+  transition: border-color 150ms, background-color 150ms;
+}
+
+.c-student .student-progress-card:hover {
+  background: #fff;
+  border-color: var(--ink-soft);
+}
+
+.student-progress-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e5eee5;
+  color: #315746;
+}
+
+.student-progress-icon[data-tone="peach"] { background: #faeee1; color: #785635; }
+.student-progress-icon[data-tone="blue"] { background: #eaf2f7; color: #3e5e70; }
+.student-progress-icon[data-tone="lavender"] { background: #edeaf4; color: #5a4a72; }
+
+.student-progress-copy strong,
+.student-progress-attention strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.student-progress-copy small,
+.student-progress-attention small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.student-progress-card > svg,
+.student-progress-attention li svg {
+  color: var(--ink-soft);
+}
+
+.student-progress-attention {
+  padding: 15px;
+  background: #fcf7e8;
+  border-color: #e8dcc0;
+}
+
+.student-progress-attention h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.student-progress-attention h2 span {
+  padding: 2px 8px;
+  border-radius: 15px;
+  background: #f0e5ca;
+  color: #684b26;
+  font-size: 14px;
+}
+
+.student-progress-attention ul { margin: 0; padding: 0; list-style: none; }
+.student-progress-attention li + li { border-top: 1px solid #e8dcc0; }
+.student-progress-attention li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: 8px;
+}
+
+.student-progress-attention strong { font-size: 16px; }
+.student-progress-attention p { margin: 8px 0 0; color: var(--ink-soft); }
+
+.c-student .student-progress-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.student-progress-card:focus-visible,
+.student-progress-attention a:focus-visible,
+.student-progress-back:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.c-state.student-progress-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.student-progress-error button { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 550px) {
+  .student-progress-grid { grid-template-columns: minmax(0, 1fr); }
+  .c-student .student-progress-card { min-height: 72px; padding: 12px; }
+}

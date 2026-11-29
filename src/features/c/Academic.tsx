@@ -14,6 +14,7 @@ export function Academic({ role }: { role: PortalRole }) {
   return (
     <div className="c-page">
       <h1>{role === "student" ? "学业支持" : "学业跟进"}</h1>
+      {role === "student" && <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>}
       {role === "student" && (
         <Panel title="学业咨询">
           <Link className="c-primary" to="/student/assistant">

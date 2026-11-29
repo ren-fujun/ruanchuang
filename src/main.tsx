@@ -17,6 +17,7 @@ import './styles/counselor-dashboard.css'
 import './styles/counselor-surfaces.css'
 
 import './features/c/portal.css'
+import './styles/student-mobile.css'
 
 async function bootstrap() {
   if (import.meta.env.VITE_USE_MOCK === 'true') {

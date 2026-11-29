@@ -13,6 +13,11 @@ const counselor = fixture.users.find(u => u.id === 'cou-chen')
 const students = Array.from({length:20}, (_,i)=>({id:`sprint-${i}`,account:`sprint-${i}`,password:'123456',name:`虚构同学${i}`,role:'student',college:'模拟学院A',educationLevel:'undergraduate',counselorIds:[counselor.id]}))
 counselor.studentIds.push(...students.map(s=>s.id))
 fixture.users.push(...students,{id:'sprint-other',account:'sprint-other',password:'123456',name:'模拟学院B老师',college:'模拟学院B',role:'counselor',studentIds:[]})
+const progressTicket = { id: 'sprint-progress-ticket', title: '虚构校园诉求', studentId: students[0].id, studentName: students[0].name }
+if (process.argv.includes('--ui')) {
+  students[0].campus = '主校区'
+  fixture.tickets.push({ ...fixture.tickets.find(ticket => ticket.status === 'awaiting_confirm'), ...progressTicket })
+}
 await writeFile(file,JSON.stringify(fixture))
 const probe=createServer().listen(0,'127.0.0.1');await once(probe,'listening');const port=probe.address().port;await new Promise(r=>probe.close(r))
 const base=`http://127.0.0.1:${port}/api`;let child,logs='',checks=0
@@ -188,8 +193,67 @@ try{
       await teacherPage.getByText('预约窗口已开放',{exact:true}).waitFor()
       const uiWindow = (await call('/appointments/slots',teacher)).items.find(slot => Date.parse(slot.startsAt) === uiStart)
       assert.equal(uiWindow.allowQuickSigning, true);checks++
+      const logistics = await login('logistics')
+      const { repair } = await call('/repairs', token, {
+        repairType: '水电', location: '虚构公寓', description: '台盆漏水', requestId: crypto.randomUUID(),
+      }, 201)
+      const repairPath = '/repairs/' + repair.id
+      const claimed = await call(repairPath + '/claim', logistics, { version: repair.version, requestId: crypto.randomUUID() })
+      await call(repairPath + '/result', logistics, { version: claimed.repair.version, result: '已更换密封圈', requestId: crypto.randomUUID() })
+      const leave = await call('/b/leaves', token, {
+        approverId: counselor.id, startsAt: new Date(uiEnd).toISOString(),
+        endsAt: new Date(uiEnd + 3600000).toISOString(), reason: '虚构请假事由', requestId: crypto.randomUUID(),
+      }, 201)
+
       const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message))
-      await page.goto(origin);await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token);await page.goto(origin+'/student/appointments');await page.getByLabel('预约事项').waitFor()
+      await page.goto(origin)
+      await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token)
+      await page.goto(origin+'/student/home')
+      await page.getByRole('navigation', { name: '底部导航' }).getByRole('link', { name: '进度' }).click()
+      const categories = page.getByRole('navigation', { name: '进度分类' })
+      await categories.getByRole('link', { name: /后勤报修.*1 项待确认/ }).waitFor();checks++
+      await categories.getByRole('link', { name: /请假审批.*1 项待审批/ }).waitFor();checks++
+      await categories.getByRole('link', { name: /我的诉求.*1 项待确认/ }).waitFor();checks++
+      assert.equal(await categories.getByRole('link').count(), 4);checks++
+      const attention = page.getByRole('region', { name: /需要你处理/ })
+      assert.equal(await attention.getByRole('link').count(), 2);checks++
+      for (const width of [320, 390, 412]) {
+        await page.setViewportSize({ width, height: 844 })
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '进度总览横向溢出')
+        const fontSize = await categories.locator('small').first().evaluate(node => parseFloat(getComputedStyle(node).fontSize))
+        assert(fontSize >= 15, '进度状态字号至少 15px')
+        checks += 2
+      }
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.screenshot({ path: path.join(dir, 'student-progress-390.png') })
+      await categories.getByRole('link', { name: /请假审批/ }).click()
+      await page.getByText('原因：虚构请假事由', { exact: true }).waitFor();checks++
+      assert.equal(await page.getByRole('button', { name: '提交请假申请' }).count(), 0);checks++
+      await call('/b/leaves/' + leave.item.id + '/decision', teacher, {
+        action: 'approved', version: leave.item.version, note: '已同意测试请假', requestId: crypto.randomUUID(),
+      })
+      await page.getByRole('link', { name: /返回进度总览/ }).click()
+      await categories.getByRole('link', { name: /请假审批.*已同意/ }).waitFor();checks++
+      await attention.getByRole('link', { name: /确认维修结果.*虚构公寓/ }).click()
+      await page.getByRole('heading', { name: '确认维修结果', exact: true }).waitFor();checks++
+      await page.getByRole('button', { name: '满意，确认解决' }).click()
+      await page.getByText('已修复并确认', { exact: true }).waitFor();checks++
+      await page.getByRole('navigation', { name: '底部导航' }).getByRole('link', { name: '进度' }).click()
+      await attention.getByRole('link', { name: /确认诉求处理结果.*虚构校园诉求/ }).click()
+      await page.getByRole('button', { name: '确认办结', exact: true }).click()
+      await page.getByRole('button', { name: '暂不评价，直接确认' }).click()
+      await page.getByRole('button', { name: '确认办结', exact: true }).waitFor({ state: 'hidden' });checks++
+      await page.goto(origin+'/student/progress')
+      await categories.getByRole('link', { name: /我的诉求.*1 条诉求记录/ }).waitFor();checks++
+      assert.equal(await attention.count(), 0);checks++
+      await categories.getByRole('link', { name: /预约沟通/ }).click()
+      await page.getByRole('heading', { name: '预约沟通进度' }).waitFor();checks++
+      await page.getByText('混合时长测试', { exact: true }).waitFor();checks++
+      assert.equal(await page.getByRole('heading', { name: '选择预约时段' }).count(), 0);checks++
+      await page.getByRole('link', { name: '查看周课表' }).click()
+      const topicInput = page.getByLabel('预约事项')
+      await topicInput.waitFor()
+      assert(Number.parseFloat(await topicInput.evaluate(node => getComputedStyle(node).fontSize)) >= 16);checks++
       const signingTopic = '浏览器签字预约，预计3分钟'
       await page.getByLabel('预约事项').fill(signingTopic)
       await page.getByLabel('预计时长（分钟）').fill('10')
@@ -226,7 +290,7 @@ try{
       assert.equal(await publishedSlot.getAttribute('aria-pressed'), 'true');checks++
       await page.getByLabel(/只需签字或盖章/).check()
       await page.getByRole('button',{name:/提交申请/}).click();await page.getByText(signingTopic,{exact:true}).waitFor()
-      for(const width of [390,412]){await page.setViewportSize({width,height:844});await page.screenshot({path:path.join(dir,`student-${width}.png`),fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'页面横向溢出');checks++}
+      for(const width of [320,390,412]){await page.setViewportSize({width,height:844});await page.screenshot({path:path.join(dir,`student-${width}.png`),fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'页面横向溢出');checks++}
       const appointment=(await call('/appointments',token)).items.find(x=>x.topic===signingTopic)
       assert.equal(appointment.bookingMode,'quick-signing');checks++
       await teacherPage.reload()

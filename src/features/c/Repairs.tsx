@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { LoadState, Panel, useAction, useCData } from "./ui";
 import type { PortalRole } from "./config";
 
-interface Repair {
+export interface Repair {
   id: string;
   version: number;
   repairType: string;
@@ -33,7 +33,8 @@ const send = (path: string, body: unknown) =>
 const when = (date: string) => new Date(date).toLocaleString("zh-CN");
 export function RepairList({ role }: { role: PortalRole }) {
   const resource = useCData<{ items: Repair[] }>("/repairs");
-  const [filter, setFilter] = useState("all"),
+  const [params] = useSearchParams();
+  const [filter, setFilter] = useState(role === "student" && params.get("status") === "awaiting_feedback" ? "awaiting_feedback" : "all"),
     [query, setQuery] = useState("");
   const data =
     resource.data?.items.filter(
@@ -47,9 +48,10 @@ export function RepairList({ role }: { role: PortalRole }) {
     <div className="c-page">
       <h1>{role === "student" ? "我的报修" : "报修监督"}</h1>
       {role === "student" && (
-        <Link className="c-primary" to="/student/repairs/new">
-          提交报修
-        </Link>
+        <div className="c-actions">
+          <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
+          <Link className="c-primary" to="/student/repairs/new">提交报修</Link>
+        </div>
       )}
       <Panel title="报修事项">
         <div className="c-actions">

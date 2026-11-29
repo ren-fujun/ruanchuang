@@ -25,7 +25,7 @@ export function PortalLogin({ role }: { role: PortalRole }) {
     }
   }
   return (
-    <main className="c-login">
+    <main className={role === "student" ? "c-login c-student-login" : "c-login"}>
       <GraduationCap size={48} />
       <h1>智汇中枢</h1>
       <h2>{role === "student" ? "学生端" : "辅导员端"}登录</h2>
