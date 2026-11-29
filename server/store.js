@@ -30,24 +30,64 @@ const ensureLoaded = () => {
 export const db = ensureLoaded()
 
 let saveTimer = null
+let requestedRevision = 0
+let persistedRevision = 0
+const diagnosticsFile = process.env.ZHIHUI_STORE_DIAGNOSTICS
+const diagnostic = (event, extra = {}) => {
+  if (!diagnosticsFile) return
+  try {
+    fs.mkdirSync(path.dirname(diagnosticsFile), { recursive: true })
+    fs.appendFileSync(diagnosticsFile, `${JSON.stringify({ event, pid: process.pid, at: new Date().toISOString(), requestedRevision, persistedRevision, ...extra })}\n`, 'utf8')
+  } catch {}
+}
+const persist = () => {
+  const revision = requestedRevision
+  diagnostic('write_start')
+  try {
+    writeSnapshot()
+    persistedRevision = Math.max(persistedRevision, revision)
+    lastErrorCode = null
+    diagnostic('write_success')
+  } catch (cause) {
+    lastErrorCode = /^[A-Z0-9_]+$/.test(cause.code || '') ? cause.code : 'WRITE_FAILED'
+    diagnostic('write_failure', { code: lastErrorCode })
+    throw Object.assign(new Error('保存数据失败'), { code: lastErrorCode })
+  }
+}
 const writeSnapshot = () => {
   const temp = `${dataFile}.tmp`
   fs.writeFileSync(temp, JSON.stringify(db, null, 2), 'utf8')
   fs.renameSync(temp, dataFile)
 }
 export const save = () => {
+  requestedRevision++
   if (saveTimer) clearTimeout(saveTimer)
   saveTimer = setTimeout(() => {
-    writeSnapshot()
+    saveTimer = null
+    try { persist() } catch { console.error('STORE_WRITE_FAILED', lastErrorCode) }
   }, 20)
 }
 
 export const saveNow = () => {
+  requestedRevision++
   if (saveTimer) {
     clearTimeout(saveTimer)
     saveTimer = null
   }
-  writeSnapshot()
+  persist()
 }
+
+const flushOnExit = () => {
+  if (requestedRevision <= persistedRevision) return
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = null
+  try { persist() } catch { process.exitCode = 1; console.error('STORE_WRITE_FAILED', lastErrorCode) }
+}
+process.on('exit', () => { flushOnExit(); diagnostic('process_exit') })
+process.on('SIGTERM', () => { flushOnExit(); process.exit(process.exitCode || 0) })
+process.on('SIGINT', () => { flushOnExit(); process.exit(process.exitCode || 0) })
+
+let lastErrorCode = null
+export const storageStatus = () => ({ requestedRevision, persistedRevision, lastErrorCode })
 
 export { dataFile }
