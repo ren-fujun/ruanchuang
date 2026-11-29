@@ -5,46 +5,12 @@ import { LoadState, Panel, statusLabel, useAction, useCData } from "./ui";
 import { request } from "../../lib/api";
 import { useSearchParams } from "react-router-dom";
 import { AppointmentChat, useAppointmentActivity } from "./AppointmentChat";
+import { AppointmentWeek } from "./AppointmentWeek";
 
 type Advice = { category: AppointmentCategory | "unknown"; minutes: number | null; reason: string; engine: "rule" | "model" };
 const categoryNames: Record<AppointmentCategory, string> = { consultation: "普通沟通", signature: "签字或盖章", academic: "学业面谈" };
 const date = (s?: string) => s ? new Date(s).toLocaleString("zh-CN", { weekday: "short", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "待排班";
 const clock = (s: string) => new Date(s).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
-const weekStart = (value: string) => { const d = new Date(value); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
-const weekLabel = (value: string) => { const d = weekStart(value); return `${d.getMonth() + 1}月${d.getDate()}日当周`; };
-const weekDays = (value: string) => Array.from({ length: 7 }, (_, i) => { const d = weekStart(value); d.setDate(d.getDate() + i); return d; });
-
-function WeeklyWindows({ slots, selected, onToggle }: { slots: Slot[]; selected: string[]; onToggle: (id: string) => void }) {
-  if (!slots.length) return <p>当前没有开放窗口，请稍后查看。</p>;
-  const owner = slots.find(slot => slot.id === selected[0])?.counselorId;
-  const weeks = new Map(slots.map(slot => [weekLabel(slot.startsAt), slot.startsAt]));
-  return <>
-    <p>选择同一位辅导员的最多两个意向窗口，可横向浏览全周。窗口排满后仍可申请候补。</p>
-    {[...weeks].map(([week, startsAt]) => <section className="c-appointment-week" key={week}>
-      <h3>{week}</h3>
-      <div className="c-appointment-days" tabIndex={0} aria-label={`${week}开放预约窗口，可横向滚动`}>
-        {weekDays(startsAt).map(day => {
-          const daySlots = slots.filter(slot => new Date(slot.startsAt).toDateString() === day.toDateString());
-          return <div className="c-appointment-day" key={day.toISOString()}>
-            <strong>{day.toLocaleDateString("zh-CN", { weekday: "short", month: "numeric", day: "numeric" })}</strong>
-            {daySlots.length ? daySlots.map(slot => {
-              const chosen = selected.includes(slot.id);
-              const disabled = !slot.available || (!chosen && (selected.length === 2 || (owner && owner !== slot.counselorId)));
-              const status = !slot.available ? "已结束" : slot.full ? "普通时段已满" : "可申请";
-              const signing = slot.quickSigningAvailable ? "可申请穿插签字" : "穿插签字可候补";
-              return <button type="button" key={slot.id} className={`c-appointment-slot ${chosen ? "is-selected" : ""}`} disabled={!!disabled} aria-pressed={chosen} onClick={() => onToggle(slot.id)}>
-                <strong>{clock(slot.startsAt)}–{clock(slot.endsAt)}</strong>
-                <span>{slot.ownerName}</span><small>{status}</small>
-                {slot.available && slot.allowQuickSigning && <small>{signing}</small>}
-              </button>;
-            }) : <span>未开放</span>}
-          </div>;
-        })}
-      </div>
-    </section>)}
-  </>;
-}
-
 function bookingDetails(appointment: Appointment) {
   const mode = appointment.bookingMode === "quick-signing" ? "短签字" : appointment.bookingMode === "shareable" ? "同意穿插签字" : "独立预约";
   return [appointment.category && categoryNames[appointment.category], appointment.minutes && `${appointment.minutes} 分钟`, mode].filter(Boolean).join(" · ");
@@ -124,7 +90,7 @@ export function Appointments({ role }: { role: PortalRole }) {
   }
   return <div className="c-page c-appointments">
     <h1>{student ? "申请预约" : "预约与排班"}</h1>
-    <Panel title={student ? "开放预约窗口" : "生成接待窗口"}>
+    <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
       <form className="c-form" onSubmit={e => {
         e.preventDefault();
         if (student ? !validRequest : !validTime) return;
@@ -150,6 +116,7 @@ export function Appointments({ role }: { role: PortalRole }) {
         );
       }}>
         {student ? <>
+          <LoadState resource={slots}><AppointmentWeek slots={slotItems} selected={selected} onToggle={updateSelection} /></LoadState>
           <label>预约事项<input required maxLength={200} value={topic} placeholder="例如：签字，预计3分钟" onChange={e => {
             setTopic(e.target.value);
             topicRef.current = e.target.value.trim();
@@ -175,7 +142,6 @@ export function Appointments({ role }: { role: PortalRole }) {
               key.current = operationId();
             }} /></label>
           </div>
-          <LoadState resource={slots}><WeeklyWindows slots={slotItems} selected={selected} onToggle={updateSelection} /></LoadState>
           {quickWindowSelected && category === "consultation" && <label className="c-choice">
             <input type="checkbox" checked={bookingMode === "shareable"} onChange={e => {
               setBookingMode(e.target.checked ? "shareable" : "exclusive");

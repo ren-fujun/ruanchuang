@@ -301,52 +301,70 @@
   gap: 18px;
 }
 
-.c-appointment-slots {
+.c-appointment-week { container-type: inline-size; }
+.c-appointment-week-toolbar, .c-appointment-week-controls, .c-appointment-selection {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.c-appointment-week-toolbar { justify-content: space-between; gap: 8px 14px; }
+.c-appointment-week-toolbar h3 { margin: 0; font-size: 1rem; }
+.c-appointment-week-controls button, .c-appointment-selection button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong, #d9e0d3);
+  border-radius: 8px;
+  color: var(--forest-deep, #29442d);
+  background: var(--card, #fff);
+}
+.c-appointment-selection { margin-top: 8px; }
+.c-appointment-selection button { background: var(--forest-soft, #edf2e6); }
+.c-appointment-week-hint, .c-appointment-scroll-hint { margin: 7px 0; font-size: .83rem; color: var(--ink-soft, #52624f); }
+.c-appointment-scroll-hint { display: none; }
+@container (width < 740px) {
+  .c-appointment-scroll-hint { display: block; }
+}
+.c-appointment-scroll {
+  max-width: 100%;
   overflow-x: auto;
-  padding: 6px 2px 14px;
-  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline-start: 84px;
+  border: 1px solid var(--line-strong, #d9e0d3);
+  border-radius: 13px;
 }
-.c-appointment-days {
-  min-width: 0;
-  width: 100%;
-  display: grid;
-  grid-auto-columns: minmax(145px, 1fr);
-  grid-auto-flow: column;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 4px 2px 12px;
-  scroll-snap-type: x mandatory;
+.c-appointment-scroll:focus-visible { outline: 2px solid var(--forest, #477653); outline-offset: 2px; }
+.c-appointment-grid { width: 100%; min-width: 740px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.c-appointment-grid :is(th, td) {
+  padding: 6px;
+  border-bottom: 1px solid var(--line, #e4e8df);
+  border-right: 1px solid var(--line, #e4e8df);
 }
-.c-appointment-day {
-  display: flex;
-  min-height: 140px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--border, #d8deea);
-  border-radius: 12px;
-  scroll-snap-align: start;
-}
-.c-appointment-week h3 { margin: 12px 0 6px; }
+.c-appointment-grid :is(th, td):last-child { border-right: 0; }
+.c-appointment-grid tbody tr:last-child > :is(th, td) { border-bottom: 0; }
+.c-appointment-grid th { text-align: left; font-size: .83rem; background: var(--paper-2, #f2f3ee); }
+.c-appointment-grid th:first-child { position: sticky; left: 0; z-index: 1; width: 84px; }
+.c-appointment-grid th small { display: block; font-size: .7rem; font-weight: 500; }
+.c-appointment-grid td { height: 64px; vertical-align: top; background: var(--card, #fff); }
+.c-appointment-cell-empty { color: var(--ink-soft, #52624f); }
 .c-appointment-slot {
-  flex: none;
-  min-height: 112px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px;
-  border: 1px solid var(--border, #d8deea);
-  border-radius: 12px;
-  background: var(--surface, #fff);
+  width: 100%;
+  min-height: 42px;
+  display: grid;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--forest-soft, #edf2e6);
+  color: var(--forest-deep, #29442d);
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
   text-align: left;
-  scroll-snap-align: start;
 }
-.c-appointment-slot.is-selected { outline: 2px solid var(--primary, #315efb); }
+.c-appointment-slot + .c-appointment-slot { margin-top: 5px; }
+.c-appointment-slot strong { font-size: .72rem; white-space: nowrap; }
+.c-appointment-slot[data-full="true"] { background: var(--paper-2, #f2f3ee); }
+.c-appointment-slot[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
 .c-appointments, .c-appointments .c-panel, .c-appointments .c-form, .c-appointment-week {
   min-width: 0;
   max-width: 100%;
@@ -361,8 +379,8 @@
 .c-appointments .c-choice { padding-block: 2px; }
 .c-appointments .c-choice input { accent-color: var(--primary, #315efb); }
 .c-appointments .c-choice small { margin-top: 3px; color: var(--muted, #65708a); }
-.c-appointment-slot:disabled { opacity: .62; }
-.c-appointment-slot small { color: var(--muted, #65708a); }
+.c-appointment-slot:disabled { color: #5b635a; background: #edf0ea; opacity: 1; }
+.c-appointment-slot small { font-size: .71rem; line-height: 1.3; }
 .c-appointment-entry { padding: 12px 0; border-bottom: 1px solid var(--border, #e5e9f0); }
 .c-appointment-inbox, .c-appointment-chat-actions {
   display: flex;
@@ -414,7 +432,6 @@
 .c-appointment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .c-appointment-actions input { min-width: 0; max-width: 100%; }
 @media (max-width: 520px) {
-  .c-appointment-slots { margin-inline: -4px; }
   .c-appointment-actions { align-items: stretch; }
   .c-appointment-actions > input { width: 100%; }
 }

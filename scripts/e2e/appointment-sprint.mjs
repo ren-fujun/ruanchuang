@@ -199,8 +199,31 @@ try{
       assert.equal(await page.getByLabel('预计时长（分钟）').inputValue(),'10');checks++
       await applyAdvice.click()
       assert.equal(await page.getByLabel('预计时长（分钟）').inputValue(),'3');checks++
-      const clock = at => new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
-      await page.locator('.c-appointment-slot').filter({hasText: `${clock(uiStart)}–${clock(uiEnd)}`}).click()
+      const clock = at => new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai'})
+      const timetable = page.getByRole('region', { name: '一周预约课表，可横向滚动' })
+      await timetable.getByRole('table').waitFor()
+      assert.equal(await timetable.getByRole('columnheader').count(), 8);checks++
+      for (const band of ['上午', '下午', '晚上']) {
+        await timetable.getByRole('rowheader', { name: new RegExp(band) }).waitFor();checks++
+      }
+      const scrollCheck = await timetable.evaluate(box => {
+        box.scrollLeft = box.scrollWidth;
+        const row = box.querySelector('th[scope="row"]');
+        return {
+          lastColumnReachable: box.scrollLeft > 0 && box.scrollLeft + box.clientWidth >= box.scrollWidth - 1,
+          timeLabelsStayVisible: Math.abs(row.getBoundingClientRect().left - box.getBoundingClientRect().left) <= 2,
+        };
+      });
+      assert.equal(scrollCheck.lastColumnReachable, true);checks++
+      assert.equal(scrollCheck.timeLabelsStayVisible, true);checks++
+      const publishedSlot = timetable.locator('.c-appointment-slot').filter({hasText: `${clock(uiStart)}–${clock(uiEnd)}`})
+      if (!(await publishedSlot.count())) await page.getByRole('button', { name: '下一周', exact: true }).click()
+      await publishedSlot.click()
+      assert.equal(await publishedSlot.getAttribute('aria-pressed'), 'true');checks++
+      await page.getByRole('button', { name: '下一周', exact: true }).click()
+      await page.getByRole('group', { name: '已选时段' }).getByRole('button').waitFor();checks++
+      await page.getByRole('button', { name: '上一周', exact: true }).click()
+      assert.equal(await publishedSlot.getAttribute('aria-pressed'), 'true');checks++
       await page.getByLabel(/只需签字或盖章/).check()
       await page.getByRole('button',{name:/提交申请/}).click();await page.getByText(signingTopic,{exact:true}).waitFor()
       for(const width of [390,412]){await page.setViewportSize({width,height:844});await page.screenshot({path:path.join(dir,`student-${width}.png`),fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'页面横向溢出');checks++}
