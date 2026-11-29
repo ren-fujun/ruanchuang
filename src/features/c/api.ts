@@ -1,4 +1,5 @@
 import { request, ApiError } from "../../lib/api";
+import type { CaseItem } from "../b/Collaboration";
 
 export interface BundleItem {
   ticketId: string;
@@ -51,12 +52,9 @@ export interface Appointment {
   outcome?: string | null;
   consultationSummary?: { goal?: string; evidenceStatus?: string; studentStatement?: string; sourceTurn?: number; facts?: {text:string;sourceTurn:number}[]; materials?: {text:string;citationIds:string[]}[]; policyReferences?: { id?: string; title: string; source: string; documentId?: string; clauseId?: string; policyVersion?: string }[]; questions?: string[]; status?: string } | null;
 }
-export interface AcademicCase {
-  id: string;
+export interface AcademicCase extends CaseItem {
   studentName: string;
   course: string;
-  status: string;
-  version: number;
   result: { value: 'passed' | 'failed'; source: string; at: string } | null;
   records: { type: string; at: string; actor: string }[];
 }
