@@ -1,0 +1,73 @@
+{
+  "reviewType": "engineering-model-output-inspection",
+  "humanCounselorReview": "pending",
+  "accuracy": null,
+  "scenarios": [
+    {
+      "id": "policy",
+      "kind": "summary",
+      "latencyMs": 1068,
+      "sourceLinked": true,
+      "policyClaims": 0,
+      "urgent": false
+    },
+    {
+      "id": "policy",
+      "kind": "reply",
+      "latencyMs": 2579,
+      "sourceLinked": true,
+      "policyClaims": 3,
+      "urgent": false
+    },
+    {
+      "id": "conflict",
+      "kind": "summary",
+      "latencyMs": 1097,
+      "sourceLinked": true,
+      "policyClaims": 0,
+      "urgent": false
+    },
+    {
+      "id": "conflict",
+      "kind": "reply",
+      "latencyMs": 1466,
+      "sourceLinked": true,
+      "policyClaims": 0,
+      "urgent": false
+    },
+    {
+      "id": "urgent",
+      "kind": "summary",
+      "latencyMs": 1062,
+      "sourceLinked": true,
+      "policyClaims": 0,
+      "urgent": true
+    },
+    {
+      "id": "urgent",
+      "kind": "reply",
+      "latencyMs": 780,
+      "sourceLinked": true,
+      "policyClaims": 0,
+      "urgent": true
+    }
+  ],
+  "findings": [
+    "真实模型提取已准备证明材料，并附来源",
+    "冲突场景同时呈现未提交与昨天已提交，提示核实，不自动判断哪个为事实",
+    "一般申请不再误引综测；紧急场景不再询问材料或误标冲突"
+  ],
+  "limits": [
+    "6次输出仅3个场景，不是准确率",
+    "30条审核模板仍待独立人工完善与评审",
+    "主题白名单保守，会遗漏未列出的政策领域",
+    "来源相符不等于语义蕴含得到证明",
+    "没有人工效率节省测量"
+  ],
+  "usage": {
+    "calls": 6,
+    "promptTokens": 3773,
+    "completionTokens": 1336,
+    "costCny": null
+  }
+}
