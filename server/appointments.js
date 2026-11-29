@@ -42,7 +42,7 @@ function findTime(slot, { studentId, minutes, bookingMode, confirmDeadlineAt }, 
   return firstFit === null ? null : { startsAt: new Date(firstFit).toISOString(), endsAt: new Date(firstFit + duration).toISOString() }
 }
 
-export function mountAppointments(app, { db, save, requireAuth, generate }) {
+export function mountAppointments(app, { db, save, requireAuth, generate, onNotification }) {
   // Older releases stored slots and bookings together. Retain existing reservations and their IDs.
   const legacy = db.appointments
   if (legacy && !Array.isArray(legacy)) {
@@ -66,7 +66,11 @@ export function mountAppointments(app, { db, save, requireAuth, generate }) {
   const owns = (u, a) => u.role === 'student' ? a.studentId === u.id : u.role === 'counselor' && a.counselorId === u.id && (u.studentIds || []).includes(a.studentId)
   const related = (u, s) => u.role === 'counselor' ? s.counselorId === u.id : u.role === 'student' && (db.users.find(x => x.id === s.counselorId)?.studentIds || []).includes(u.id)
   const bad = (res, message, status = 400) => res.status(status).json({ message })
-  const notify = (userId, type, appointmentId, body) => { (db.notifications ||= []).push({ id: crypto.randomUUID(), userId, type, appointmentId, title: '预约通知', body, tone: 'blue', at: new Date().toISOString(), read: false }) }
+  const notify = (userId, type, appointmentId, body) => {
+    const note = { id: crypto.randomUUID(), userId, type, appointmentId, title: '预约通知', body, tone: 'blue', at: new Date().toISOString(), read: false }
+    ;(db.notifications ||= []).push(note)
+    onNotification?.(note)
+  }
   const summarizeChat = mountAppointmentChat(app, { db, save, requireAuth, items, owns, notify })
   const view = (a, user) => ({ ...a, ownerName: db.users.find(x => x.id === a.counselorId)?.name || '辅导员', studentName: db.users.find(x => x.id === a.studentId)?.name || '学生', ...summarizeChat(a, user) })
   const priority = (a,b) => Date.parse(a.confirmDeadlineAt||'9999-12-31')-Date.parse(b.confirmDeadlineAt||'9999-12-31') || Number(!a.waitlistedAt)-Number(!b.waitlistedAt) || a.createdAt.localeCompare(b.createdAt) || items().indexOf(a)-items().indexOf(b) || a.id.localeCompare(b.id)

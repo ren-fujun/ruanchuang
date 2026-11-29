@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
+import { CampusAlertsProvider } from './features/notifications/CampusAlerts'
 // 样式按导入顺序层叠：base 是设计令牌与基础版式，其余为各端/主题覆盖层，
 // student-purple 必须排在 student 之后才能生效。
 import './styles/base.css'
@@ -52,7 +53,9 @@ async function bootstrap() {
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
-            <App />
+            <CampusAlertsProvider>
+              <App />
+            </CampusAlertsProvider>
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

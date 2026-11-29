@@ -75,7 +75,7 @@ async function swipeTimetable(page) {
 
 const folder = await mkdtemp(path.join(tmpdir(), 'zhixing-student-android-'))
 const dataFile = path.join(folder, 'store.json')
-let child, frontend, browser
+let child, frontend, counselorFrontend, browser
 try {
   const fixture = bTrialFixture()
   const testDays = [shiftDay(weekStart(), 7), shiftDay(weekStart(), 8)]
@@ -96,12 +96,22 @@ try {
   }
   process.env.PORTAL_API_URL = api
   frontend = await preview({ configFile: 'apps/student/vite.config.mjs', preview: { port: await freePort(), strictPort: true } })
+  counselorFrontend = await preview({ configFile: 'apps/counselor/vite.config.mjs', preview: { port: await freePort(), strictPort: true } })
   const origin = `http://127.0.0.1:${frontend.httpServer.address().port}`
+  const counselorOrigin = `http://127.0.0.1:${counselorFrontend.httpServer.address().port}`
   browser = await chromium.launch({ channel: 'msedge', headless: true })
 
   for (const [index, name] of ['Galaxy S8', 'Pixel 7'].entries()) {
     const device = devices[name]
     const context = await browser.newContext({ ...device, locale: 'zh-CN' })
+    await context.addInitScript(() => {
+      const start = OscillatorNode.prototype.start
+      window.alertTones = 0
+      OscillatorNode.prototype.start = function (...args) {
+        window.alertTones++
+        return start.apply(this, args)
+      }
+    })
     const page = await context.newPage()
     page.setDefaultTimeout(8000)
     try {
@@ -148,16 +158,93 @@ try {
       await page.getByText('前往报修填写页', { exact: true }).waitFor()
       await page.setViewportSize({ width: device.viewport.height, height: device.viewport.width })
       await assertMobileLayout(page, device.viewport.height)
-      console.log(`PASS ${name}: sign-in, portrait, touch timetable, reduced-height form, landscape`)
+      await page.setViewportSize(device.viewport)
+
+      const counselor = await context.newPage()
+      counselor.setDefaultTimeout(8000)
+      await counselor.goto(counselorOrigin)
+      await counselor.getByLabel('账号', { exact: true }).fill('chenyuan')
+      await counselor.getByLabel('密码', { exact: true }).fill('123456')
+      await counselor.getByRole('button', { name: '登录', exact: true }).tap()
+      await counselor.getByRole('heading', { name: '工作概览', exact: true }).waitFor()
+      const counselorViewport = await counselor.locator('meta[name="viewport"]').getAttribute('content')
+      assert.match(counselorViewport, /interactive-widget=resizes-content/)
+      const mobileCounselor = async () => assert(await counselor.evaluate(() =>
+        document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Counselor page overflows')
+      await mobileCounselor()
+      await counselor.getByRole('button', { name: '打开导航' }).tap()
+      await counselor.getByRole('navigation', { name: '辅导员主导航' })
+        .getByRole('link', { name: '预约与排班', exact: true }).tap()
+      await counselor.getByRole('heading', { name: '预约与排班', exact: true }).waitFor()
+      await mobileCounselor()
+      for (const [target, root, role] of [[page, origin, 'student'], [counselor, counselorOrigin, 'counselor']]) {
+        assert.equal(await target.locator('link[rel="manifest"]').getAttribute('href'), '/' + role + '.webmanifest')
+        const manifest = await (await target.request.get(root + '/' + role + '.webmanifest')).json()
+        assert.equal(manifest.display, 'standalone')
+        assert((await target.request.get(root + manifest.icons[0].src)).ok())
+      }
+      const auth = async target => ({ Authorization: 'Bearer ' + await target.evaluate(() => localStorage.getItem('zhihui_token')) })
+      const studentAuth = await auth(page)
+      const counselorAuth = await auth(counselor)
+      const record = (await (await page.request.get(api + '/api/appointments', { headers: studentAuth })).json())
+        .items.find(item => item.slotId === 'android-duration-' + index)
+      assert(record, 'Submitted appointment is available for chat')
+      const messagePath = api + '/api/appointments/' + record.id + '/messages'
+      const sendChat = async (target, headers, text) => {
+        const response = await target.request.post(messagePath, { headers, data: { text, requestId: crypto.randomUUID() } })
+        assert.equal(response.status(), 201)
+      }
+      const openSound = async (target, root, role) => {
+        await target.bringToFront()
+        const loaded = target.waitForResponse(response => response.url().endsWith('/api/notification-alerts') && response.ok())
+        await target.goto(root + '/' + role + '/messages')
+        await loaded
+        await target.getByRole('button', { name: '开启网页提示音', exact: true }).tap()
+        await target.getByRole('button', { name: '网页提示音已开启', exact: true }).waitFor()
+        assert.equal(await target.evaluate(() => window.alertTones), 2)
+      }
+      await openSound(counselor, counselorOrigin, 'counselor')
+      await sendChat(page, studentAuth, '安卓验证：预约咨询')
+      await counselor.waitForFunction(() => window.alertTones === 4, undefined, { timeout: 9000 })
+      await counselor.getByText('收到新的预约消息', { exact: true }).first().waitFor()
+      await counselor.locator('.message-item').filter({ hasText: '收到新的预约消息' }).first().tap()
+      await counselor.getByRole('log', { name: '预约消息记录' }).getByText('安卓验证：预约咨询').waitFor()
+      await mobileCounselor()
+      await counselor.setViewportSize({ ...device.viewport, height: 385 })
+      await mobileCounselor()
+      await counselor.setViewportSize(device.viewport)
+
+      await openSound(page, origin, 'student')
+      await sendChat(counselor, counselorAuth, '安卓验证：预约回复')
+      await page.waitForFunction(() => window.alertTones === 4, undefined, { timeout: 9000 })
+      await page.goto(origin + '/student/new')
+      await page.locator('textarea').first().fill('这是用于测试学生主动标记的虚构高危诉求')
+      await page.getByRole('checkbox', { name: /标记为高危/ }).check()
+      await counselor.bringToFront()
+      const ticketResponse = page.waitForResponse(response => response.url().endsWith('/api/tickets') && response.request().method() === 'POST')
+      await page.getByRole('button', { name: '提交高危诉求', exact: true }).click()
+      const response = await ticketResponse
+      assert.equal(response.status(), 201)
+      const { ticket } = await response.json()
+      assert.equal(ticket.studentFlaggedHighRisk, true)
+      assert.equal(ticket.risk, 'high')
+      await counselor.bringToFront()
+      await counselor.waitForFunction(() => window.alertTones === 7, undefined, { timeout: 9000 })
+      await counselor.getByRole('link', { name: /消息中心/ }).tap()
+      await counselor.locator('.message-item').filter({ hasText: '学生主动标记高危' }).first().tap()
+      await counselor.getByText('高危（学生主动标记）', { exact: true }).waitFor()
+      await mobileCounselor()
+      console.log(`PASS ${name}: two mobile portals, timetable, 2-way chat tones and high-risk tone, notification deep links`)
     } finally {
       await context.close()
     }
   }
 } finally {
   await browser?.close()
-  if (frontend) {
-    frontend.httpServer.closeAllConnections()
-    await new Promise(resolve => frontend.httpServer.close(resolve))
+  for (const server of [frontend, counselorFrontend]) {
+    if (!server) continue
+    server.httpServer.closeAllConnections()
+    await new Promise(resolve => server.httpServer.close(resolve))
   }
   if (child && child.exitCode === null) {
     const exit = once(child, 'exit')

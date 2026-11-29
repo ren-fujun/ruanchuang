@@ -308,6 +308,8 @@ try{
       await studentEntry.getByRole('button', { name: '联系辅导员', exact: true }).click()
       const studentChat = studentEntry.locator('.c-appointment-chat')
       await studentChat.getByText('工作台在线', { exact: true }).waitFor();checks++
+      // Chromium may report both emulated pages as focused. Hold this page in the background for the unread assertion.
+      await teacherPage.evaluate(() => Object.defineProperty(document, 'hasFocus', { value: () => false, configurable: true }))
       const studentMessage = '老师，签字要带原件吗？'
       await studentChat.getByLabel('消息', { exact: true }).fill(studentMessage)
       await studentChat.getByRole('button', { name: '发送', exact: true }).click()
@@ -316,6 +318,10 @@ try{
       assert.equal((await call(browserChatPath, token)).items[0].readAt, null);checks++
       await teacherPage.bringToFront()
       await teacherChat.getByText(studentMessage, { exact: true }).scrollIntoViewIfNeeded()
+      await teacherPage.evaluate(() => {
+        Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true })
+        window.dispatchEvent(new Event('focus'))
+      })
       await studentChat.getByText('已读', { exact: true }).waitFor({ timeout: 6000 });checks++
       await teacherPage.getByRole('button', { name: '待回复（1）', exact: true }).click();checks++
       const teacherMessage = '带原件即可。'
@@ -326,6 +332,10 @@ try{
       await teacherPage.screenshot({path:path.join(dir,'counselor.png'),fullPage:true})
       await page.bringToFront()
       await studentChat.getByText(teacherMessage, { exact: true }).scrollIntoViewIfNeeded()
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true })
+        window.dispatchEvent(new Event('focus'))
+      })
       await teacherChat.getByText('已读', { exact: true }).waitFor({ timeout: 6000 });checks++
       assert.deepEqual(errors,[]);checks++
       await context.close();report={ui:true}

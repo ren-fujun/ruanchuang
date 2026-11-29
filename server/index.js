@@ -1,5 +1,6 @@
 import { mountB } from './b/routes.js'
 import { mountAppointments } from './appointments.js'
+import { createNotificationAlerts } from './notification-alerts.js'
 import { mountConsult } from './ai/consult.js'
 import { retrieve } from './ai/rag/index.js'
 import express from 'express'
@@ -155,8 +156,9 @@ const studentHistory = (studentId, excludeId = null) =>
       status: ticket.status,
     }))
 
-const addNotification = ({ userId, type, title, body, ticketId = null, tone = 'mint' }) => {
-  db.notifications.unshift({
+const notificationAlerts = createNotificationAlerts({ db, save })
+const addNotification = ({ userId, type, title, body, ticketId = null, tone = 'mint', alertKind }) => {
+  const note = {
     id: `n-${crypto.randomUUID().slice(0, 8)}`,
     userId,
     type,
@@ -166,8 +168,11 @@ const addNotification = ({ userId, type, title, body, ticketId = null, tone = 'm
     read: false,
     ticketId,
     tone,
-  })
+    ...(alertKind && { alertKind }),
+  }
+  db.notifications.unshift(note)
   save()
+  notificationAlerts.publish(note)
 }
 
 const makeTimelineEvent = (type, title, desc, actor) => ({
@@ -388,6 +393,7 @@ app.post('/api/auth/demo', (req, res) => {
 app.post('/api/auth/logout', requireAuth, (req, res) => {
   const header = req.headers.authorization || ''
   const token = header.slice(7)
+  notificationAlerts.removeSession(token)
   db.sessions = db.sessions.filter((session) => session.token !== token)
   save()
   res.json({ ok: true })
@@ -727,10 +733,14 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
   const text = String(req.body?.description || '').trim()
   if (text.length < 6 || text.length > 2000) throw chatError(400, 'INVALID_DESCRIPTION', '请用6至2000字描述你遇到的问题。')
   if (req.body?.counselorId !== undefined) throw chatError(400, 'AUTOMATIC_COUNSELOR', '辅导员由系统关系自动确定，无需选择。')
+  if (req.body?.studentFlaggedHighRisk !== undefined && typeof req.body.studentFlaggedHighRisk !== 'boolean') {
+    throw chatError(400, 'INVALID_RISK_FLAG', '学生高危标记须为布尔值。')
+  }
+  const studentFlaggedHighRisk = req.body?.studentFlaggedHighRisk === true
   prepareTicketHandoff(db, req.user, { ...req.body, description: text })
   const category = req.body?.category && req.body.category !== '智能识别' ? req.body.category : undefined
   const location = String(req.body?.location || '')
-  if (isHygieneOutsideQueue(text, location)) return res.status(422).json({ message: HYGIENE_CHANNEL })
+  if (!studentFlaggedHighRisk && isHygieneOutsideQueue(text, location)) throw chatError(422, 'OUTSIDE_QUEUE', HYGIENE_CHANNEL)
   // B 侧认知链路：意图解析 → 风险筛查 / GraphRAG 路由 / 知识库检索 → 规则修正 → 护栏
   const chain = await runCognitionChain({
     text,
@@ -739,7 +749,7 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     urgency: Object.hasOwn(URGENCY_LABELS, req.body?.urgency) ? req.body.urgency : undefined,
     history: studentHistory(req.user.id),
     modelCall: trackedFor(req),
-    useLlm: req.body?.useLlm !== false,
+    useLlm: !studentFlaggedHighRisk && req.body?.useLlm !== false,
   })
   const analysis = chain.analysis
   // The model call yields: resolve the current unique relationship and source round again.
@@ -752,6 +762,9 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     makeTimelineEvent('created', '诉求已提交', 'AI 已完成初步识别，等待辅导员审核', req.user.name),
     makeTimelineEvent('ai', 'AI 完成要素提取', `已生成标准化工单草稿，风险等级：${RISK_LABELS[analysis.risk]}`, '智汇中枢'),
   ]
+  if (studentFlaggedHighRisk) timeline.push(makeTimelineEvent(
+    'risk', '学生主动标记高危', '请尽快人工核实学生描述并联系学生。', req.user.name,
+  ))
   if (chain.graph?.matched) {
     timeline.push(
       makeTimelineEvent(
@@ -782,8 +795,9 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     description: text,
     category: analysis.category,
     location: String(req.body?.location || '未填写地点'),
-    urgency: analysis.urgency,
-    risk: analysis.risk,
+    urgency: studentFlaggedHighRisk ? 'urgent' : analysis.urgency,
+    risk: studentFlaggedHighRisk ? 'high' : analysis.risk,
+    ...(studentFlaggedHighRisk && { studentFlaggedHighRisk }),
     status: 'pending_review',
     studentId: req.user.id,
     studentName: req.user.name,
@@ -808,21 +822,25 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
 
   if (counselorId) addNotification({
     userId: counselorId,
-    type: analysis.risk === 'high' ? 'risk' : 'ticket',
-    title: analysis.risk === 'high' ? '高风险预警 · 新工单' : '收到一条新诉求',
+    type: ticket.risk === 'high' ? 'risk' : 'ticket',
+    title: studentFlaggedHighRisk ? '学生主动标记高危' : ticket.risk === 'high' ? '高风险预警 · 新工单' : '收到一条新诉求',
     body:
-      analysis.risk === 'high'
+      studentFlaggedHighRisk ? '有一条学生主动标记的高危诉求，请尽快人工查看。' : ticket.risk === 'high'
         ? `${req.user.name}的诉求命中风险信号，建议 15 分钟内线下联系。`
         : `${req.user.name}提交了「${ticket.title}」，等待你审核分派。`,
     ticketId: ticket.id,
-    tone: analysis.risk === 'high' ? 'coral' : 'mint',
+    tone: ticket.risk === 'high' ? 'coral' : 'mint',
+    alertKind: studentFlaggedHighRisk ? 'student_high_risk' : undefined,
   })
 
   save()
   return ticket
   })
   const projected = ticketForUser(ticket, req.user)
-  res.status(201).json({ ticket: projected, message: projected.chat.canSend ? '诉求已提交，可与自己的辅导员继续交流。' : '诉求已保存，辅导员关系缺失或异常，请联系管理员核对后再交流。' })
+  const message = ticket.studentFlaggedHighRisk
+    ? projected.chat.canSend ? '已提交高危诉求并发送优先提醒，等待辅导员查看。' : '已保存高危诉求。辅导员关系待核对，请直接联系学校值班渠道。'
+    : projected.chat.canSend ? '诉求已提交，可与自己的辅导员继续交流。' : '诉求已保存，辅导员关系缺失或异常，请联系管理员核对后再交流。'
+  res.status(201).json({ ticket: projected, message })
 }))
 
 app.post('/api/tickets/:id/confirm', requireAuth, requireRole('student'), (req, res) => {
@@ -1702,7 +1720,8 @@ mountTicketDraft(app, { db, requireAuth })
 mountTrialFeedback(app, {db, save, requireAuth, trialMode})
 mountTrialAdmin(app, {db, save, requireAuth, trialMode})
 mountRepairRoutes(app, { db, save, requireAuth })
-mountAppointments(app, { db, save, requireAuth })
+notificationAlerts.mount(app, requireAuth)
+mountAppointments(app, { db, save, requireAuth, onNotification: notificationAlerts.publish })
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: '接口不存在。' })

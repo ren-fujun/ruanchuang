@@ -65,7 +65,7 @@ export function NewTicket() {
   const hint = searchParams.get('hint')
   const draftKey = `zhihui_student_draft_${getToken().slice(-10) || 'guest'}`
   const savedDraft = (() => {
-    try { return JSON.parse(localStorage.getItem(draftKey) || 'null') as { category?: string; text?: string; location?: string; urgency?: string } | null }
+    try { return JSON.parse(localStorage.getItem(draftKey) || 'null') as { category?: string; text?: string; location?: string; urgency?: string; studentFlaggedHighRisk?: boolean } | null }
     catch { return null }
   })()
   const [step, setStep] = useState(1)
@@ -75,23 +75,27 @@ export function NewTicket() {
   const [text, setText] = useState(searchParams.get('description') || savedDraft?.text || '')
   const [location, setLocation] = useState(savedDraft?.location || '')
   const [urgency, setUrgency] = useState(savedDraft?.urgency || 'normal')
+  const [studentFlaggedHighRisk, setHighRisk] = useState(savedDraft?.studentFlaggedHighRisk === true)
   const [attachments, setAttachments] = useState<{ name: string; type: string; size: string }[]>([])
   const [precheck, setPrecheck] = useState<PrecheckResult | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [precheckUnavailable, setPrecheckUnavailable] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState<Ticket | null>(null)
+  const [submissionMessage, setSubmissionMessage] = useState('')
   const [resolved, setResolved] = useState(false)
   const [error, setError] = useState('')
   const [recognizing, setRecognizing] = useState(false)
   const recognitionRef = useRef<any>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const submission = useRef<{ payload: string; id: string } | null>(null)
+  const submitLock = useRef(false)
 
   useEffect(() => {
-    if (step === 1 && (text || location || category !== '智能识别' || urgency !== 'normal')) {
-      localStorage.setItem(draftKey, JSON.stringify({ category, text, location, urgency, savedAt: Date.now() }))
+    if (step === 1 && (text || location || category !== '智能识别' || urgency !== 'normal' || studentFlaggedHighRisk)) {
+      localStorage.setItem(draftKey, JSON.stringify({ category, text, location, urgency, studentFlaggedHighRisk, savedAt: Date.now() }))
     }
-  }, [draftKey, category, text, location, urgency, step])
+  }, [draftKey, category, text, location, urgency, studentFlaggedHighRisk, step])
 
   useEffect(() => {
     return () => {
@@ -129,18 +133,30 @@ export function NewTicket() {
   }
 
   const submitTicket = async () => {
+    if (submitLock.current) return
+    if (text.trim().length < 6) {
+      setError('请至少填写 6 个字，说明发生了什么和当前地点。')
+      return
+    }
+    submitLock.current = true
     setSubmitting(true)
     setError('')
     try {
-      const result = await api.createTicket({
+      const details = {
         description: text,
         category: precheck?.analysis.category || (category === '智能识别' ? '其他' : category),
         location: location || '未填写地点',
-        urgency: precheck?.analysis.urgency || urgency,
+        urgency: studentFlaggedHighRisk ? 'urgent' : precheck?.analysis.urgency || urgency,
         attachments,
         title: text.replace(/\s+/g, '').slice(0, 24),
-      })
+        studentFlaggedHighRisk,
+        ...(studentFlaggedHighRisk && { useLlm: false as const }),
+      }
+      const payload = JSON.stringify(details)
+      if (submission.current?.payload !== payload) submission.current = { payload, id: crypto.randomUUID() }
+      const result = await api.createTicket({ ...details, clientRequestId: submission.current.id })
       setSubmitted(result.ticket)
+      setSubmissionMessage(result.message)
       localStorage.removeItem(draftKey)
       setStep(3)
       toast(result.message, 'success')
@@ -149,6 +165,7 @@ export function NewTicket() {
       setError(err?.message || '提交失败，请稍后再试。')
       toast(err?.message || '提交失败，请稍后再试。', 'error')
     } finally {
+      submitLock.current = false
       setSubmitting(false)
     }
   }
@@ -360,6 +377,13 @@ export function NewTicket() {
                 </button>
               ))}
             </div>
+            <label className="student-high-risk">
+              <input type="checkbox" checked={studentFlaggedHighRisk} onChange={event => setHighRisk(event.target.checked)} />
+              <span>标记为高危，请辅导员尽快查看</span>
+            </label>
+            {studentFlaggedHighRisk && <p className="student-high-risk-help" role="status">
+              如涉及眼前的人身危险，请立即联系现场人员或当地紧急救助，不要等待平台回复。
+            </p>}
           </section>
 
           <section className="form-block">
@@ -407,11 +431,11 @@ export function NewTicket() {
           </div>
 
           <div className="wizard-actions">
-            <button className="primary-button" type="button" onClick={startAnalysis}>
-              <Sparkles size={17} />
-              让 AI 先看看
+            <button className="primary-button" type="button" disabled={submitting}
+              onClick={studentFlaggedHighRisk ? () => void submitTicket() : startAnalysis}>
+              {studentFlaggedHighRisk ? (submitting ? '正在提交…' : '提交高危诉求') : <><Sparkles size={17} />让 AI 先看看</>}
             </button>
-            <span className="wizard-ai-note">提交前，AI 只做预检与整理</span>
+            {!studentFlaggedHighRisk && <span className="wizard-ai-note">提交前，AI 只做预检与整理</span>}
           </div>
         </div>
       )}
@@ -587,7 +611,7 @@ export function NewTicket() {
           <div className="eyebrow">提交编号 · {submitted.id}</div>
           <h1>已经接住了。</h1>
           <p>
-            {submitted.risk === 'high'
+            {submitted.studentFlaggedHighRisk ? submissionMessage : submitted.risk === 'high'
               ? '已标记为优先关注，辅导员会尽快联系你。'
               : '已进入辅导员审核队列，有进展会通知你。'}
           </p>
@@ -600,7 +624,7 @@ export function NewTicket() {
             <h3>{submitted.title}</h3>
             <div className="success-ticket-meta">
               <span><MapPin size={12} />{submitted.location}</span>
-              <span>时限 {submitted.slaMinutes >= 60 ? `${submitted.slaMinutes / 60}h` : `${submitted.slaMinutes}m`}</span>
+              {!submitted.studentFlaggedHighRisk && <span>时限 {submitted.slaMinutes >= 60 ? `${submitted.slaMinutes / 60}h` : `${submitted.slaMinutes}m`}</span>}
             </div>
           </div>
 

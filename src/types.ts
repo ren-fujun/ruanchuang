@@ -80,6 +80,7 @@ export interface Ticket {
   category: string
   location: string
   urgency: 'normal' | 'high' | 'urgent'
+  studentFlaggedHighRisk?: boolean
   risk: 'low' | 'medium' | 'high'
   status: 'pending_review' | 'assigned' | 'processing' | 'awaiting_confirm' | 'completed'
   studentId: string
@@ -120,6 +121,7 @@ export interface Notification {
   read: boolean
   ticketId: string | null
   repairId?: string | null
+  appointmentId?: string | null
   tone: string
 }
 

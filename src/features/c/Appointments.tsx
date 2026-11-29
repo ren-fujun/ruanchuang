@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PortalRole } from "./config";
 import { operationId, write, type Appointment, type AppointmentBookingMode, type AppointmentCategory, type Slot } from "./api";
 import { LoadState, Panel, statusLabel, useAction, useCData } from "./ui";
@@ -34,7 +34,8 @@ function bookingDetails(appointment: Appointment) {
   return [appointment.category && categoryNames[appointment.category], appointment.minutes && `${appointment.minutes} 分钟`, mode].filter(Boolean).join(" · ");
 }
 export function Appointments({ role, historyOnly = false }: { role: PortalRole; historyOnly?: boolean }) {
-  const [query] = useSearchParams();
+  const [query, setQuery] = useSearchParams();
+  const requestedChat = query.get("chat");
   const initialTopic = (query.get('topic') || '').slice(0, 200);
   const initialMinutes = Number(query.get('minutes'));
   const consultationSessionId = historyOnly ? '' : query.get('consultationSessionId') || '';
@@ -52,6 +53,21 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
   const appointments = list.data?.items || [];
   const waitingCount = appointments.filter(appointment => appointment.needsReply).length;
   const displayed = onlyWaiting ? appointments.filter(appointment => appointment.needsReply || appointment.id === activeChat) : appointments;
+  useEffect(() => {
+    if (requestedChat) setActiveChat(requestedChat);
+  }, [requestedChat]);
+  const notifiedChatReady = requestedChat === activeChat && list.data?.items.some(item => item.id === activeChat);
+  useEffect(() => {
+    if (notifiedChatReady) document.getElementById("appointment-chat-" + requestedChat)?.scrollIntoView({ block: "center" });
+  }, [notifiedChatReady, requestedChat]);
+  function toggleChat(id: string) {
+    setActiveChat(activeChat === id ? null : id);
+    if (requestedChat) setQuery(current => {
+      const next = new URLSearchParams(current);
+      next.delete("chat");
+      return next;
+    }, { replace: true });
+  }
   const [selected, setSelected] = useState<string[]>([]);
   const [topic, setTopic] = useState(initialTopic);
   const [minutes, setMinutes] = useState(validInitialMinutes ? String(initialMinutes) : initialTopic ? "20" : "");
@@ -239,7 +255,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
           {!student && a.status === "scheduled" && <OutcomeEditor appointment={a} onSaved={list.reload} />}
           <div className="c-appointment-chat-actions">
             <button type="button" aria-expanded={chatOpen} aria-controls={chatOpen ? "appointment-chat-" + a.id : undefined}
-              onClick={() => setActiveChat(chatOpen ? null : a.id)}>
+              onClick={() => toggleChat(a.id)}>
               {chatOpen ? "收起对话" : student ? "联系辅导员" : "与学生对话"}
             </button>
             {a.unread > 0 && <span>{a.unread} 条未读</span>}

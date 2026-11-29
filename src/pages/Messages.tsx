@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -21,6 +21,7 @@ import { formatDateTime, formatTime } from '../lib/format'
 import type { Notification } from '../types'
 import { PageHeader } from '../components/layout/AppShell'
 import { EmptyState, SkeletonPage } from '../components/ui'
+import { AlertSettings } from '../features/notifications/CampusAlerts'
 import './student/personal.css'
 
 const noteIcons: Record<string, LucideIcon> = {
@@ -46,6 +47,10 @@ export function MessagesPage() {
   const { toast } = useToast()
   const { data, loading, error, setData, reload } = useApi<{ notifications: Notification[]; unread: number }>('/notifications')
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
+  useEffect(() => {
+    window.addEventListener('zhihui:refresh-unread', reload)
+    return () => window.removeEventListener('zhihui:refresh-unread', reload)
+  }, [reload])
 
   const notifications = useMemo(() => {
     const items = data?.notifications || []
@@ -118,6 +123,11 @@ export function MessagesPage() {
       navigate('/' + user!.role + '/repairs/' + note.repairId)
       return
     }
+    if (note.appointmentId) {
+      const path = isStudent ? '/student/progress/appointments' : '/counselor/appointments'
+      navigate(path + '?chat=' + encodeURIComponent(note.appointmentId))
+      return
+    }
     if (note.ticketId?.startsWith('ZX')) {
       navigate(
         user?.role === 'student'
@@ -140,6 +150,7 @@ export function MessagesPage() {
           </button>
         }
       />
+      <AlertSettings />
 
       {!isStudent && (
         <div className="messages-summary">
