@@ -24,6 +24,8 @@ import { mountTrialAdmin } from './trial-admin.js'
 import { parseAcademicCsv } from './academic-csv.js'
 import { mountTicketChat, ticketChatFields, ticketCounselorId, resolveTicketCounselor, chatError } from './ticket-chat.js'
 import { mountTicketDraft, prepareTicketHandoff, createTicketCreationCoordinator } from './ticket-handoff.js'
+import { createTrackedCaller } from './ai/model-usage.js'
+import { chatJson } from './ai/llmClient.js'
 import { STATUS_LABELS, URGENCY_LABELS, RISK_LABELS, detectRisk, generateCounselorBrief } from './ai.js'
 import {
   AGENT_VERSION,
@@ -223,6 +225,7 @@ const riskInput = (user, body = {}) => {
 }
 
 const asyncRoute = (handler) => (req, res, next) => handler(req, res).catch(next)
+const trackedFor = req => createTrackedCaller({ db, save, actorId: req.user.id, traceId: crypto.randomUUID(), generate: chatJson })
 
 const getTicketOr404 = (id, res) => {
   const ticket = db.tickets.find((item) => item.id === id)
@@ -436,6 +439,7 @@ app.post('/api/ai/precheck', requireAuth, asyncRoute(async (req, res) => {
     urgency: Object.hasOwn(URGENCY_LABELS, req.body?.urgency) ? req.body.urgency : undefined,
     history: req.user.role === 'student' ? studentHistory(req.user.id) : [],
     useLlm: req.body?.useLlm !== false,
+    modelCall: trackedFor(req),
   })
   res.json({
     analysis: chain.analysis,
@@ -486,7 +490,7 @@ app.post('/api/ai/agents/:name', requireAuth, asyncRoute(async (req, res) => {
   if (name === 'attribution' && !Array.isArray(payload.tickets)) {
     payload.tickets = db.tickets.filter(ticket => canAccessTicket(req.user, ticket))
   }
-  const result = await invokeAgent(name, payload)
+  const result = await invokeAgent(name, { ...payload, modelCall: trackedFor(req) })
   if (!result.ok && result.warnings?.length) return res.status(400).json(result)
   res.json(result)
 }))
@@ -728,6 +732,7 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     location,
     urgency: Object.hasOwn(URGENCY_LABELS, req.body?.urgency) ? req.body.urgency : undefined,
     history: studentHistory(req.user.id),
+    modelCall: trackedFor(req),
   })
   const analysis = chain.analysis
   // The model call yields: resolve the current unique relationship and source round again.

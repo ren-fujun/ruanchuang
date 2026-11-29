@@ -479,9 +479,9 @@ export const scanRisk = ({ text = '', history = [], category = '', location = ''
  * 可选模型增强：模型只能补充「情绪解读 / 行为解读 / 干预话术」，
  * 风险等级与数值分完全由规则融合决定（幻觉可控）。
  */
-export const refineRiskScan = async (scan, { text } = {}) => {
+export const refineRiskScan = async (scan, { text, modelCall = chatJson } = {}) => {
   if (!scan) return scan
-  const result = await chatJson({
+  const result = await modelCall({
     prompt: PROMPTS.riskScan,
     payload: {
       text,

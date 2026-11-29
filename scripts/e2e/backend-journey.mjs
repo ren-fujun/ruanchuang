@@ -87,8 +87,8 @@ try {
     if (Date.now() > until) throw Error('Final journey snapshot not persisted')
     await new Promise(resolve => setTimeout(resolve, 30))
   }
-  report.trackedGeneration = (saved.aiConsultUsage || []).map(row => ({ purpose: row.purpose, status: row.status, model: row.model, attempts: row.attempts, usage: row.usage, latencyMs: row.latencyMs, estimatedCostCny: row.estimatedCostCny, pricingStatus: row.pricingStatus }))
-  report.trackingNote = 'Tracked consultation/notes operations only; legacy ticket cognition operations and embedding billing are not a full cost ledger.'
+  report.trackedGeneration = (saved.aiConsultUsage || []).map(row => ({ purpose: row.purpose, status: row.status, model: row.model, attempts: row.attempts, actualAttempts: row.actualAttempts, cached: row.cached, usageComplete: row.usageComplete, usage: row.usage, lastResponseUsage: row.lastResponseUsage, latencyMs: row.latencyMs, estimatedCostCny: row.estimatedCostCny, pricingStatus: row.pricingStatus, priceSource: row.priceSource }))
+  report.trackingNote = 'This journey tracks consultation, ticket cognition and notes generation. Embedding usage is separate in retrieval telemetry. Unknown attempt usage or model-specific prices keep costs unknown; this is not a supplier invoice.'
   report.hardware = { platform: os.platform(), architecture: os.arch(), node: process.version, cpu: os.cpus()[0]?.model, logicalCpus: os.cpus().length, memoryGiB: Math.round(os.totalmem() / 1024 ** 3) }
   report.completedChecks = checks; report.status = 'passed'; report.finalTicketStatus = final.status; report.finalAppointmentStatus = 'completed'
 } catch (error) {

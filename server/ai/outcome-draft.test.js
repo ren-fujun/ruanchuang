@@ -8,7 +8,8 @@ test('organization retains each original point exactly once and records usage', 
   const result = await organizeOutcome({ notes: '已告知复核渠道；学生准备成绩单', db, save() {}, generate: async () => ({ ok: true, data: { order: [1, 0] }, meta: { usage: { prompt_tokens: 10, completion_tokens: 5 }, model: 'test-mock' } }) })
   assert.equal(result.draft, '1. 学生准备成绩单\n2. 已告知复核渠道')
   assert.equal(db.aiConsultUsage[0].purpose, 'appointment.outcome-organize')
-  assert.equal(db.aiConsultUsage[0].usage.prompt_tokens, 10)
+  assert.equal(db.aiConsultUsage[0].lastResponseUsage.prompt_tokens, 10)
+  assert.equal(db.aiConsultUsage[0].usage, null, 'a substitute without attempt accounting cannot prove total usage')
 })
 test('invalid model order or outage preserves notes without invented conclusions', async () => {
   const notes = '已说明渠道；待学生补充材料'

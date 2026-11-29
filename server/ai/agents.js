@@ -68,13 +68,13 @@ const safe = async (agent, started, task) => {
 }
 
 // ── 意图解析 Agent ──────────────────────────────────────────
-export const intentAgent = async ({ text, category, location, urgency, useLlm = true }) => {
+export const intentAgent = async ({ text, category, location, urgency, useLlm = true, modelCall = chatJson }) => {
   const started = Date.now()
   const base = analyzeRequest({ text, category, location, urgency })
   if (!useLlm || !llmEnabled()) {
     return { ...envelope({ agent: 'intent', output: base, started }), warnings: ['未启用大模型，使用规则抽取'] }
   }
-  const result = await chatJson({
+  const result = await modelCall({
     prompt: PROMPTS.intentAnalysis,
     payload: { text, location, deptIds: DEPT_IDS, base },
   })
@@ -104,16 +104,16 @@ export const routeAgent = async ({ text, category, preferredDepts = [], riskLeve
 }
 
 // ── 风险筛查 Agent ─────────────────────────────────────────
-export const riskScanAgent = async ({ text, history = [], category, location, baseRisk = 'low', useLlm = true, now }) => {
+export const riskScanAgent = async ({ text, history = [], category, location, baseRisk = 'low', useLlm = true, now, modelCall = chatJson }) => {
   const started = Date.now()
   const scan = scanRisk({ text, history, category, location, baseRisk, now })
   const result = envelope({ agent: 'risk', output: scan, started })
-  return enrichRiskResult(result, { text, useLlm })
+  return enrichRiskResult(result, { text, useLlm, modelCall })
 }
 
-const enrichRiskResult = async (result, { text, useLlm }) => {
+const enrichRiskResult = async (result, { text, useLlm, modelCall = chatJson }) => {
   if (!result.output || !useLlm || !llmEnabled()) return result
-  const enhancement = await safe('risk', Date.now(), () => refineRiskScan(result.output, { text }))
+  const enhancement = await safe('risk', Date.now(), () => refineRiskScan(result.output, { text, modelCall }))
   const output = enhancement.output || result.output
   const reason = output.model?.applied === false ? output.model.reason : null
   return {
@@ -126,7 +126,7 @@ const enrichRiskResult = async (result, { text, useLlm }) => {
 }
 
 // ── 知识库 Agent ───────────────────────────────────────────
-export const knowledgeAgent = async ({ text, useLlm = true, riskLevel = 'low', urgency = 'normal' }) => {
+export const knowledgeAgent = async ({ text, useLlm = true, riskLevel = 'low', urgency = 'normal', modelCall = chatJson }) => {
   const started = Date.now()
   const match = searchKnowledgeDetailed(text)
   const knowledge = match.item
@@ -162,7 +162,7 @@ export const knowledgeAgent = async ({ text, useLlm = true, riskLevel = 'low', u
       : `知识库里有相关信息，但你的情况涉及${riskLevel === 'high' ? '需要优先关注的风险' : '需要人工协调的事项'}，建议直接提交工单，由辅导员跟进。`
     answer = ruleAnswer
     if (useLlm && llmEnabled() && canSelfSolve) {
-      const result = await chatJson({
+      const result = await modelCall({
         prompt: PROMPTS.selfServiceAnswer,
         payload: { text, knowledge: match.item },
       })
@@ -294,11 +294,11 @@ const applyRuleCorrections = (analysis, { graph, risk, text, location }) => {
  * 返回值同时兼容既有 /api/ai/precheck 契约（analysis / knowledge / answer / canSelfSolve / needsTicket / quickReplies）
  * 并新增 graph / risk / trace 字段供 C 展示、D 训练与 A 调度。
  */
-export const runCognitionChain = async ({ text = '', category, location = '', urgency, history = [], useLlm = true } = {}) => {
+export const runCognitionChain = async ({ text = '', category, location = '', urgency, history = [], useLlm = true, modelCall = chatJson } = {}) => {
   const started = Date.now()
   const trace = []
 
-  const intent = await invokeAgent('intent', { text, category, location, urgency, useLlm })
+  const intent = await invokeAgent('intent', { text, category, location, urgency, useLlm, modelCall })
   trace.push({ agent: 'intent', degraded: intent.degraded, ms: intent.latencyMs, warnings: intent.warnings })
   const baseAnalysis = intent.output || analyzeRequest({ text, category, location, urgency })
   const ruleRisk = await invokeAgent('risk', {
@@ -308,9 +308,9 @@ export const runCognitionChain = async ({ text = '', category, location = '', ur
   const effectiveUrgency = effectiveRisk === 'high' ? 'urgent' : baseAnalysis.urgency
 
   const [riskResult, routeResult, kbResult] = await Promise.all([
-    enrichRiskResult(ruleRisk, { text, useLlm }),
+    enrichRiskResult(ruleRisk, { text, useLlm, modelCall }),
     invokeAgent('route', { text, category: baseAnalysis.category, preferredDepts: baseAnalysis.suggestedDepartments, riskLevel: effectiveRisk }),
-    invokeAgent('kb', { text, useLlm, riskLevel: effectiveRisk, urgency: ruleRisk.output ? effectiveUrgency : 'urgent' }),
+    invokeAgent('kb', { text, useLlm, riskLevel: effectiveRisk, urgency: ruleRisk.output ? effectiveUrgency : 'urgent', modelCall }),
   ])
   trace.push({ agent: 'risk', degraded: riskResult.degraded, ms: riskResult.latencyMs, warnings: riskResult.warnings })
   trace.push({ agent: 'route', degraded: routeResult.degraded, ms: routeResult.latencyMs, warnings: routeResult.warnings })

@@ -186,17 +186,13 @@ const parseJson = (content) => {
 
 const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504])
 
-const callOnce = async ({ prompt, payload, temperature, cfg }) => {
+const callOnce = async ({ prompt, payload, temperature, cfg, onDispatch }) => {
   const { apiKey, baseUrl, model, timeoutMs } = cfg
   const built = prompt.build(payload)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const requestBody = JSON.stringify({
         model,
         temperature: temperature ?? prompt.temperature ?? 0.2,
         response_format: { type: 'json_object' },
@@ -205,7 +201,13 @@ const callOnce = async ({ prompt, payload, temperature, cfg }) => {
           { role: 'system', content: built.system },
           { role: 'user', content: built.user },
         ],
-      }),
+      })
+    onDispatch?.()
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: requestBody,
     })
     if (!response.ok) {
       const error = new Error(`LLM HTTP ${response.status}`)
@@ -213,14 +215,16 @@ const callOnce = async ({ prompt, payload, temperature, cfg }) => {
       error.retryable = RETRYABLE_STATUS.has(response.status)
       throw error
     }
+    let body
     try {
-      const body = await response.json()
+      body = await response.json()
       return { data: parseJson(body?.choices?.[0]?.message?.content), usage: body?.usage || null, model: body?.model || model }
     } catch (cause) {
       if (!(cause instanceof SyntaxError)) throw cause
       const error = new Error('LLM 返回内容不是合法 JSON')
       error.retryable = true
       error.badJson = true
+      error.providerMeta = { usage: body?.usage || null, model: body?.model || model }
       throw error
     }
   } catch (error) {
@@ -284,6 +288,8 @@ const applyFault = async ({ timeoutMs }) => {
  */
 export const chatJson = async ({ prompt, payload, temperature, cacheable = true, cacheKey } = {}) => {
   const started = Date.now()
+  const attemptRecords = []
+  const accounting = () => ({ actualAttempts: attemptRecords.filter(a => a.dispatched).length, simulatedAttempts: attemptRecords.filter(a => a.simulated).length, attempts: attemptRecords })
   runtime.metrics.calls += 1
   const cfg = config()
   const { apiKey, timeoutMs, maxRetries, circuitFailures, cacheTtlMs, baseUrl, model } = cfg
@@ -296,7 +302,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     countReason(reason)
     const latencyMs = Date.now() - started
     recordLatency(latencyMs)
-    return { ok: false, reason, error: error?.message || '', degraded: true, meta: { latencyMs } }
+    return { ok: false, reason, error: error?.message || '', degraded: true, meta: { latencyMs, accounting: accounting() } }
   }
 
   if (typeof prompt?.build !== 'function') return fail('bad-prompt')
@@ -316,7 +322,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     const cached = readCache(key)
     if (cached) {
       runtime.metrics.success += 1
-      return { ok: true, data: cached, cached: true, meta: { latencyMs: Date.now() - started, source: 'cache' } }
+      return { ok: true, data: cached, cached: true, attempts: 0, meta: { latencyMs: Date.now() - started, source: 'cache', accounting: accounting() } }
     }
   }
 
@@ -332,12 +338,16 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       if (generation !== runtime.breakerGeneration) break
       attempts += 1
+      const attemptRecord = { number: attempts, dispatched: false, status: 'failed', model: null, usage: null, reason: null }
+      attemptRecords.push(attemptRecord)
       const fault = await applyFault({ timeoutMs })
       if (fault) {
+        attemptRecord.simulated = true
         lastError = fault
       } else {
         try {
-          const completion = await callOnce({ prompt, payload, temperature, cfg })
+          const completion = await callOnce({ prompt, payload, temperature, cfg, onDispatch: () => { attemptRecord.dispatched = true } })
+          Object.assign(attemptRecord, { status: 'succeeded', model: completion.model, usage: completion.usage })
           const data = completion.data
           onSuccess(generation)
           runtime.metrics.success += 1
@@ -345,11 +355,13 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
           const latencyMs = Date.now() - started
           recordLatency(latencyMs)
           if (key) writeCache(key, data, cacheTtlMs)
-          return { ok: true, data, attempts, meta: { latencyMs, model: completion.model, source: 'model', usage: completion.usage } }
+          return { ok: true, data, attempts, meta: { latencyMs, model: completion.model, source: 'model', usage: completion.usage, accounting: accounting() } }
         } catch (error) {
           lastError = error
+          Object.assign(attemptRecord, { usage: error.providerMeta?.usage || null, model: error.providerMeta?.model || null })
         }
       }
+      attemptRecord.reason = lastError?.timeout ? 'timeout' : lastError?.badJson ? 'bad-json' : lastError?.status ? `http-${lastError.status}` : 'network-or-simulated-error'
       if (lastError?.timeout) runtime.metrics.timeouts += 1
       if (attempt < maxRetries && lastError?.retryable && !probe && generation === runtime.breakerGeneration) {
         runtime.metrics.retries += 1

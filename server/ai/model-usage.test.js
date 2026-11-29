@@ -13,6 +13,7 @@ test('enforces global and per-actor concurrency and releases locks', async () =>
   await first
   assert.equal((await Promise.all(others)).every(x => x.reason === undefined), true)
   assert.equal(db.aiConsultUsage.filter(x => x.status === 'succeeded').length, 4)
+  assert.equal(db.aiConsultUsage.filter(x => x.status === 'rejected' && x.actualAttempts === 0 && x.estimatedCostCny === 0).length, 2)
 })
 test('reserves the last call across actors and releases on generate or save errors', async () => {
   const old = process.env.RAG_MAX_GENERATION_CALLS
