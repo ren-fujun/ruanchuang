@@ -201,7 +201,7 @@ try {
   ok(updateResponse.ok(), '浏览器行动更新请求成功')
   const completedPlan = (await updateResponse.json()).item
   ok(completedPlan.collaboration.items[0].status === 'completed', '导师在页面完成行动')
-  await call('/b/cases/' + uiCase.id + '/result', academic, { version: completedPlan.version, result: 'failed', source: '第二轮浏览器演示结果' }, 200, 'PATCH')
+  await call('/b/cases/' + uiCase.id + '/result', academic, { version: completedPlan.version, result: 'failed', source: '第二轮浏览器演示结果', correctionReason: '第二轮考核结果' }, 200, 'PATCH')
   const under = await browser.newPage(), cou = await browser.newPage()
   for (const p of [under, cou]) p.on('pageerror', e => errors.push(e.message))
   await under.goto(origins.student + '/login')
