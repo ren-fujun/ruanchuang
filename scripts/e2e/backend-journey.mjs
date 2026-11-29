@@ -34,7 +34,7 @@ try {
   await writeFile(file, JSON.stringify(db))
   const reservation = createServer(); reservation.listen(0, '127.0.0.1'); await once(reservation, 'listening')
   const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve)); base = `http://127.0.0.1:${port}/api`
-  const env = { ...process.env, PORT: String(port), TRIAL_MODE: 'false', B_DEMO: 'false', ZHIHUI_DATA_FILE: file, LLM_MAX_RETRIES: '0', RAG_MAX_GENERATION_CALLS: '8' }
+  const env = { ...process.env, PORT: String(port), TRIAL_MODE: 'false', B_DEMO: 'false', ZHIHUI_DATA_FILE: file, LLM_MAX_RETRIES: '0', RAG_MAX_GENERATION_CALLS: '10' }
   if (!live) Object.assign(env, { DEEPSEEK_API_KEY: '', EMBEDDING_API_KEY: '', RAG_DATA_DIR: path.join(directory, 'empty-rag') })
   child = spawn(process.execPath, ['server/index.js'], { cwd: root, env, windowsHide: true, stdio: 'ignore' })
   const deadline = Date.now() + 10000
@@ -62,7 +62,13 @@ try {
   await request('student-message', `/tickets/${ticket.id}/messages`, student, { text: '老师您好，想进一步核对实际办理方式。', clientMessageId: 'journey-student-message' }, 'POST', 201)
   const received = await request('counselor-reads', `/tickets/${ticket.id}/messages?afterSeq=0`, teacher)
   await request('counselor-read-position', `/tickets/${ticket.id}/messages/read`, teacher, { lastReadSeq: received.nextAfterSeq })
-  await request('counselor-reply', `/tickets/${ticket.id}/messages`, teacher, { text: '可以预约后核对具体项目，处理结果仍以正式核实为准。', clientMessageId: 'journey-counselor-message' }, 'POST', 201)
+  const assistSummary = (await request('counselor-ai-summary', '/tickets/'+ticket.id+'/ai-summary', teacher, {})).item
+  const assistReply = (await request('counselor-ai-reply', '/tickets/'+ticket.id+'/ai-reply-draft', teacher, {inputVersion:assistSummary.inputVersion})).item
+  assert.ok(assistReply.currentUnderstanding.latest.text.includes('进一步核对'))
+  assert.ok(assistReply.nextActions.length)
+  report.counselorAssist = {summaryEngine:assistSummary.engine,replyEngine:assistReply.engine,requiresConfirmation:assistReply.requiresConfirmation}
+  await request('student-cannot-use-counselor-ai', '/tickets/'+ticket.id+'/ai-summary', student, {}, 'POST', 403)
+  await request('counselor-reply', `/tickets/${ticket.id}/messages`, teacher, { text: assistReply.draft, clientMessageId: 'journey-counselor-message' }, 'POST', 201)
   const starts = Math.ceil((Date.now() + 3600000) / 300000) * 300000
   const slot = (await request('open-window', '/appointments/slots', teacher, { startsAt: new Date(starts).toISOString(), endsAt: new Date(starts + 3600000).toISOString() }, 'POST', 201)).item
   const appointment = (await request('create-appointment', '/appointments', student, { slotIds: [slot.id], topic: '综测办理流程核对', minutes: 15, requestId: 'journey-appointment-request', ticketId: ticket.id }, 'POST', 201)).item

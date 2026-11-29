@@ -9,7 +9,7 @@
     {
       "id": "policy",
       "kind": "summary",
-      "latencyMs": 1068,
+      "latencyMs": 956,
       "item": {
         "summary": [
           {
@@ -39,6 +39,34 @@
             "sourceId": "message:1",
             "quote": "我已经整理好了竞赛获奖证明，希望老师核对申诉材料。",
             "text": "请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”"
+          }
+        ],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "综测公示期间我对加分有异议，想知道如何申请复核。"
+          },
+          "latest": {
+            "sourceId": "message:1",
+            "text": "我已经整理好了竞赛获奖证明，希望老师核对申诉材料。"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请核对发生和提交时间：“综测公示期间我对加分有异议，想知道如何申请复核。”",
+            "sourceIds": [
+              "ticket"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”",
+            "sourceIds": [
+              "message:1"
+            ]
           }
         ],
         "claims": [],
@@ -58,7 +86,7 @@
           }
         ],
         "inputVersion": "67c4ee8b6be09edc4788751c545109a386e95b5eebe18965a19283d3bb91c2de",
-        "generatedAt": "2026-11-29T09:22:24.696Z",
+        "generatedAt": "2026-11-29T09:28:15.120Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -74,7 +102,7 @@
     {
       "id": "policy",
       "kind": "reply",
-      "latencyMs": 2579,
+      "latencyMs": 2677,
       "item": {
         "summary": [
           {
@@ -104,6 +132,50 @@
             "sourceId": "message:1",
             "quote": "我已经整理好了竞赛获奖证明，希望老师核对申诉材料。",
             "text": "请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”"
+          }
+        ],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "综测公示期间我对加分有异议，想知道如何申请复核。"
+          },
+          "latest": {
+            "sourceId": "message:1",
+            "text": "我已经整理好了竞赛获奖证明，希望老师核对申诉材料。"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请核对发生和提交时间：“综测公示期间我对加分有异议，想知道如何申请复核。”",
+            "sourceIds": [
+              "ticket"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”",
+            "sourceIds": [
+              "message:1"
+            ]
+          },
+          {
+            "kind": "policy-reference",
+            "text": "学生对综测结果有异议的，可在公示期间向学院学生工作办公室反映，由学工办在1周内组织复核并及时答复。",
+            "sourceIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "294c46464f6c1a142d6f82167ecbba55"
+            ]
+          },
+          {
+            "kind": "policy-reference",
+            "text": "综测公示期不得少于3个工作日，公示期结束后将不再受理异议反映，需及时关注并反映。",
+            "sourceIds": [
+              "5a942b3799fc033d62fd3acf3c53aec5",
+              "e84db9e0ada13f7b49ee182fbf3acee0"
+            ]
           }
         ],
         "claims": [
@@ -126,28 +198,20 @@
             ]
           },
           {
-            "text": "公示期结束后将不再受理异议，学生需在公示期内及时反映问题。",
+            "text": "综测公示期不得少于3个工作日，公示期结束后将不再受理异议反映，需及时关注并反映。",
             "kind": "explanation",
             "citationIds": [
+              "5a942b3799fc033d62fd3acf3c53aec5",
               "e84db9e0ada13f7b49ee182fbf3acee0"
             ],
             "support": [
               {
-                "citationId": "e84db9e0ada13f7b49ee182fbf3acee0",
-                "quote": "测评结果公布之后，同学们需要及时关注，有问题请及时反映，公示期结\n束后将不再受理。"
-              }
-            ]
-          },
-          {
-            "text": "综测公示期不得少于3个工作日。",
-            "kind": "explanation",
-            "citationIds": [
-              "f2cd9d6643abf999282ce2a74b4dd6fb"
-            ],
-            "support": [
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "公示期不得少于3个工作日。"
+              },
               {
-                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
-                "quote": "学院统一对测评分予以公示，公示期不得少于3个工作日。"
+                "citationId": "e84db9e0ada13f7b49ee182fbf3acee0",
+                "quote": "公示期结\n束后将不再受理。"
               }
             ]
           }
@@ -224,9 +288,33 @@
             "position": 4,
             "clauseId": "csu-cse-evaluation-objections-2024:4",
             "digest": "03f526013c8693acfa9442f81b153a692fad3585f1ca437a8d770a5bc31734c6"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
           }
         ],
-        "draft": "你好，已收到你的问题。\n你提到：“综测公示期间我对加分有异议，想知道如何申请复核。”\n学生对综测结果有异议的，可在公示期间向学院学生工作办公室反映，由学工办在1周内组织复核并及时答复。\n公示期结束后将不再受理异议，学生需在公示期内及时反映问题。\n综测公示期不得少于3个工作日。\n请核对发生和提交时间：“综测公示期间我对加分有异议，想知道如何申请复核。”\n请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”",
+        "draft": "你好，已收到你的问题。\n你最新补充：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”\n学生对综测结果有异议的，可在公示期间向学院学生工作办公室反映，由学工办在1周内组织复核并及时答复。\n综测公示期不得少于3个工作日，公示期结束后将不再受理异议反映，需及时关注并反映。\n请核对发生和提交时间：“综测公示期间我对加分有异议，想知道如何申请复核。”\n请核对已提交及尚缺材料：“我已经整理好了竞赛获奖证明，希望老师核对申诉材料。”",
         "status": "pending_review",
         "appointments": [],
         "sources": [
@@ -242,7 +330,7 @@
           }
         ],
         "inputVersion": "67c4ee8b6be09edc4788751c545109a386e95b5eebe18965a19283d3bb91c2de",
-        "generatedAt": "2026-11-29T09:22:27.274Z",
+        "generatedAt": "2026-11-29T09:28:17.797Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -258,7 +346,7 @@
     {
       "id": "conflict",
       "kind": "summary",
-      "latencyMs": 1097,
+      "latencyMs": 2015,
       "item": {
         "summary": [
           {
@@ -293,8 +381,9 @@
           }
         ],
         "questions": [
+          "请补充问题发生的时间、情况和已尝试的处理。",
           "相关政策适用情况需要进一步核实。",
-          "请补充问题发生的时间、情况和已尝试的处理。"
+          "请确认你希望本次沟通解决的问题。"
         ],
         "focusQuestions": [
           {
@@ -311,6 +400,41 @@
             "sourceId": "ticket",
             "quote": "我还没有提交申请",
             "text": "前后陈述可能不同，请核实：“我还没有提交申请”"
+          }
+        ],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "我还没有提交申请，希望预约老师确认材料。"
+          },
+          "latest": {
+            "sourceId": "message:2",
+            "text": "我想确认是否需要重新提交，不是再申请一次。"
+          },
+          "needsReconciliation": true,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请核对发生和提交时间：“昨天已经向班级提交了申请，但还没收到反馈。”",
+            "sourceIds": [
+              "message:1"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "请核对当前办理结果：“我想确认是否需要重新提交，不是再申请一次。”",
+            "sourceIds": [
+              "message:2"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "前后陈述可能不同，请核实：“我还没有提交申请”",
+            "sourceIds": [
+              "ticket"
+            ]
           }
         ],
         "claims": [],
@@ -335,7 +459,7 @@
           }
         ],
         "inputVersion": "ae3e85e4953bab35679f72ca9b3f46ba5abfa5cca57f089444fe7b9d5caf6c59",
-        "generatedAt": "2026-11-29T09:22:28.372Z",
+        "generatedAt": "2026-11-29T09:28:19.812Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -351,7 +475,7 @@
     {
       "id": "conflict",
       "kind": "reply",
-      "latencyMs": 1466,
+      "latencyMs": 1424,
       "item": {
         "summary": [
           {
@@ -387,7 +511,7 @@
         ],
         "questions": [
           "相关政策适用情况需要进一步核实。",
-          "请补充问题发生的时间、情况和已尝试的处理。"
+          "请确认你希望本次沟通解决的问题。"
         ],
         "focusQuestions": [
           {
@@ -406,9 +530,44 @@
             "text": "前后陈述可能不同，请核实：“我还没有提交申请”"
           }
         ],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "我还没有提交申请，希望预约老师确认材料。"
+          },
+          "latest": {
+            "sourceId": "message:2",
+            "text": "我想确认是否需要重新提交，不是再申请一次。"
+          },
+          "needsReconciliation": true,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "clarify",
+            "text": "请核对发生和提交时间：“昨天已经向班级提交了申请，但还没收到反馈。”",
+            "sourceIds": [
+              "message:1"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "请核对当前办理结果：“我想确认是否需要重新提交，不是再申请一次。”",
+            "sourceIds": [
+              "message:2"
+            ]
+          },
+          {
+            "kind": "clarify",
+            "text": "前后陈述可能不同，请核实：“我还没有提交申请”",
+            "sourceIds": [
+              "ticket"
+            ]
+          }
+        ],
         "claims": [],
         "citations": [],
-        "draft": "你好，已收到你的问题。\n你提到：“我还没有提交申请，希望预约老师确认材料。”\n请核对发生和提交时间：“昨天已经向班级提交了申请，但还没收到反馈。”\n请核对当前办理结果：“我想确认是否需要重新提交，不是再申请一次。”\n前后陈述可能不同，请核实：“我还没有提交申请”",
+        "draft": "你好，已收到你的问题。\n你最新补充：“我想确认是否需要重新提交，不是再申请一次。”\n请核对发生和提交时间：“昨天已经向班级提交了申请，但还没收到反馈。”\n请核对当前办理结果：“我想确认是否需要重新提交，不是再申请一次。”\n前后陈述可能不同，请核实：“我还没有提交申请”",
         "status": "pending_review",
         "appointments": [],
         "sources": [
@@ -429,7 +588,7 @@
           }
         ],
         "inputVersion": "ae3e85e4953bab35679f72ca9b3f46ba5abfa5cca57f089444fe7b9d5caf6c59",
-        "generatedAt": "2026-11-29T09:22:29.838Z",
+        "generatedAt": "2026-11-29T09:28:21.236Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -445,7 +604,7 @@
     {
       "id": "urgent",
       "kind": "summary",
-      "latencyMs": 1062,
+      "latencyMs": 826,
       "item": {
         "summary": [
           {
@@ -465,6 +624,27 @@
           "请优先人工联系并核实当前安全情况，不等待普通办理队列。"
         ],
         "focusQuestions": [],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "宿舍插座起火，有浓烟，现在应该怎么处理？"
+          },
+          "latest": {
+            "sourceId": "message:1",
+            "text": "我已经离开房间，现在需要联系老师。"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "human-priority",
+            "text": "请优先人工联系并核实当前安全情况，不等待普通办理队列。",
+            "sourceIds": [
+              "ticket"
+            ]
+          }
+        ],
         "claims": [],
         "citations": [],
         "status": "pending_review",
@@ -482,7 +662,7 @@
           }
         ],
         "inputVersion": "d92bcca1a369c9e18960212a44d4ae5672b1636b80657d37249ee220cf2e74d9",
-        "generatedAt": "2026-11-29T09:22:30.900Z",
+        "generatedAt": "2026-11-29T09:28:22.062Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -498,7 +678,7 @@
     {
       "id": "urgent",
       "kind": "reply",
-      "latencyMs": 780,
+      "latencyMs": 1010,
       "item": {
         "summary": [
           {
@@ -518,9 +698,30 @@
           "请优先人工联系并核实当前安全情况，不等待普通办理队列。"
         ],
         "focusQuestions": [],
+        "currentUnderstanding": {
+          "original": {
+            "sourceId": "ticket",
+            "text": "宿舍插座起火，有浓烟，现在应该怎么处理？"
+          },
+          "latest": {
+            "sourceId": "message:1",
+            "text": "我已经离开房间，现在需要联系老师。"
+          },
+          "needsReconciliation": false,
+          "verified": false
+        },
+        "nextActions": [
+          {
+            "kind": "human-priority",
+            "text": "请优先人工联系并核实当前安全情况，不等待普通办理队列。",
+            "sourceIds": [
+              "ticket"
+            ]
+          }
+        ],
         "claims": [],
         "citations": [],
-        "draft": "情况可能紧急，请优先联系老师或学校值班渠道，不要等待普通队列。\n你提到：“宿舍插座起火，有浓烟，现在应该怎么处理？”\n请优先人工联系并核实当前安全情况，不等待普通办理队列。",
+        "draft": "情况可能紧急，请优先联系老师或学校值班渠道，不要等待普通队列。\n你最新补充：“我已经离开房间，现在需要联系老师。”\n请优先人工联系并核实当前安全情况，不等待普通办理队列。",
         "status": "pending_review",
         "appointments": [],
         "sources": [
@@ -536,7 +737,7 @@
           }
         ],
         "inputVersion": "d92bcca1a369c9e18960212a44d4ae5672b1636b80657d37249ee220cf2e74d9",
-        "generatedAt": "2026-11-29T09:22:31.680Z",
+        "generatedAt": "2026-11-29T09:28:23.072Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -570,8 +771,8 @@
       "actualAttempts": 1,
       "usage": {
         "prompt_tokens": 2015,
-        "completion_tokens": 508,
-        "prompt_cache_hit_tokens": 384
+        "completion_tokens": 579,
+        "prompt_cache_hit_tokens": 1792
       },
       "usageComplete": true,
       "estimatedCostCny": null,
@@ -583,7 +784,7 @@
       "actualAttempts": 1,
       "usage": {
         "prompt_tokens": 370,
-        "completion_tokens": 220,
+        "completion_tokens": 224,
         "prompt_cache_hit_tokens": 128
       },
       "usageComplete": true,
@@ -596,7 +797,7 @@
       "actualAttempts": 1,
       "usage": {
         "prompt_tokens": 370,
-        "completion_tokens": 220,
+        "completion_tokens": 221,
         "prompt_cache_hit_tokens": 128
       },
       "usageComplete": true,

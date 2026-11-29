@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "mode": "real-model-and-vector-live-smoke",
+  "syntheticAccounts": true,
+  "frontend": "not-run",
+  "steps": [
+    {
+      "step": "student-login",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 25
+    },
+    {
+      "step": "counselor-login",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 3
+    },
+    {
+      "step": "consultation",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 3586
+    }
+  ],
+  "quality": {
+    "humanAnswerReview": "pending",
+    "accuracy": null
+  },
+  "billing": {
+    "actualCostCny": null,
+    "couponDeduction": "not-verified"
+  },
+  "consultation": {
+    "engine": "grounded-bm25-degraded",
+    "evidenceStatus": "partial",
+    "answer": "学院统一对测评分予以公示，公示期不得少于3个工作日。 [1][2]\n\n学生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。 [1][2]\n\n测评结果公布后需及时关注，有问题请及时反映，公示期结束后将不再受理。 [3][4]\n\n本细则如与《学生手册》中相关规定冲突的，以学生手册为准；本办法由计算机学院学生工作办公室负责解释。 [3][4]\n\n以上仅回答有依据的部分，其他条件仍需老师确认。",
+    "citationCount": 4,
+    "sources": [
+      {
+        "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+        "title": "计算机学院综测组织、公示与复核（2024版条款）",
+        "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+        "clauseId": "csu-cse-evaluation-process-2024:7"
+      },
+      {
+        "id": "5a942b3799fc033d62fd3acf3c53aec5",
+        "title": "计算机学院综测组织、公示与复核（2024版条款）",
+        "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+        "clauseId": "csu-cse-evaluation-process-2024:6"
+      },
+      {
+        "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+        "title": "综测异议反馈与规则解释（2024版条款）",
+        "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+        "clauseId": "csu-cse-evaluation-objections-2024:4"
+      },
+      {
+        "id": "897472b5f26bc65743c5f4161eec392e",
+        "title": "综测异议反馈与规则解释（2024版条款）",
+        "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+        "clauseId": "csu-cse-evaluation-objections-2024:5"
+      }
+    ],
+    "telemetry": {
+      "understanding": {
+        "latencyMs": 0,
+        "skipped": true,
+        "reason": null
+      },
+      "retrieval": {
+        "engine": "bm25-degraded",
+        "reason": "vector-service-unavailable-or-config-changed",
+        "candidates": 6,
+        "topFiveDocumentIds": [
+          "csu-cse-evaluation-process-2024",
+          "csu-cse-evaluation-objections-2024",
+          "csu-cse-evaluation-objections-2024",
+          "csu-cse-evaluation-objections-2024",
+          "csu-cse-evaluation-process-2024"
+        ],
+        "topFiveClauseIds": [
+          "csu-cse-evaluation-process-2024:7",
+          "csu-cse-evaluation-objections-2024:4",
+          "csu-cse-evaluation-objections-2024:5",
+          "csu-cse-evaluation-objections-2024:3",
+          "csu-cse-evaluation-process-2024:6"
+        ],
+        "rankedCandidates": [
+          {
+            "rank": 1,
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "clauseId": "csu-cse-evaluation-process-2024:7"
+          },
+          {
+            "rank": 2,
+            "id": "e84db9e0ada13f7b49ee182fbf3acee0",
+            "clauseId": "csu-cse-evaluation-objections-2024:4"
+          },
+          {
+            "rank": 3,
+            "id": "897472b5f26bc65743c5f4161eec392e",
+            "clauseId": "csu-cse-evaluation-objections-2024:5"
+          },
+          {
+            "rank": 4,
+            "id": "399e799296186b5e957ceacf2897593e",
+            "clauseId": "csu-cse-evaluation-objections-2024:3"
+          },
+          {
+            "rank": 5,
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "clauseId": "csu-cse-evaluation-process-2024:6"
+          },
+          {
+            "rank": 6,
+            "id": "294c46464f6c1a142d6f82167ecbba55",
+            "clauseId": "csu-cse-evaluation-objections-2024:2"
+          }
+        ],
+        "stages": {
+          "embeddingMs": 0,
+          "searchMs": 0
+        },
+        "cacheHit": false,
+        "usage": {
+          "prompt_tokens": 13,
+          "total_tokens": 13
+        }
+      },
+      "generation": {
+        "latencyMs": 3266,
+        "reason": null
+      },
+      "rejectedClaims": 1,
+      "latencyMs": 3582
+    }
+  },
+  "status": "failed",
+  "completedChecks": 3,
+  "failure": {
+    "name": "AssertionError",
+    "message": "Live journey must actually use the vector service\n+ actual - expected\n\n+ 'bm25-degraded'\n- 'hybrid'\n"
+  }
+}

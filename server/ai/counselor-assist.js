@@ -50,8 +50,14 @@ export async function generateAssist({ db,save,ticket,actor,kind,notes='',retrie
     return source && typeof item.quote==='string' && item.quote.length>=4 && item.quote.length<=160 && source.text.includes(item.quote) && Object.hasOwn(aspects,item.aspect)?[{sourceId:source.id,quote:item.quote,text:`${aspects[item.aspect]}：“${item.quote}”`}]:[]
   })
   if(urgent){focusQuestions.length=0;questions.splice(0,questions.length,'请优先人工联系并核实当前安全情况，不等待普通办理队列。')}
-  return {summary,questions,focusQuestions,claims:kind==='reply'?checked.claims:[],citations:kind==='reply'?evidence.filter(c=>checked.claims.some(x=>x.citationIds.includes(c.id))):[],
-    ...(kind==='reply'?{draft:[urgent?'情况可能紧急，请优先联系老师或学校值班渠道，不要等待普通队列。':'你好，已收到你的问题。',`你提到：“${summary.find(s=>s.kind==='student-statement')?.text.slice(0,180)||ticket.description.slice(0,180)}”`,notes?`老师补充的回复要点：${notes}`:'',...checked.claims.map(c=>c.text),...(focusQuestions.length?focusQuestions.map(q=>q.text):questions)].filter(Boolean).join('\n')}:{}),
+  const latest=context.sources.findLast(s=>s.kind==='student-statement')
+  const currentUnderstanding={original:{sourceId:'ticket',text:ticket.description},latest:latest?{sourceId:latest.id,text:latest.text}:null,needsReconciliation:summary.some(s=>s.section==='conflict'),verified:false}
+  const nextActions=urgent?[{kind:'human-priority',text:questions[0],sourceIds:context.sources.filter(s=>/起火|浓烟|触电|轻生|自杀|不想活/.test(s.text)).map(s=>s.id)}]:[
+    ...focusQuestions.map(q=>({kind:'clarify',text:q.text,sourceIds:[q.sourceId]})),
+    ...(kind==='reply'?checked.claims.map(c=>({kind:'policy-reference',text:c.text,sourceIds:c.citationIds})):[]),
+    ...(!focusQuestions.length && !checked.claims.length?[{kind:'clarify',text:questions[0],sourceIds:latest?[latest.id]:[]}]:[])]
+  return {summary,questions,focusQuestions,currentUnderstanding,nextActions,claims:kind==='reply'?checked.claims:[],citations:kind==='reply'?evidence.filter(c=>checked.claims.some(x=>x.citationIds.includes(c.id))):[],
+    ...(kind==='reply'?{draft:[urgent?'情况可能紧急，请优先联系老师或学校值班渠道，不要等待普通队列。':'你好，已收到你的问题。',`你最新补充：“${latest?.text.slice(0,180)||ticket.description.slice(0,180)}”`,notes?`老师补充的回复要点：${notes}`:'',...checked.claims.map(c=>c.text),...(focusQuestions.length?focusQuestions.map(q=>q.text):questions)].filter(Boolean).join('\n')}:{}),
     status:context.status,appointments:context.appointments,sources:context.sources,inputVersion:context.inputVersion,generatedAt:new Date().toISOString(),truncated:context.truncated,engine:fallback?'source-extract-fallback':'model-source-selection',reason:fallback?(response.reason||'invalid-source-selection'):null,urgent,requiresConfirmation:true}
 }
 export function mountCounselorAssist(app,{db,save,requireAuth,retrieve,generate}) {

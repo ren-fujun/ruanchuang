@@ -32,3 +32,11 @@ POST /api/tickets/:id/ai-summary、ai-reply-draft，Bearer身份，返回{item}�
 摘要增加request/progress/conflict分组与可核查的focusQuestions。已观察到模型定位最新提交情况、材料及重复提交疑问；回复引用公示与复核条款。通用申请不再套用综测政策，紧急情形覆盖普通核实问题。语义仍需老师判断。政策检索采用保守主题匹配，不覆盖全部领域。
 
 复现：node scripts/ai/eval-counselor.mjs（替身）；加--live读取本地.env进行最多6次生成调用，禁止把密钥作为参数。最终125项回归与类型检查通过。页面接入、人工效率测量和辅导员审核仍待团队，不能将后端能力等同完整软件用户体验。
+
+## 当前理解与下一步（第三轮）
+
+接口新增currentUnderstanding（original/latest/needsReconciliation/verified:false）及nextActions（kind/text/sourceIds）。最新学生补充明确进入回复，避免只回应旧描述；步骤仅为人工建议，不代表已执行。字段为兼容新增，原summary/draft继续保留。
+
+126项回归、类型检查、离线及真实模型/向量23步HTTP闭环通过。完整链路实际生成摘要和回复，老师确认后通过原消息接口发送；并验证学生调用老师AI被拒绝。报告ai-assisted-journey*.json。首次因Docker未启动而向量检索降级失败的报告单独保留vector-unavailable，启动既有服务后重跑通过。未修改前端，页面验收待队友。
+
+本轮实模小样本6次生成，另执行两次真实链路（首次在咨询后因向量未运行失败，恢复后完整通过），用量以各报告为准。未进行付费并发压力测试。尚未测量人工节省时间；人工场景审核仍待完成，不能宣称全面智能或自动处理正确率。
