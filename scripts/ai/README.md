@@ -13,6 +13,7 @@
 cd D:\DSH
 node scripts\ai\smoke-b.mjs
 node scripts\ai\eval-b.mjs
+node scripts\ai\eval-assistant.mjs
 node scripts\ai\demo-graphrag.mjs
 node scripts\ai\demo-risk.mjs
 node scripts\ai\drill-degrade.mjs
@@ -29,7 +30,42 @@ node scripts\ai\drill-degrade.mjs
 | `demo-risk.mjs` | **风险预警 Demo**：9 条样例稳定触发高 / 中 / 低标签，展示情绪维度、行为时序特征、干预建议与话术；附标签稳定性复跑与情绪维度抽查 | `--repeat N` 复跑次数（默认 3）、`--quiet` | `out/risk-demo.json` |
 | `drill-degrade.mjs` | **容灾降级演练**：无 Key 兜底、4 种故障注入（timeout / offline / bad-json / http-500）、熔断打开与复位、10 项幻觉护栏、6 项知识库阈值 | `--quiet` 只导出 | `out/degrade-drill.json` |
 
-> `--llm` 仅在配置了 `DEEPSEEK_API_KEY` 时有意义；其余脚本默认完全不碰网络。
+> `eval-b.mjs --llm` 和咨询的 `--live` 都涉及模型配置。咨询的 `--live` 在缺少 Key 时退出，且会验证模型实际参与的轮次。
+
+初始 36 场景、59 轮的历史对照是 **22/36 → 36/36 场景**、**45/59 → 59/59 轮**。本轮保留原用例，扩充为 46 场景、74 轮。场景通过要求该场景的每轮判据均满足。固定用例使用合成数据。
+
+### 学生端咨询验收
+
+```powershell
+node scripts/ai/eval-assistant.mjs
+node scripts/e2e/assistant-llm.mjs
+node scripts/e2e/b-trial.mjs
+# 在服务端环境或仓库根目录的本地 .env 配置 DeepSeek 凭据后运行
+node scripts/ai/eval-assistant.mjs --live .tmp/assistant-live.json
+```
+
+真实模型命令在独立测试数据上运行 4 个用例，要求漏水、预约口语两例由模型辅助，已确认请假规则和显式转人工两例由本地规则处理。缺 Key 返回退出码 2，退回规则时两条例的模型判据会失败。应用常规运行还需设置 `ASSISTANT_LLM_ENABLED=true`。密钥只保存在服务端环境。
+
+模拟模型用例覆盖预约和诉求口语识别、越界返回、超时回退、风险优先，以及转人工提交时保持咨询原文在本地处理。浏览器用例覆盖学生端入口、带着学业话题追问预约、发起诉求跳转、学生预览后确认转交、辅导员打开原单。
+
+校内正式资料交给知识审核流程，记录适用对象、发布部门、来源、有效期。现有产品指引可以先验收，合成评测资料只在隔离测试中使用。
+
+### 一日冲刺的同题对照
+
+```powershell
+node scripts/ai/eval-assistant.mjs --compare .tmp/assistant-comparison-local.json
+node scripts/ai/eval-assistant.mjs --compare --live .tmp/assistant-comparison-live.json
+```
+
+对照组使用相同的 12 个合成咨询场景。规则组与模型加护栏组使用实际咨询 API。模型直接回答组使用同一供应商配置，直接根据问题和会话历史作答。报告分别列出正确指引、转人工、模型参与轮次、P50/P95 和逐轮判据。预约时长使用单独的预标注样例。
+
+真实模型命令应在具有服务端模型配置的开发环境或测试环境运行。脚本创建临时数据，不读取试用学生的业务记录。费用估算可通过环境变量提供当次供应商报价，单位为货币每百万 Token。设置 `B_EVAL_CACHED_INPUT_PER_MILLION`、`B_EVAL_UNCACHED_INPUT_PER_MILLION`、`B_EVAL_OUTPUT_PER_MILLION`，货币默认为 CNY，可通过 `B_EVAL_CURRENCY` 指定。模型用量或单价缺失时，报告仅列已知数据，费用字段留空。账单须与供应商核对。
+
+### 预约建议接口
+
+学生登录后可调用 `POST /api/b/appointment-suggestion`，请求体示例为 `{"topic":"我就找老师签个字"}`。响应包含 `category`、`label`、`durationMinutes`、`reason` 和 `source`。规则和模型均可能提供时长，无法判断时返回 `source: "manual"` 和 `durationMinutes: null`。
+
+预约表单的可编辑字段名为 `durationMinutes`，允许 5、15、20 或 30 分钟。A/C 联调时从表单读取这个值提交预约申请接口。当前按完整时段预约的 API 继续按所选课表时段确认时间。
 
 ### 学生咨询同题对照
 

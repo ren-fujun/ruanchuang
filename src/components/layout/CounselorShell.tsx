@@ -2,26 +2,40 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell,
+  BookOpen,
+  CalendarDays,
   ChartNoAxesCombined,
+  ChevronDown,
   ChevronRight,
   DoorOpen,
   Inbox,
   LayoutDashboard,
   Menu,
+  MessageSquareText,
   Search,
+  Wrench,
   X,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useApi } from '../../lib/useApi'
+import { BRAND_SLOGAN } from '../../lib/brand'
 import { Avatar, BrandMark } from '../ui'
+import { TrialFeedback } from '../../features/c/TrialFeedback'
 
 const navigation = [
   { to: '/counselor/home', label: '工作概览', icon: LayoutDashboard },
   { to: '/counselor/tickets', label: '工单管理', icon: Inbox },
-  { to: '/counselor/insights', label: '协同洞察', icon: ChartNoAxesCombined },
+  { to: '/counselor/repairs', label: '报修监督', icon: Wrench },
+  { to: '/counselor/academic', label: '学业跟进', icon: BookOpen },
   { to: '/counselor/leaves', label: '请假审批', icon: ChartNoAxesCombined },
+  { to: '/counselor/appointments', label: '预约与排班', icon: CalendarDays },
+]
+
+const auxiliaryNavigation = [
+  { to: '/counselor/notice-faq', label: '通知答疑', icon: MessageSquareText },
+  { to: '/counselor/insights', label: '协同洞察', icon: ChartNoAxesCombined },
+  { to: '/counselor/knowledge', label: '知识纠错', icon: BookOpen },
   { to: '/counselor/dorm-check', label: '宿舍查寝', icon: DoorOpen },
-  { to: '/counselor/messages', label: '消息中心', icon: Bell },
 ]
 
 export function CounselorShell() {
@@ -29,18 +43,23 @@ export function CounselorShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(() =>
+    auxiliaryNavigation.some(item => location.pathname.startsWith(item.to)),
+  )
   const [search, setSearch] = useState('')
   const menuButton = useRef<HTMLButtonElement>(null)
   const sidebar = useRef<HTMLElement>(null)
   const content = useRef<HTMLElement>(null)
   const { data, reload } = useApi<{ unread: number }>('/notifications')
-  const current = navigation.find((item) =>
+  const current = [...navigation, ...auxiliaryNavigation].find((item) =>
     location.pathname.startsWith(item.to),
   )
   const pageName =
     location.pathname === '/counselor/profile'
       ? '个人中心'
-      : current?.label || '工单详情'
+      : location.pathname === '/counselor/messages'
+        ? '消息中心'
+        : current?.label || '工单详情'
   const unread = data?.unread || 0
 
   useEffect(() => {
@@ -50,6 +69,7 @@ export function CounselorShell() {
 
   useEffect(() => {
     setMenuOpen(false)
+    if (auxiliaryNavigation.some(item => location.pathname.startsWith(item.to))) setToolsOpen(true)
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [location.pathname, location.search])
 
@@ -167,7 +187,7 @@ export function CounselorShell() {
           <NavLink to="/counselor/home">
             <BrandMark size={38} />
             <span>
-              <strong>智汇中枢</strong>
+              <strong>知行桥</strong>
               <small>校园协同督办</small>
             </span>
           </NavLink>
@@ -198,11 +218,20 @@ export function CounselorShell() {
             >
               <Icon size={19} strokeWidth={1.7} />
               <span>{label}</span>
-              {to.endsWith('/messages') && unread > 0 && (
-                <small>{unread > 99 ? '99+' : unread}</small>
-              )}
             </NavLink>
           ))}
+          <button type="button" className="workspace-tools-toggle" aria-expanded={toolsOpen}
+            aria-controls="workspace-auxiliary-tools" onClick={() => setToolsOpen(open => !open)}>
+            <span>辅助工具</span><ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <div id="workspace-auxiliary-tools" className="workspace-tools-list" hidden={!toolsOpen}>
+            {toolsOpen && auxiliaryNavigation.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
+                <Icon size={19} strokeWidth={1.7} />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </div>
         </nav>
         <div className="workspace-sidebar-footer">
           <NavLink className="workspace-account" to="/counselor/profile">
@@ -278,9 +307,10 @@ export function CounselorShell() {
         >
           <div className="workspace-ambient" aria-hidden="true" />
           <Outlet />
+          <TrialFeedback />
           <footer className="workspace-footer">
-            <span>智汇中枢</span>
-            <span>校园事务 · 协同有序</span>
+            <span>知行桥</span>
+            <span>{BRAND_SLOGAN}</span>
           </footer>
         </main>
       </div>

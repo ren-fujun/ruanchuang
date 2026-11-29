@@ -14,6 +14,9 @@ import { createDormRecord, dormConstants, getDormOverview } from './dorm.js'
 import { createIssueBundle, reviseIssueBundle } from './issue-bundles.js'
 import { dispatchBundle, applyLogisticsAction } from './logistics-workflow.js'
 import { mountRepairRoutes } from './repair-routes.js'
+import { mountNoticeFaq } from './notice-faq.js'
+import { counselorWorklist, isTicketOverdue } from './counselor-worklist.js'
+import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from './campus-guidance.js'
 import { planStudentTicketChange } from './c-student.js'
 import { createAcademicVersion, canReadAcademicVersion } from './academic-versions.js'
 import { academicRelationsValid, isAcademicPersonActive } from './academic-relations.js'
@@ -87,8 +90,9 @@ const statusProgress = {
 }
 
 const decorateTicket = (ticket) => {
-  const minutesLeft = Math.round((new Date(ticket.dueAt).getTime() - Date.now()) / 60000)
-  const overdue = !['completed', 'awaiting_confirm'].includes(ticket.status) && minutesLeft < 0
+  const now = Date.now()
+  const minutesLeft = Math.round((new Date(ticket.dueAt).getTime() - now) / 60000)
+  const overdue = isTicketOverdue(ticket, now)
   return {
     ...ticket,
     statusLabel: STATUS_LABELS[ticket.status] || ticket.status,
@@ -237,7 +241,8 @@ const getTicketOr404 = (id, res) => {
 }
 
 const canAccessTicket = (user, ticket) => {
-  if (user.role === 'counselor') return Array.isArray(user.studentIds) && user.studentIds.includes(ticket.studentId)
+  if (user.role === 'counselor') return Array.isArray(user.studentIds) && user.studentIds.includes(ticket.studentId) &&
+    !isHygieneOutsideQueue(`${ticket.title || ''} ${ticket.description || ''}`, ticket.location)
   return user.role === 'student' && ticket.studentId === user.id
 }
 
@@ -447,6 +452,7 @@ app.post('/api/ai/precheck', requireAuth, asyncRoute(async (req, res) => {
     answer: chain.answer,
     canSelfSolve: chain.canSelfSolve,
     needsTicket: chain.needsTicket,
+    outsideQueue: chain.outsideQueue,
     quickReplies: chain.quickReplies,
     // B 部分新增：图谱路由与风险筛查结果，供 C 端展示、D 端训练使用
     graph: chain.graph,
@@ -622,7 +628,9 @@ app.get('/api/tickets', requireAuth, (req, res) => {
   const q = String(req.query.q || '').trim().toLowerCase()
   const scopedTickets = db.tickets.filter(ticket => canAccessTicket(req.user, ticket))
   let list = [...scopedTickets]
-  if (status !== 'all') {
+  if (status === 'active') {
+    list = list.filter(ticket => ticket.status !== 'completed')
+  } else if (status !== 'all') {
     const statuses = status.split(',')
     list = list.filter((ticket) => statuses.includes(ticket.status))
   }
@@ -630,11 +638,8 @@ app.get('/api/tickets', requireAuth, (req, res) => {
     list = list.filter((ticket) => ticket.risk === req.query.risk)
   }
   if (req.query.overdue === 'true') {
-    list = list.filter(
-      (ticket) =>
-        !['completed', 'awaiting_confirm'].includes(ticket.status) &&
-        new Date(ticket.dueAt).getTime() < Date.now(),
-    )
+    const now = Date.now()
+    list = list.filter(ticket => isTicketOverdue(ticket, now))
   }
   if (q) {
     list = list.filter(
@@ -725,6 +730,7 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
   prepareTicketHandoff(db, req.user, { ...req.body, description: text })
   const category = req.body?.category && req.body.category !== '智能识别' ? req.body.category : undefined
   const location = String(req.body?.location || '')
+  if (isHygieneOutsideQueue(text, location)) return res.status(422).json({ message: HYGIENE_CHANNEL })
   // B 侧认知链路：意图解析 → 风险筛查 / GraphRAG 路由 / 知识库检索 → 规则修正 → 护栏
   const chain = await runCognitionChain({
     text,
@@ -733,6 +739,7 @@ app.post('/api/tickets', requireAuth, requireRole('student'), asyncRoute(async (
     urgency: Object.hasOwn(URGENCY_LABELS, req.body?.urgency) ? req.body.urgency : undefined,
     history: studentHistory(req.user.id),
     modelCall: trackedFor(req),
+    useLlm: req.body?.useLlm !== false,
   })
   const analysis = chain.analysis
   // The model call yields: resolve the current unique relationship and source round again.
@@ -911,16 +918,17 @@ app.post('/api/tickets/:id/urge-student', requireAuth, requireRole('student'), (
   res.json({ ticket: ticketForUser(ticket, req.user), message: '已提醒辅导员，请耐心等待最新进展。' })
 })
 
+mountNoticeFaq(app, { requireAuth, requireRole, asyncRoute })
+
 app.get('/api/counselor/dashboard', requireAuth, requireRole('counselor'), (req, res) => {
   const tickets = db.tickets.filter(ticket => canAccessTicket(req.user, ticket))
   const active = tickets.filter((ticket) => ticket.status !== 'completed')
   const completed = tickets.filter((ticket) => ticket.status === 'completed')
   const pending = active.filter((ticket) => ticket.status === 'pending_review')
   const highRisk = active.filter((ticket) => ticket.risk === 'high')
-  const overdue = active.filter(
-    (ticket) => ticket.status !== 'awaiting_confirm' && new Date(ticket.dueAt).getTime() < Date.now(),
-  )
-  const today = new Date()
+  const now = Date.now()
+  const overdue = active.filter(ticket => isTicketOverdue(ticket, now))
+  const today = new Date(now)
   const todayNew = tickets.filter((ticket) => dayDiff(ticket.createdAt, today) === 0)
   const avgResponse = averageResponseHours(tickets)
   const ratings = tickets.map((ticket) => ticket.rating?.score).filter(Boolean)
@@ -940,8 +948,7 @@ app.get('/api/counselor/dashboard', requireAuth, requireRole('counselor'), (req,
   const urgent = [...active]
     .filter(
       (ticket) =>
-        ticket.risk === 'high' ||
-        (ticket.status !== 'awaiting_confirm' && new Date(ticket.dueAt).getTime() < Date.now()),
+        ticket.risk === 'high' || isTicketOverdue(ticket, now),
     )
     .sort((a, b) => {
       if (a.risk !== b.risk) return a.risk === 'high' ? -1 : 1
@@ -952,6 +959,7 @@ app.get('/api/counselor/dashboard', requireAuth, requireRole('counselor'), (req,
   const dormOverview = getDormOverview(db)
   res.json({
     user: publicUser(req.user),
+    worklist: counselorWorklist(db, req.user, tickets, now),
     stats: {
       pending: pending.length,
       processing: active.filter((ticket) => ['assigned', 'processing'].includes(ticket.status)).length,
@@ -1344,10 +1352,9 @@ app.post('/api/notifications/:id/read', requireAuth, (req, res) => {
 
 // C's page and existing clients use different response shapes; expose both.
 const bundleVisibleTo = (bundle, user) => {
-  const allowed = new Set(Array.isArray(user.studentIds) ? user.studentIds : [])
   return bundle.createdBy === user.id && bundle.ticketIds.every(id => {
     const ticket = db.tickets.find(item => item.id === id)
-    return ticket && allowed.has(ticket.studentId)
+    return ticket && canAccessTicket(user, ticket)
   })
 }
 const bundleForC = (bundle) => ({
@@ -1389,10 +1396,9 @@ app.post('/api/issue-bundles', requireAuth, requireRole('counselor'), (req, res)
   const bundles = db.issueBundles || []
   try {
     if (!Array.isArray(req.user.studentIds)) return res.status(403).json({ message: '尚未配置辅导员负责的学生范围。' })
-    const allowed = new Set(req.user.studentIds)
     if (!Array.isArray(req.body?.ticketIds) || req.body.ticketIds.some(id => {
       const ticket = db.tickets.find(item => item.id === (typeof id === 'string' ? id.trim() : id))
-      return !ticket || !allowed.has(ticket.studentId)
+      return !ticket || !canAccessTicket(req.user, ticket)
     })) return res.status(403).json({ message: '工单不存在或不在负责范围。' })
     const finish = req.body?.requestId !== undefined ? cOperation(req, res) : null
     if (req.body?.requestId !== undefined && !finish) return
@@ -1465,9 +1471,8 @@ app.patch('/api/issue-bundles/:id', requireAuth, requireRole('counselor'), (req,
   if (index < 0) return res.status(404).json({ message: '问题包不存在。' })
   try {
     const original = bundles[index]
-    const allowed = new Set(Array.isArray(req.user.studentIds) ? req.user.studentIds : [])
     const candidate = req.body?.ticketIds ?? original.ticketIds
-    if (!Array.isArray(candidate) || [...original.ticketIds, ...candidate].some(id => { const ticket = db.tickets.find(item => item.id === (typeof id === 'string' ? id.trim() : id)); return !ticket || !allowed.has(ticket.studentId) })) return res.status(403).json({ message: '工单不存在或不在负责范围。' })
+    if (!Array.isArray(candidate) || [...original.ticketIds, ...candidate].some(id => { const ticket = db.tickets.find(item => item.id === (typeof id === 'string' ? id.trim() : id)); return !ticket || !canAccessTicket(req.user, ticket) })) return res.status(403).json({ message: '工单不存在或不在负责范围。' })
     const updated = reviseIssueBundle({ bundle: original, ticketIds: req.body?.ticketIds ?? original.ticketIds, note: req.body?.note ?? original.note, tickets: db.tickets, bundles, actorId: req.user.id })
     updated.version = (original.version || 1) + 1
     db.issueBundles[index] = updated
@@ -1491,7 +1496,7 @@ app.post('/api/issue-bundles/:id/cancel', requireAuth, requireRole('counselor'),
 
 app.post('/api/issue-bundles/:id/dispatch', requireAuth, requireRole('counselor'), (req, res) => {
   const bundles = db.issueBundles || []
-  const index = bundles.findIndex(item => item.id === req.params.id && item.createdBy === req.user.id)
+  const index = bundles.findIndex(item => item.id === req.params.id && bundleVisibleTo(item, req.user))
   if (index < 0) return res.status(404).json({ message: '问题包不存在。' })
   try {
     const recipient = db.users.find(user => user.id === req.body?.recipientId)
@@ -1690,14 +1695,14 @@ app.get('/api/academic/cases/mine', requireAuth, requireRole('student'), (req, r
   return res.json({ items })
 })
 
-mountB(app, {db, save, requireAuth})
-mountAppointments(app, {db, save, requireAuth})
+mountB(app, { db, save, requireAuth, modelFor: trackedFor })
 mountConsult(app, { db, save, requireAuth, retrieve })
 mountTicketChat(app, { db, save, requireAuth })
 mountTicketDraft(app, { db, requireAuth })
 mountTrialFeedback(app, {db, save, requireAuth, trialMode})
 mountTrialAdmin(app, {db, save, requireAuth, trialMode})
 mountRepairRoutes(app, { db, save, requireAuth })
+mountAppointments(app, { db, save, requireAuth })
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: '接口不存在。' })

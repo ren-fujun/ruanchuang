@@ -39,7 +39,7 @@ try {
   const login = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: fixture.users.find(u => u.id === 'stu-lin').account, password: '123456' }) })
   assert.equal(login.status, 200); const auth = await login.json()
   await page.goto(`http://127.0.0.1:${webPort}`); await page.evaluate(token => localStorage.setItem('zhihui_token', token), auth.token)
-  await page.goto(`http://127.0.0.1:${webPort}/student/assistant`)
+  await page.goto(`http://127.0.0.1:${webPort}/student/assistant/knowledge`)
   await page.getByLabel('咨询内容').fill('综测复核怎么做'); await page.getByRole('button', { name: '发送', exact: true }).click()
   await page.getByText('此处为界面合成测试：可提交复核申请。[1]', { exact: true }).waitFor()
   await page.getByText('合成测试资料', { exact: true }).click(); assert.ok(await page.getByRole('link', { name: '查看资料原文' }).isVisible())

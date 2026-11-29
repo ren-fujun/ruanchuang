@@ -20,33 +20,15 @@ import { chatJson, llmEnabled, llmStatus } from './llmClient.js'
 import { PROMPTS } from './prompts.js'
 import { guardAnalysis, guardAnswerText, extractFacts } from './guard.js'
 import { searchKnowledgeDetailed } from './knowledge.js'
-import { attributionSummary, queryGraph } from './graphrag.js'
+import { attributionSummary, DUTIES, queryGraph } from './graphrag.js'
 import { refineRiskScan, scanRisk } from './riskAgent.js'
 import { workflowGuidance } from '../b/policy.js'
+import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from '../campus-guidance.js'
 
 export const AGENT_VERSION = 'b-1.0.0'
 const CATEGORIES = CATEGORY_META.map((item) => item.name).concat('其他')
 const DEPT_IDS = Object.keys(departmentMap)
 const MANUAL_REVIEW_ANSWER = '建议把具体情况提交给辅导员，由中枢协调对应部门处理。'
-
-/** 部门 → 分类的口径修正表：图谱判定优先于关键词分类时使用 */
-const DEPT_CATEGORY_HINT = {
-  psych: '心理支持',
-  security: '安全保卫',
-  canteen: '餐饮服务',
-  library: '图书馆',
-  clinic: '医疗健康',
-  it: '网络服务',
-  dorm: '宿舍生活',
-  logistics: '校园设施',
-  finance: '缴费财务',
-  academic: '教务教学',
-  office: '学籍证明',
-  grad: '毕业就业',
-  career: '毕业就业',
-  youth: '团学活动',
-  sports: '团学活动',
-}
 
 const envelope = ({ agent, output, started, degraded = false, warnings = [] }) => ({
   ok: !degraded || Boolean(output),
@@ -259,7 +241,10 @@ const applyRuleCorrections = (analysis, { graph, risk, text, location }) => {
   }
 
   if (graph?.matched) {
-    const hint = ['duty-dorm-repair', 'duty-dorm-power'].includes(graph.primaryDuty?.id) ? '宿舍生活' : DEPT_CATEGORY_HINT[graph.primaryDept]
+    const categories = DUTIES.find(duty => duty.id === graph.primaryDuty?.id)?.categories || []
+    const hint = graph.primaryDuty?.id === 'duty-fire-hazard' ? '安全保卫' :
+      ['duty-dorm-repair', 'duty-dorm-power'].includes(graph.primaryDuty?.id)
+        ? '宿舍生活' : categories.includes(corrected.category) ? corrected.category : categories[0]
     // 图谱证据足够强时以图谱权责归属修正分类；心理危机分类由危机词判定，不覆盖
     const strongGraph = (graph.duties?.[0]?.score || 0) >= 4
     if (hint && hint !== corrected.category && strongGraph && corrected.category !== '心理支持') {
@@ -320,12 +305,18 @@ export const runCognitionChain = async ({ text = '', category, location = '', ur
   const graph = routeResult.output
   const { corrected, notes } = applyRuleCorrections(baseAnalysis, { graph, risk, text, location })
   const guidance = workflowGuidance(text, {})
+  const outsideQueue = isHygieneOutsideQueue(text, location)
+  if (outsideQueue) {
+    Object.assign(corrected, { category: '餐饮服务', suggestedDepartments: ['logistics'],
+      suggestedDepartmentNames: [departmentMap.logistics.name], draft: HYGIENE_CHANNEL,
+      summary: makeSummary(text, '餐饮服务', location, corrected.risk) })
+  }
   if (guidance && corrected.risk !== 'high') corrected.draft = guidance.answer
   if (notes.length) trace.push({ agent: 'rules', degraded: false, ms: 0, warnings: [], notes })
 
   // 高风险或紧急时，自助通道一律关闭（与既有后端行为保持一致）
   const canSelfSolve = Boolean(!guidance && risk && kbResult.output?.canSelfSolve && corrected.risk === 'low' && corrected.urgency === 'normal')
-  const answer = corrected.risk === 'high'
+  const answer = outsideQueue ? HYGIENE_CHANNEL + (corrected.risk === 'high' ? '如已出现明显不适，请及时联系校医院或就医。' : '') : corrected.risk === 'high'
     ? '这件事需要优先处理。请直接提交诉求，辅导员会尽快跟进。'
     : guidance?.answer || kbResult.output?.answer || MANUAL_REVIEW_ANSWER
 
@@ -341,8 +332,9 @@ export const runCognitionChain = async ({ text = '', category, location = '', ur
     knowledge: guidance ? null : kbResult.output?.knowledge || null,
     answer,
     canSelfSolve,
-    needsTicket: !canSelfSolve,
-    quickReplies: canSelfSolve ? ['按这个指引办理', '我还是想提交工单', '转人工'] : ['帮我提交工单', '先和辅导员聊聊'],
+    needsTicket: !outsideQueue && !canSelfSolve,
+    outsideQueue,
+    quickReplies: outsideQueue ? ['通过后勤渠道反馈'] : canSelfSolve ? ['按这个指引办理', '我还是想提交工单', '转人工'] : ['帮我提交工单', '先和辅导员聊聊'],
     graph,
     risk,
     facts: extractFacts(text),

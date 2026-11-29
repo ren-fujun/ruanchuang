@@ -180,7 +180,7 @@ export function PortalHome({ role }: { role: PortalRole }) {
       <div className="c-mobile-heading">
         <span>
           <BookOpen />
-          智汇中枢　<small>{student ? "学生端" : "辅导员端"}</small>
+          知行桥　<small>{student ? "学生端" : "辅导员端"}</small>
         </span>
         {!student && (
           <>

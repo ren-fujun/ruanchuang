@@ -143,7 +143,7 @@ function App() {
             <GraduationCap size={25} />
           </span>
           <div>
-            <strong>智汇中枢</strong>
+            <strong>知行桥</strong>
             <small>导师工作台 · 学业陪伴</small>
           </div>
         </div>

@@ -7,14 +7,28 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { createServer } from "vite";
-import { seedData } from "../../server/seed.js";
+import { bTrialFixture } from "../fixtures/b-trial.mjs";
+import { campusDate, campusIso, shiftDay } from "../../server/appointment-time.mjs";
 
 const dir = await mkdtemp(path.join(tmpdir(), "c-trial-"));
-const data = seedData();
+const data = bTrialFixture();
 const stu = data.users.find((u) => u.account === "20230118");
 const cou = data.users.find((u) => u.account === "chenyuan");
 stu.educationLevel = "undergraduate";
 stu.counselorIds = [cou.id];
+const today = campusDate();
+const nextWeek = shiftDay(today, 7);
+data.appointments.bookings.push(
+  { id: "today-own", ownerId: cou.id, studentName: "当日预约学生", topic: "当日预约事项",
+    status: "scheduled", startsAt: campusIso(today, 900), endsAt: campusIso(today, 930) },
+  { id: "today-foreign", ownerId: "other-counselor", studentName: "其他老师的学生", topic: "他人预约事项",
+    status: "scheduled", startsAt: campusIso(today, 900), endsAt: campusIso(today, 930) },
+);
+data.b.cases[0].collaboration = {
+  status: "proposed", assigneeId: cou.id, proposerId: "mentor-demo",
+  items: [{ id: "follow-1", at: campusIso(nextWeek, 900), ownerId: "mentor-demo", title: "导师联系学生", status: "planned" }],
+  history: [],
+};
 await writeFile(path.join(dir, "store.json"), JSON.stringify(data));
 async function freePort() {
   for (;;) {
@@ -70,6 +84,57 @@ try {
   }
   const student = pages.student.page,
     teacher = pages.counselor.page;
+  const teacherOrigin = pages.counselor.origin;
+  const openHome = async () => {
+    await teacher.goto(teacherOrigin + "/counselor/home");
+    await teacher.getByRole("heading", { name: /今日待我处理/ }).waitFor();
+  };
+  await openHome();
+  const helperMenu = teacher.getByRole("button", { name: "辅助工具" });
+  assert.equal(await helperMenu.getAttribute("aria-expanded"), "false");
+  await helperMenu.click();
+  await teacher.getByRole("navigation", { name: "辅导员主导航" }).getByRole("link", { name: "宿舍查寝" }).waitFor();
+  await teacher.getByText("当日预约学生", { exact: true }).waitFor();
+  assert.equal(await teacher.getByText("其他老师的学生", { exact: true }).count(), 0);
+  await teacher.getByRole("complementary", { name: "预约与工单概况" })
+    .getByRole("link", { name: "预约与排班" }).click();
+  await teacher.getByRole("heading", { name: "今日预约记录" }).waitFor();
+  await teacher.getByText("当日预约事项", { exact: true }).waitFor();
+  await openHome();
+  const metricFilters = [
+    ["在办高风险", (query) => query.get("risk") === "high" && query.get("status") === "active",
+      (ticket) => ticket.status !== "completed" && ticket.risk === "high"],
+    ["协同处理中", (query) => query.get("status") === "assigned,processing",
+      (ticket) => ["assigned", "processing"].includes(ticket.status)],
+    ["超时待督办", (query) => query.get("overdue") === "true",
+      (ticket) => ticket.overdue],
+  ];
+  const teacherToken = await teacher.evaluate(() => localStorage.getItem("zhihui_token"));
+  assert.ok(teacherToken);
+  for (const [label, queryMatches, ticketMatches] of metricFilters) {
+    const metric = teacher.getByRole("link", { name: new RegExp(label) });
+    const count = Number(await metric.locator("strong").innerText());
+    const [response] = await Promise.all([
+      teacher.waitForResponse(r => {
+        const url = new URL(r.url());
+        return url.pathname === "/api/tickets" && queryMatches(url.searchParams) && r.ok();
+      }),
+      metric.click(),
+    ]);
+    const listResponse = await teacher.request.get(response.url(), {
+      headers: { Authorization: "Bearer " + teacherToken },
+    });
+    assert.ok(listResponse.ok());
+    const { tickets } = await listResponse.json();
+    assert.equal(tickets.length, count, label);
+    assert.ok(tickets.every(ticketMatches), label);
+    await openHome();
+  }
+  await teacher.getByRole("group", { name: "待办筛选" }).getByRole("button", { name: "学业跟进" }).click();
+  await teacher.getByRole("link", { name: /高等数学.*有一项学业协商安排等你确认/ }).click();
+  await teacher.waitForURL("**/academic?case=case-demo");
+  await teacher.getByRole("heading", { name: "高等数学" }).waitFor();
+
   await student.goto(pages.student.origin + "/student/assistant");
   await student.getByLabel("咨询内容").fill("宿舍水龙头漏水需要报修");
   await student.getByRole("button", { name: "发送", exact: true }).click();
@@ -139,7 +204,15 @@ try {
       requestId: crypto.randomUUID(),
     })
   ).repair;
-  await teacher.goto(pages.counselor.origin + "/counselor/repairs/" + id);
+  await openHome();
+  await teacher.getByRole("group", { name: "待办筛选" }).getByRole("button", { name: "报修协调" }).click();
+  await workItem().waitFor();
+  await teacher.getByRole("link", { name: "查看待协调报修" }).click();
+  await teacher.locator('.c-table a[href="/counselor/repairs/' + id + '"]').waitFor();
+  assert.equal(await teacher.getByLabel("状态").inputValue(), "coordination");
+  await openHome();
+  await teacher.getByRole("group", { name: "待办筛选" }).getByRole("button", { name: "报修协调" }).click();
+  await workItem().click();
   await teacher
     .getByText("后勤说明：已到场检查，需后续联合排查。", { exact: true })
     .waitFor();
@@ -155,16 +228,22 @@ try {
   assert.equal((await api("/repairs/" + id)).repair.status, "coordinated_closed");
   await student.goto(pages.student.origin + "/student/leaves");
   await student.getByText("本科生请假", { exact: false }).waitFor();
-  await student.getByLabel("开始时间").fill("2027-01-06T09:00");
-  await student.getByLabel("结束时间").fill("2027-01-06T10:00");
+  await student.getByLabel("开始时间").fill(nextWeek + "T09:00");
+  await student.getByLabel("结束时间").fill(nextWeek + "T10:00");
   await student.getByLabel("请假原因").fill("参加校外实践活动。");
   await student.getByRole("button", { name: "提交请假申请" }).click();
   await student.getByText("参加校外实践活动。").waitFor();
-  await teacher.goto(pages.counselor.origin + "/counselor/leaves");
+  await openHome();
+  await teacher.getByRole("group", { name: "待办筛选" }).getByRole("button", { name: "请假审批" }).click();
+  await teacher.getByRole("link", { name: /本科生请假申请/ }).click();
+  await teacher.waitForURL("**/leaves?leave=*");
   await teacher.getByText("参加校外实践活动。").waitFor();
   await teacher.getByLabel("审批意见").fill("同意请假。");
   await teacher.getByRole("button", { name: "同意请假" }).click();
   await teacher.getByText("同意请假。").waitFor();
+  await openHome();
+  await teacher.getByRole("group", { name: "待办筛选" }).getByRole("button", { name: "请假审批" }).click();
+  assert.equal(await teacher.getByRole("link", { name: /本科生请假申请/ }).count(), 0);
   await student.reload();
   await student.getByText("同意请假。").waitFor();
   assert.equal(
@@ -174,7 +253,7 @@ try {
     true,
   );
   console.log(
-    "PASS 学生直达报修、后勤处置、一次异议、辅导员协调与本科生请假审批",
+    "PASS 工单数字与筛选一致、预约与学业待办、报修待办进入和结案退出、本科生请假待办",
   );
 } finally {
   await browser?.close();

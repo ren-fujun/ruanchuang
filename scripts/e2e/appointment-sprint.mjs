@@ -15,7 +15,7 @@ counselor.studentIds.push(...students.map(s=>s.id))
 fixture.users.push(...students,{id:'sprint-other',account:'sprint-other',password:'123456',name:'模拟学院B老师',college:'模拟学院B',role:'counselor',studentIds:[]})
 const progressTicket = { id: 'sprint-progress-ticket', title: '虚构校园诉求', studentId: students[0].id, studentName: students[0].name }
 if (process.argv.includes('--ui')) {
-  students[0].campus = '主校区'
+  students[0].campus = 'A'
   fixture.tickets.push({ ...fixture.tickets.find(ticket => ticket.status === 'awaiting_confirm'), ...progressTicket })
 }
 await writeFile(file,JSON.stringify(fixture))
@@ -29,7 +29,7 @@ const login=async(account)=>(await call('/auth/login',null,{account,password:'12
 let report
 try{
   await start();let teacher=await login('chenyuan'),other=await login('sprint-other');const tokens=await Promise.all(students.map(s=>login(s.account)))
-  const t=Math.ceil((Date.now()+86400000)/300000)*300000
+  const t=Math.ceil((Date.now()+7*86400000)/300000)*300000
   const open=async(offset,length,allowQuickSigning=false)=>(await call('/appointments/slots',teacher,{startsAt:new Date(t+offset*60000).toISOString(),endsAt:new Date(t+(offset+length)*60000).toISOString(),allowQuickSigning},201)).item
   const a=await open(0,30),b=await open(60,30)
   const request={slotIds:[a.id,b.id],topic:'虚构测试签字',minutes:5,requestId:crypto.randomUUID()}
@@ -209,7 +209,7 @@ try{
       await page.goto(origin)
       await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token)
       await page.goto(origin+'/student/home')
-      await page.getByRole('navigation', { name: '底部导航' }).getByRole('link', { name: '进度' }).click()
+      await page.getByRole('navigation', { name: '学生端主导航' }).getByRole('link', { name: '进度' }).click()
       const categories = page.getByRole('navigation', { name: '进度分类' })
       await categories.getByRole('link', { name: /后勤报修.*1 项待确认/ }).waitFor();checks++
       await categories.getByRole('link', { name: /请假审批.*1 项待审批/ }).waitFor();checks++
@@ -238,7 +238,7 @@ try{
       await page.getByRole('heading', { name: '确认维修结果', exact: true }).waitFor();checks++
       await page.getByRole('button', { name: '满意，确认解决' }).click()
       await page.getByText('已修复并确认', { exact: true }).waitFor();checks++
-      await page.getByRole('navigation', { name: '底部导航' }).getByRole('link', { name: '进度' }).click()
+      await page.getByRole('navigation', { name: '学生端主导航' }).getByRole('link', { name: '进度' }).click()
       await attention.getByRole('link', { name: /确认诉求处理结果.*虚构校园诉求/ }).click()
       await page.getByRole('button', { name: '确认办结', exact: true }).click()
       await page.getByRole('button', { name: '暂不评价，直接确认' }).click()

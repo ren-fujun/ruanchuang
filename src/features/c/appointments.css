@@ -1,0 +1,56 @@
+.appointment-page {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: clamp(10px, 2vw, 22px);
+}
+.appointment-tools, .appointment-week-controls, .appointment-date, .appointment-editor-actions, .appointment-split {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.appointment-tools { justify-content: space-between; }
+.appointment-date { font-size: 14px; font-weight: 700; }
+.appointment-page .appointment-week-controls button { min-height: 35px; padding: 5px 10px; }
+.appointment-hint { margin: 11px 0; font-size: 13px; }
+.appointment-schedule { container-type: inline-size; }
+.appointment-page .appointment-scroll-hint {
+  display: none;
+  margin: 0 0 7px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+@container (width < 687px) {
+  .appointment-page .appointment-scroll-hint { display: block; }
+}
+.appointment-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--forest) var(--paper-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+}
+.appointment-scroll:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.appointment-grid { width: 100%; min-width: 685px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.appointment-grid th, .appointment-grid td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 7px; }
+.appointment-grid :is(th,td):last-child { border-right: 0; }
+.appointment-grid tbody tr:last-child > :is(th,td) { border-bottom: 0; }
+.appointment-grid th { font-size: 13px; text-align: left; background: var(--paper-2); }
+.appointment-grid th:first-child { position: sticky; left: 0; z-index: 1; width: 87px; }
+.appointment-grid :is(th,td) small { display: block; font-size: 10px; font-weight: 500; }
+.appointment-grid td { height: 77px; vertical-align: top; background: var(--card); }
+.appointment-slot, .appointment-add {
+  width: 100%; display: grid; text-align: left; gap: 2px; margin-bottom: 5px;
+  padding: 7px 5px; border-radius: 7px; font-size: 11px; border: 1px solid transparent;
+}
+.appointment-slot { color: var(--forest-deep); background: var(--forest-soft); }
+.appointment-slot[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+.appointment-slot:disabled { color: #5c5c67; background: #ededf0; opacity: 1; }
+.appointment-add { display: flex; align-items: center; border-color: var(--line-strong); border-style: dashed; }
+.appointment-editor { margin-top: 16px; }
+.appointment-editor:empty { display: none; }
+.appointment-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 7px; }
+.appointment-range label, .appointment-range input, .appointment-split label { min-width: 0; }
+.appointment-split label { min-width: 120px; }
+.appointment-page .c-form :is(.c-primary, .c-outline) { white-space: normal; }
+.appointment-page .c-row > .c-outline { flex-shrink: 0; padding: 8px; }
+.appointment-page .c-success, .appointment-page .c-error { margin-top: 9px; }

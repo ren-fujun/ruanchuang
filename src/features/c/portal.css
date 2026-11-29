@@ -261,6 +261,27 @@
   color: #0c2114;
   border: 1px solid #d7f65c;
 }
+
+body:is(.theme-student, .theme-counselor) .c-page .c-primary {
+  color: #fff;
+  background: #6654cf;
+  border: 1px solid #6654cf;
+}
+body:is(.theme-student, .theme-counselor) .c-page .c-outline {
+  color: #5642b6;
+  background: #f0ebff;
+  border-color: #ddd4f3;
+}
+body:is(.theme-student, .theme-counselor) .c-page .c-panel {
+  background: #fff;
+  border-color: #e9e3f4;
+}
+body:is(.theme-student, .theme-counselor) .c-page :is(.c-icon, .c-row > svg) {
+  color: #6654cf;
+}
+body:is(.theme-student, .theme-counselor) .c-page .c-icon {
+  background: #f0ebff;
+}
 .c-outline {
   border: 1px solid #aeb59e;
   background: transparent;

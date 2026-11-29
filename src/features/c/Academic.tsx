@@ -21,7 +21,7 @@ export function Academic({ role }: { role: PortalRole }) {
       {role === "counselor" && caseId && <Link className="c-outline" to="/counselor/academic">查看全部学业事项</Link>}
       {role === "student" && (
         <Panel title="学业咨询">
-          <Link className="c-primary" to="/student/assistant">
+          <Link className="c-primary" to="/student/assistant/knowledge">
             咨询有来源的学业问答
           </Link>
           <Link className="c-outline" to="/student/leaves">

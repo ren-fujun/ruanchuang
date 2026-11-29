@@ -19,6 +19,7 @@ export interface Repair {
   claimDueAt?: string | null;
   minutesUntilClaim?: number | null;
   claimOverdue?: boolean;
+  needsCoordination: boolean;
   terminal: boolean;
   result: { text: string } | null;
   feedback: { decision: string; reason: string } | null;
@@ -50,14 +51,14 @@ const nextRepairStep = (status: string) =>
   repairNextSteps[status] || "请查看当前状态，有疑问可通过试用反馈联系团队。";
 export function RepairList({ role }: { role: PortalRole }) {
   const resource = useCData<{ items: Repair[] }>("/repairs");
-  const [params] = useSearchParams();
-  const [filter, setFilter] = useState(role === "student" && params.get("status") === "awaiting_feedback" ? "awaiting_feedback" : "all"),
-    [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
+  const filter = params.get("status") || "all";
   const data =
     resource.data?.items.filter(
       (r) =>
-        (filter === "all" || r.status === filter) &&
-        (r.location + r.description + r.studentName + r.repairType).includes(
+        (filter === "all" || r.status === filter || (role === "counselor" && filter === "coordination" && r.needsCoordination)) &&
+        (r.id + r.location + r.description + r.studentName + r.repairType).includes(
           query.trim(),
         ),
     ) || [];
@@ -78,7 +79,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               className="c-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="地点、类型或学生"
+              placeholder="编号、地点、类型或学生"
             />
           </label>
           <label>
@@ -86,9 +87,18 @@ export function RepairList({ role }: { role: PortalRole }) {
             <select
               className="c-input"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setParams(current => {
+                  const updated = new URLSearchParams(current);
+                  if (next === "all") updated.delete("status");
+                  else updated.set("status", next);
+                  return updated;
+                }, { replace: true });
+              }}
             >
               <option value="all">全部</option>
+              {role === "counselor" && <option value="coordination">需要协调（含回应超时）</option>}
               <option value="pending_assignment">待后勤分配</option>
               <option value="processing">处理中</option>
               <option value="awaiting_feedback">待学生反馈</option>
@@ -178,11 +188,13 @@ export function RepairCreate() {
     [campus, setCampus] = useState(""),
     [buildingId, setBuildingId] = useState(""),
     [room, setRoom] = useState(""),
+    [location, setLocation] = useState(""),
     [description, setDescription] = useState("");
   const key = useRef(crypto.randomUUID()),
     navigate = useNavigate();
   const campusEntry = meta.data?.locations.find((item) => item.campus === campus);
   const building = campusEntry?.buildings.find((item) => item.id === buildingId);
+  const structured = !!meta.data?.locations.length;
   useEffect(() => {
     if (meta.data?.locations.length && !campus) {
       setCampus(meta.data.locations[0].campus);
@@ -200,9 +212,7 @@ export function RepairCreate() {
               void action.run(async () => {
                 const result = (await send("/repairs", {
                   repairType: type,
-                  campus,
-                  buildingId,
-                  room,
+                  ...(structured ? { campus, buildingId, room } : { location: location.trim() }),
                   description,
                   requestId: key.current,
                 })) as { repair: Repair };
@@ -228,6 +238,7 @@ export function RepairCreate() {
                 ))}
               </select>
             </label>
+            {structured ? <>
             <label>
               校区
               <select
@@ -279,6 +290,19 @@ export function RepairCreate() {
                 ))}
               </select>
             </label>
+            </> : <label>
+              报修地点{meta.data?.campus ? `（${meta.data.campus}）` : ""}
+              <input
+                required
+                maxLength={120}
+                placeholder="填写楼栋、房间或公共区域"
+                value={location}
+                onChange={(e) => {
+                  setLocation(e.target.value);
+                  key.current = crypto.randomUUID();
+                }}
+              />
+            </label>}
             <label>
               故障描述
               <textarea
@@ -297,9 +321,7 @@ export function RepairCreate() {
               disabled={
                 action.busy ||
                 !type ||
-                !campus ||
-                !buildingId ||
-                !room ||
+                (structured ? !campus || !buildingId || !room : !location.trim()) ||
                 !description.trim()
               }
             >
@@ -466,10 +488,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
                 </div>
               </Panel>
             )}
-            {role === "counselor" &&
-              (r.status === "pending_coordination" ||
-                (r.status === "objection_pending_response" &&
-                  r.responseOverdue)) && (
+            {role === "counselor" && r.needsCoordination && (
                 <Panel title="协调结案">
                   <form
                     className="c-form"

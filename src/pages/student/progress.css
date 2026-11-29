@@ -10,14 +10,14 @@
   gap: 12px;
 }
 
-.c-student .student-progress-card,
+.role-student .student-progress-card,
 .student-progress-attention {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
 }
 
-.c-student .student-progress-card {
+.role-student .student-progress-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -27,7 +27,7 @@
   transition: border-color 150ms, background-color 150ms;
 }
 
-.c-student .student-progress-card:hover {
+.role-student .student-progress-card:hover {
   background: #fff;
   border-color: var(--ink-soft);
 }
@@ -104,7 +104,7 @@
 .student-progress-attention strong { font-size: 16px; }
 .student-progress-attention p { margin: 8px 0 0; color: var(--ink-soft); }
 
-.c-student .student-progress-back {
+.role-student .student-progress-back {
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -133,5 +133,5 @@
 
 @media (max-width: 550px) {
   .student-progress-grid { grid-template-columns: minmax(0, 1fr); }
-  .c-student .student-progress-card { min-height: 72px; padding: 12px; }
+  .role-student .student-progress-card { min-height: 72px; padding: 12px; }
 }

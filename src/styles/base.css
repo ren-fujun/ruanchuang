@@ -308,6 +308,7 @@ svg {
   font-weight: 800;
   line-height: 1.14;
   letter-spacing: -0.055em;
+  text-wrap: balance;
 }
 
 .stage-brand-copy h1::after {
@@ -318,14 +319,6 @@ svg {
   margin-top: 24px;
   border-radius: 8px;
   background: var(--lime);
-}
-
-.stage-desc {
-  max-width: 280px;
-  margin-top: 22px;
-  font-size: 13px;
-  line-height: 1.9;
-  color: rgba(247, 244, 233, 0.58);
 }
 
 .stage-dept-row {
@@ -1654,31 +1647,7 @@ svg {
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.06em;
-}
-
-.login-story-copy h1 em {
-  position: relative;
-  color: var(--lime);
-  font-style: normal;
-}
-
-.login-story-copy h1 em::after {
-  content: "";
-  position: absolute;
-  right: 2px;
-  bottom: 4px;
-  left: 3px;
-  height: 5px;
-  border-radius: 4px;
-  background: rgba(216, 242, 107, 0.28);
-}
-
-.login-story-copy > p {
-  max-width: 470px;
-  margin-top: 27px;
-  font-size: 14px;
-  line-height: 1.9;
-  color: rgba(247, 244, 233, 0.55);
+  text-wrap: balance;
 }
 
 .login-features {
@@ -1813,22 +1782,6 @@ svg {
 .label-c {
   left: 35%;
   bottom: -2%;
-}
-
-.login-story-foot {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.16em;
-  color: rgba(247, 244, 233, 0.32);
-}
-
-.login-story-foot i {
-  width: 22px;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.17);
 }
 
 .login-panel-wrap {
@@ -2327,15 +2280,8 @@ svg {
     line-height: 1.16;
   }
 
-  .login-story-copy > p {
-    margin-top: 17px;
-    font-size: 12px;
-    line-height: 1.8;
-  }
-
   .login-features,
-  .login-orbit,
-  .login-story-foot {
+  .login-orbit {
     display: none;
   }
 

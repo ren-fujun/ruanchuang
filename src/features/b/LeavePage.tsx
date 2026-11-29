@@ -1,12 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { request } from '../../lib/api'
 import { LeavePanel } from './Leaves'
 
 export function LeavePage({ historyOnly = false }: { historyOnly?: boolean }) {
   const { user } = useAuth()
+  const [params] = useSearchParams()
+  const leaveId = user?.role === 'counselor' ? params.get('leave') : null
   return (
     <div className="page">
+      {leaveId && <Link className="text-button" to="/counselor/leaves">返回全部请假</Link>}
       {historyOnly && (
         <div className="c-actions">
           <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
@@ -15,6 +18,7 @@ export function LeavePage({ historyOnly = false }: { historyOnly?: boolean }) {
       )}
       <LeavePanel
         historyOnly={historyOnly}
+          leaveId={leaveId}
         role={user!.role}
         call={(path, body, method = 'POST') => request(path, {
           method: body === undefined ? 'GET' : method,

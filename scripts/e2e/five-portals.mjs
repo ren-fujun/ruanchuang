@@ -117,7 +117,7 @@ try {
     for (const token of [academic, counselor]) assert(!JSON.stringify(await call('/b/cases', token)).includes('私密测试记录'))
     await call(`/b/cases/${c.id}/events`, mentor, { type: 'contact', text: '重复旧版本', version: 1 }, null, 409)
     for (const result of ['failed', 'passed']) {
-      c = (await call(`/b/cases/${c.id}/result`, academic, { result, source: '虚构教务测试名单', version: c.version }, 'PATCH')).item
+      c = (await call(`/b/cases/${c.id}/result`, academic, { result, source: '虚构教务测试名单', version: c.version, correctionReason: '第二次正式考核' }, 'PATCH')).item
       assert.equal(c.status, result === 'passed' ? 'completed' : 'pending_contact')
       assert.equal((await call('/b/cases', mentor)).items.find(x => x.id === c.id).status, c.status)
     }

@@ -149,6 +149,16 @@ export interface StudentHomeData {
   aiTip: string
 }
 
+export interface CounselorWorkItem {
+  id: string
+  kind: 'high_risk' | 'repair' | 'review' | 'overdue' | 'leave' | 'academic'
+  title: string
+  studentName: string
+  statusLabel: string
+  reason: string
+  at: string
+}
+
 export interface CounselorDashboard {
   user: User
   stats: {
@@ -175,6 +185,10 @@ export interface CounselorDashboard {
   departments: Department[]
   unread: number
   unreadMessages: Notification[]
+  worklist: {
+    items: CounselorWorkItem[]
+    appointments: { id: string; studentName: string; startsAt: string; endsAt: string }[]
+  }
 }
 
 export interface InsightsData {
@@ -225,6 +239,7 @@ export interface PrecheckResult {
   answer: string
   canSelfSolve: boolean
   needsTicket: boolean
+  outsideQueue?: boolean
   quickReplies: string[]
 }
 

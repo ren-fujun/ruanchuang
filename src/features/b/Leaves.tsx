@@ -30,7 +30,7 @@ function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: ()
       <button disabled={busy || !note.trim()} onClick={() => void act('rejected')}>驳回申请</button>
     </div></div>
 }
-export function LeavePanel({ role, call, historyOnly = false }: { role: string; call: BCall; historyOnly?: boolean }) {
+export function LeavePanel({ role, call, historyOnly = false, leaveId }: { role: string; call: BCall; historyOnly?: boolean; leaveId?: string | null }) {
   const [items, setItems] = useState<LeaveRecord[]>([]), [options, setOptions] = useState<any[]>([]),
     [level, setLevel] = useState(''), [approverId, setApprover] = useState(''),
     [startsAt, setStart] = useState(''), [endsAt, setEnd] = useState(''), [reason, setReason] = useState(''),
@@ -50,6 +50,7 @@ export function LeavePanel({ role, call, historyOnly = false }: { role: string; 
     })()
     return () => { active = false }
   }, [role, historyOnly])
+  const visibleItems = leaveId ? items.filter(item => item.id === leaveId) : items
   return <div className="b-leaves">
     <h2>{historyOnly ? '请假审批进度' : role === 'student' ? '我的请假' : '请假审批'}</h2>
     {!historyOnly && <p>{role === 'student' ? level === 'undergraduate' ? '本科生请假 · 由所选辅导员审批' : level === 'postgraduate' ? '研究生请假 · 由所选班导师审批' : '尚未配置学生类型，请联系管理员。' : '仅展示分配给你且仍在授权范围内的申请。'}</p>}
@@ -71,8 +72,8 @@ export function LeavePanel({ role, call, historyOnly = false }: { role: string; 
       <label>请假原因<textarea required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></label>
       <button disabled={busy}>提交请假申请</button>
     </form>}
-    {loaded && !items.length && <p>暂无请假记录。</p>}
-    {items.map(item => <article className="b-leave-card" key={item.id}>
+    {loaded && !visibleItems.length && <p>{leaveId ? '找不到该请假记录。' : '暂无请假记录。'}</p>}
+    {visibleItems.map(item => <article className="b-leave-card" key={item.id}>
       <h3>{historyOnly ? leaveStatusLabels[item.status] : `${item.studentName} · ${leaveStatusLabels[item.status]}`}</h3>
       <p>{item.educationLevel === 'undergraduate' ? '本科生' : '研究生'} · 审批人：{item.approverName}</p>
       <p>{new Date(item.startsAt).toLocaleString()} 至 {new Date(item.endsAt).toLocaleString()}</p>

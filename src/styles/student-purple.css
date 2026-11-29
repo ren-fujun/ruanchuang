@@ -996,6 +996,13 @@ body.theme-student .toast-error .toast-icon {
   color: #ffb0b0;
 }
 
+.role-student .student-service-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 /* smaller phones */
 @media (max-width: 370px) {
   .role-student .simple-hero h2 {

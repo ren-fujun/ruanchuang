@@ -17,6 +17,8 @@ import './styles/counselor-dashboard.css'
 import './styles/counselor-surfaces.css'
 
 import './features/c/portal.css'
+import './styles/counselor-purple.css'
+import './styles/student-campus.css'
 import './styles/student-mobile.css'
 
 async function bootstrap() {

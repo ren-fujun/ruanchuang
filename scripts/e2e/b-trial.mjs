@@ -108,7 +108,7 @@ try {
   const readCase = async token => (await call('/b/cases', token)).items.find(item => item.id === c.id)
   const counselorCue = async () => (await readCase(counselor)).followUp
   const setOfficialResult = async result => (await call(`/b/cases/${c.id}/result`, academic, {
-    version: c.version, result, source: '虚构正式结果',
+    version: c.version, result, source: '虚构正式结果 ' + c.version, correctionReason: '新一轮考核回写',
   }, 200, 'PATCH')).item
   const collaborate = async (token, fields, status = 200) =>
     (await call(`/b/cases/${c.id}/collaboration`, token, { ...fields, version: c.version, requestId: rid() }, status)).item
@@ -135,7 +135,7 @@ try {
   c = await setOfficialResult('failed')
   ok((await counselorCue()).statusLabel === '待续跟' && (await readCase(mentor)).followUp.statusLabel === '待续跟',
     '新的未通过结果回写后，两端均提示协商下一轮')
-  c = (await call(`/b/cases/${c.id}/result`, academic, { version: c.version, result: 'passed', source: '虚构正式结果' }, 200, 'PATCH')).item
+  c = await setOfficialResult('passed')
   ok(!(await readCase(mentor)).followUp && !(await counselorCue()), '通过结项后移出跟进待办')
   await call(`/b/cases/${c.id}/collaboration`, mentor, { action: 'propose', version: c.version, requestId: rid() }, 409)
   console.log('PASS 学业协商、角色待办、未通过续跟、通过结项、隐私与版本')
@@ -231,8 +231,35 @@ try {
   await under.reload()
   await under.getByText('审批意见：辅导员浏览器同意', { exact: true }).waitFor()
   await cou.screenshot({ path: path.join(dir, 'counselor-leave.png'), fullPage: true })
+  await under.goto(origins.student + '/student/home')
+  await under.getByRole('link', { name:'AI 咨询与追问', exact:true }).click()
+  await under.waitForURL('**/student/assistant')
+  const askInBrowser = async text => {
+    await under.getByLabel('咨询内容').fill(text)
+    await under.getByRole('button', { name:'发送', exact:true }).click()
+  }
+  await askInBrowser('学业预警后谁会联系我面谈？')
+  await under.getByText(/关联导师和辅导员自行协商行动安排/).waitFor()
+  await askInBrowser('那怎么预约')
+  await under.getByRole('button', { name:'前往我的预约', exact:true }).click()
+  await under.waitForURL('**/student/appointments')
+  await under.goto(origins.student + '/student/assistant')
+  await askInBrowser('我想向学校反映问题')
+  await under.getByRole('button', { name:'前往发起诉求', exact:true }).click()
+  await under.waitForURL('**/student/new')
+  await under.goto(origins.student + '/student/assistant')
+  const needsHuman = '想找人工，我需要老师帮忙核对办理情况'
+  await askInBrowser(needsHuman)
+  await under.getByText('预览提交内容', { exact:true }).click()
+  await under.locator('details').getByText(needsHuman, { exact:true }).waitFor()
+  await under.getByRole('button', { name:'确认将摘要提交辅导员', exact:true }).click()
+  await under.waitForURL('**/student/tickets/**')
+  const createdPath = new URL(under.url()).pathname.replace('/student/', '/counselor/')
+  await cou.goto(origins.counselor + createdPath)
+  await cou.getByText(needsHuman, { exact:false }).first().waitFor()
   ok(errors.length === 0, errors.join('\n'))
   console.log('PASS 浏览器两种请假跨端审批、学生结果、协商确认与行动记录')
+  console.log('PASS 学生端 AI 入口、学业追问跳转预约、诉求入口及转人工后辅导员读取原单')
   await new Promise(r => setTimeout(r, 100))
   const saved = JSON.parse(await readFile(file, 'utf8'))
   ok(saved.b.leaves.length === 4 && saved.b.audit.some(x => x.action === 'leave_approved'))

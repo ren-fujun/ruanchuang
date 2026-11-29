@@ -43,6 +43,24 @@ function findTime(slot, { studentId, minutes, bookingMode, confirmDeadlineAt }, 
 }
 
 export function mountAppointments(app, { db, save, requireAuth, generate }) {
+  // Older releases stored slots and bookings together. Retain existing reservations and their IDs.
+  const legacy = db.appointments
+  if (legacy && !Array.isArray(legacy)) {
+    if (!Array.isArray(legacy.slots) || !Array.isArray(legacy.bookings)) {
+      throw new Error('预约数据结构不完整，请检查部署数据备份。')
+    }
+    const slotsById = new Map((db.appointmentSlots || []).map(slot => [slot.id, slot]))
+    for (const slot of legacy.slots) {
+      if (!slotsById.has(slot.id)) slotsById.set(slot.id, { ...slot, counselorId: slot.counselorId || slot.ownerId })
+    }
+    db.appointmentSlots = [...slotsById.values()]
+    db.appointments = legacy.bookings.map(item => ({
+      ...item,
+      counselorId: item.counselorId || item.ownerId,
+      slotIds: item.slotIds || [item.slotId],
+      minutes: item.minutes ?? Math.max(1, Math.ceil((Date.parse(item.endsAt) - Date.parse(item.startsAt)) / minute)),
+    }))
+  }
   const outcomeLocks = new Set()
   const slots = () => db.appointmentSlots ||= [], items = () => db.appointments ||= []
   const owns = (u, a) => u.role === 'student' ? a.studentId === u.id : u.role === 'counselor' && a.counselorId === u.id && (u.studentIds || []).includes(a.studentId)

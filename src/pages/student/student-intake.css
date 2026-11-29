@@ -1,0 +1,202 @@
+.role-student .new-ticket-page {
+  --intake-ink: #292720;
+  --intake-muted: #665f56;
+  --intake-surface: #fffdf9;
+  --intake-line: #e6e0d6;
+  --intake-green: #405e49;
+  max-width: 760px;
+  margin-inline: auto;
+  color: var(--intake-ink);
+}
+
+.new-ticket-page .wizard-steps {
+  gap: clamp(5px, 2vw, 10px);
+  margin: 6px 0 17px;
+}
+
+.new-ticket-page .wizard-step { gap: 6px; color: var(--intake-muted); }
+.new-ticket-page .wizard-step em { font-size: 12px; white-space: nowrap; }
+.new-ticket-page .wizard-line { flex: 1 1 14px; }
+
+.new-ticket-page .wizard-step span {
+  width: 25px;
+  height: 25px;
+  border-color: var(--intake-line);
+  background: var(--intake-surface);
+}
+
+.role-student .new-ticket-page .wizard-step.active span {
+  border-color: #c8d9c6;
+  background: #dfe9da;
+  color: var(--intake-green);
+}
+
+.new-ticket-page .wizard-intro {
+  margin-bottom: 19px;
+  padding: 15px 17px 17px;
+  border: 1px solid #e8decf;
+  border-radius: 21px;
+  background: linear-gradient(115deg, #f5e4d8, #f5efe6 76%);
+}
+
+.intake-intro-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  margin-bottom: 9px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--intake-surface);
+  color: #795143;
+}
+
+.new-ticket-page .wizard-intro h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.new-ticket-page .wizard-intro > p { font-size: 13px; color: #63554b; }
+
+.role-student .new-ticket-page .hint-banner {
+  border-color: #ded5e6;
+  background: #f3ecf5;
+  color: #574567;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.new-ticket-page .form-block { margin-top: 21px; }
+.new-ticket-page .form-label-row { flex-wrap: wrap; gap: 3px 9px; }
+
+.new-ticket-page .form-label-row :is(h2, label) {
+  margin: 0;
+  color: var(--intake-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.new-ticket-page .form-label-row > span { color: var(--intake-muted); font-size: 11px; }
+.new-ticket-page .category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+
+.role-student .new-ticket-page .category-grid button {
+  min-height: 70px;
+  gap: 5px;
+  padding: 7px 2px;
+  border-color: var(--intake-line);
+  border-radius: 15px;
+  background: var(--intake-surface);
+}
+
+.role-student .new-ticket-page .category-grid button:is(:hover, :focus-visible) { border-color: #9daf9b; }
+
+.role-student .new-ticket-page .category-grid button.active {
+  border-color: #6d8b70;
+  background: #f0f5ed;
+  box-shadow: inset 0 0 0 1px #6d8b70;
+}
+
+.role-student .new-ticket-page .category-grid button strong {
+  color: var(--intake-ink);
+  font-size: clamp(10px, 2.9vw, 12px);
+}
+
+.intake-category-icon {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border-radius: 11px;
+  background: #f1ece3;
+  color: #665d4f;
+}
+
+.intake-category-icon.tone-sage { background: #dfe9da; color: #405e49; }
+.intake-category-icon.tone-peach { background: #f5e4d8; color: #754b3d; }
+.intake-category-icon.tone-lilac { background: #ede5f4; color: #655177; }
+.intake-category-icon.tone-yellow { background: #f2ebd3; color: #69552e; }
+.intake-category-icon.tone-rose { background: #f3e3e8; color: #794f5d; }
+.intake-category-icon.tone-blue { background: #e1ebf6; color: #37556d; }
+.role-student .new-ticket-page .category-grid .active svg { color: currentColor; }
+
+.role-student .new-ticket-page .cat-check {
+  top: 4px;
+  right: 4px;
+  background: var(--intake-green);
+  color: white;
+}
+
+.new-ticket-page :is(.composer, .input-wrap, .attachment-tile, .attachment-add) {
+  border-color: var(--intake-line);
+  background: var(--intake-surface);
+}
+
+.role-student .new-ticket-page :is(.composer, .input-wrap):focus-within {
+  border-color: #819a81;
+  box-shadow: 0 0 0 3px #e7eee3;
+}
+
+.new-ticket-page .composer textarea { padding: 12px 12px 5px; font-size: 16px; }
+.new-ticket-page .composer textarea::placeholder { color: #766e64; font-size: 13px; }
+.new-ticket-page .input-wrap input { font-size: 16px; }
+
+.role-student .new-ticket-page .voice-button {
+  min-height: 36px;
+  border-radius: 10px;
+  background: #ede5f4;
+  color: #5e4a6c;
+  font-size: 12px;
+}
+
+.role-student .new-ticket-page .voice-button.recording { background: #f5e4d8; color: #754b3d; }
+.new-ticket-page .char-count { font-size: 11px; color: var(--intake-muted); }
+.new-ticket-page .location-chips button { min-height: 34px; border-radius: 10px; font-size: 12px; }
+
+.role-student .new-ticket-page :is(.location-chips button, .urgency-selector button).active {
+  border-color: #aec2ad;
+  background: #e7eee3;
+  color: var(--intake-green);
+}
+
+.role-student .new-ticket-page .urgency-selector button.urgent.active {
+  border-color: #d7ac9c;
+  background: #f5e4d8;
+  color: #754b3d;
+}
+
+.new-ticket-page .urgency-selector strong { font-size: 13px; }
+.new-ticket-page :is(.attachment-add, .attachment-tile span, .attachment-tile small) { font-size: 11px; }
+.new-ticket-page .attachment-tile button { width: 24px; height: 24px; }
+.new-ticket-page .wizard-trust { font-size: 12px; color: var(--intake-muted); }
+.new-ticket-page .wizard-ai-note { font-size: 11px; color: var(--intake-muted); }
+.role-student .new-ticket-page .primary-button { background: var(--intake-green); color: white; box-shadow: none; }
+.role-student .new-ticket-page .primary-button:hover { background: #334e3a; }
+.role-student .new-ticket-page .secondary-button { background: var(--intake-surface); }
+.new-ticket-page .review-actions { flex-wrap: wrap; }
+.new-ticket-page .ai-scanning .intake-intro-icon { width: 54px; height: 54px; margin: 0 auto 14px; background: #e7eee3; color: var(--intake-green); }
+.new-ticket-page .ai-scanning > p { font-size: 13px; color: var(--intake-muted); }
+
+.role-student .new-ticket-page .ai-result-hero {
+  border: 1px solid #dce7d8;
+  border-radius: 22px;
+  background: #e7eee3;
+  color: var(--intake-ink);
+}
+
+.role-student .new-ticket-page .ai-result-hero.risk { border-color: #eed7cb; background: #f7e9df; }
+.role-student .new-ticket-page .ai-result-hero .ai-badge { border-color: transparent; background: var(--intake-surface); color: var(--intake-green); }
+.role-student .new-ticket-page .ai-result-hero .confidence { font-size: 11px; color: #66645b; }
+.role-student .new-ticket-page .ai-result-hero p { display: block; font-size: 14px; color: var(--intake-ink); overflow-wrap: anywhere; }
+.role-student .new-ticket-page .ai-result-hero .ai-tags span { background: var(--intake-surface); color: var(--intake-muted); }
+.role-student .new-ticket-page .ai-human-review-note { border-color: #d9ded1; background: var(--intake-surface); color: var(--intake-muted); }
+.role-student .new-ticket-page .ai-human-review-note span { color: var(--intake-green); }
+.new-ticket-page :is(.analysis-grid > div, .suggested-depts, .knowledge-answer, .success-ticket) { border-color: var(--intake-line); border-radius: 17px; background: var(--intake-surface); }
+.new-ticket-page .analysis-label { color: var(--intake-muted); font-size: 12px; }
+.new-ticket-page .analysis-grid strong { font-size: 15px; }
+.new-ticket-page .success-flow { flex-wrap: wrap; justify-content: center; }
+.new-ticket-page .submit-success > p { font-size: 13px; }
+
+@media (max-width: 350px) {
+  .new-ticket-page .wizard-step em { font-size: 11px; }
+  .new-ticket-page .wizard-step span { width: 23px; height: 23px; }
+}

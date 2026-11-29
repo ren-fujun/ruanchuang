@@ -42,17 +42,17 @@ const short = (id) => departmentMap[id]?.short || id
 const CASES = [
   {
     id: 'G-01',
-    desc: '宿舍漏水 + 用电隐患（单诉求触发两项权责 → 复合工单 + 保卫处会签）',
+    desc: '宿舍漏水 + 用电隐患（后勤主责，宿管核查）',
     text: '宿舍卫生间水龙头漏水，已经漏到柜子里，插排附近也渗水，怕漏电',
     options: { category: '宿舍生活', preferredDepts: ['dorm'], riskLevel: 'high' },
-    expected: { owner: 'dorm', complexity: 'compound', countersign: ['security'] },
+    expected: { owner: 'logistics', complexity: 'compound', countersign: ['dorm'] },
   },
   {
     id: 'G-02',
     desc: '消防通道占用 + 飞线充电（安全类会签宿管中心）',
     text: '宿舍楼消防通道被电动车占用，还有飞线充电，万一着火跑不出去',
-    options: { category: '安全保卫', preferredDepts: ['security'], riskLevel: 'high' },
-    expected: { owner: 'security', complexity: 'single', countersign: ['dorm', 'logistics'] },
+    options: { category: '安全保卫', preferredDepts: ['office'], riskLevel: 'high' },
+    expected: { owner: 'office', complexity: 'single', countersign: ['dorm', 'logistics'] },
   },
   {
     id: 'G-03',
@@ -63,17 +63,17 @@ const CASES = [
   },
   {
     id: 'G-04',
-    desc: '食堂吃出异物并腹泻（食品安全会签保卫处 + 校医院）',
+    desc: '食堂吃出异物并腹泻（指引后勤投诉渠道）',
     text: '今天中午在食堂吃出虫子，之后一直腹泻，肚子很痛',
-    options: { category: '餐饮服务', preferredDepts: ['canteen'], riskLevel: 'high' },
-    expected: { owner: 'canteen', complexity: 'single', countersign: ['security', 'clinic'] },
+    options: { category: '餐饮服务', preferredDepts: ['logistics'], riskLevel: 'high' },
+    expected: { owner: 'logistics', complexity: 'single', countersign: [] },
   },
   {
     id: 'G-05',
-    desc: '电梯困人（特种设备安全，会签保卫处）',
+    desc: '电梯困人（特种设备安全，联络院办）',
     text: '图书馆电梯突然卡住，有人被困在里面了，很危险',
-    options: { category: '安全保卫', preferredDepts: ['logistics', 'security'], riskLevel: 'high' },
-    expected: { owner: 'logistics', complexity: 'single', countersign: ['security'] },
+    options: { category: '安全保卫', preferredDepts: ['logistics', 'office'], riskLevel: 'high' },
+    expected: { owner: 'logistics', complexity: 'single', countersign: ['office'] },
   },
   {
     id: 'G-06',
@@ -98,10 +98,10 @@ const CASES = [
   },
   {
     id: 'G-09',
-    desc: '宿舍漏水加断电 → 宿管与后勤联合会签',
+    desc: '宿舍漏水加断电 → 后勤主责，宿管协助',
     text: '宿舍漏水，同时断电了',
     options: { category: '宿舍生活', preferredDepts: ['dorm', 'logistics'], riskLevel: 'medium' },
-    expected: { owner: 'dorm', complexity: 'compound', countersign: [] },
+    expected: { owner: 'logistics', complexity: 'single', countersign: [] },
   },
   {
     id: 'G-10',
@@ -158,13 +158,11 @@ for (const item of CASES) {
   }, item.expected, item.id)
   assert.equal(graph.matched, Boolean(item.expected.owner), item.id)
   if (item.id === 'G-02') {
-    assert.deepEqual(graph.ownerDepts, ['security'], item.id)
+    assert.deepEqual(graph.ownerDepts, ['office'], item.id)
     assert.ok(graph.evidence.some((item) => item.path.length === 3 && item.path.at(-1) === 'dept:dorm'))
   }
-  if (item.id === 'G-09') {
-    assert.deepEqual(new Set(graph.countersign.jointOwners), new Set(['dorm', 'logistics']), item.id)
-    assert.ok(graph.dispatchPath.some((step) => step.stage === '会签' && step.countersign))
-  }
+  if (item.id === 'G-04') assert.equal(graph.dispatchPath[0].stage, '渠道指引')
+  if (item.id === 'G-09') assert.ok(graph.collaboratorDepts.includes('dorm'))
   report.cases.push({
     id: item.id,
     desc: item.desc,

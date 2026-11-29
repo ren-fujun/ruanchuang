@@ -4,6 +4,7 @@ import {
   Bell,
   ChartNoAxesCombined,
   ClipboardList,
+  House,
   Inbox,
   LayoutDashboard,
   Plus,
@@ -13,7 +14,7 @@ import { useApi } from '../../lib/useApi'
 import type { Role } from '../../types'
 
 const studentItems = [
-  { to: '/student/home', label: '首页', icon: LayoutDashboard },
+  { to: '/student/home', label: '首页', icon: House },
   { to: '/student/progress', label: '进度', icon: ClipboardList },
   { to: '/student/messages', label: '消息', icon: Bell, badge: true },
   { to: '/student/profile', label: '我的', icon: UserRound },
