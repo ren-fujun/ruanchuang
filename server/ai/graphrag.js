@@ -13,6 +13,7 @@
  */
 
 import { departmentMap } from '../seed.js'
+import { isHygieneOutsideQueue } from '../campus-guidance.js'
 
 const STAGES = [
   { id: 'accept', name: '受理', slaMinutes: 30, desc: '学生提交，辅导员接单核对要素' },
@@ -31,7 +32,7 @@ const BOTTLENECKS = [
   { id: 'bt-auth', name: '认证系统重复报修', dept: 'it', hint: '同一账号问题重复提交，缺少一次性根治', suggestion: '按账号聚类合并工单，一次性排查根因' },
   { id: 'bt-stamp', name: '盖章与材料审核排队', dept: 'office', hint: '集中在截止日前，排队明显', suggestion: '提前发布材料清单与分流时段' },
   { id: 'bt-psych-slot', name: '心理中心预约排期', dept: 'psych', hint: '考试周预约紧张，首次咨询等待变长', suggestion: '考试周增设团体辅导与加急时段' },
-  { id: 'bt-canteen-check', name: '食品安全送检周期', dept: 'canteen', hint: '留样送检需 1~2 个工作日', suggestion: '先封存留样并当场反馈，检验结果同步学生' },
+  { id: 'bt-canteen-check', name: '食品安全送检周期', dept: 'logistics', hint: '留样送检需 1~2 个工作日', suggestion: '先封存留样并当场反馈，检验结果同步学生' },
 ]
 
 /**
@@ -60,7 +61,7 @@ export const DUTIES = [
     keywords: ['断电', '停电', '跳闸', '漏电', '触电', '插座', '电线', '短路', '没电', '电闸', '热水', '停水', '爆管'],
     slaMinutes: 60,
     bottlenecks: ['bt-night'],
-    countersign: [{ dept: 'security', reason: '用电与供水安全隐患需保卫处会签核查', trigger: ['漏电', '触电', '短路', '电线'] }],
+    countersign: [{ dept: 'dorm', reason: '宿管值班需配合后勤核对用电与供水隐患', trigger: ['漏电', '触电', '短路', '电线'] }],
   },
   {
     id: 'duty-dorm-conflict',
@@ -93,32 +94,29 @@ export const DUTIES = [
     keywords: ['电梯', '困人', '特种设备', '锅炉', '压力容器', '卡住'],
     slaMinutes: 60,
     bottlenecks: [],
-    countersign: [{ dept: 'security', reason: '特种设备安全事件需保卫处会签备案', trigger: ['always'] }],
+    countersign: [{ dept: 'office', reason: '特种设备安全事件需院办同步应急联络', trigger: ['always'] }],
   },
   {
     id: 'duty-canteen-food',
     name: '食堂食品安全',
     categories: ['餐饮服务'],
-    ownerDept: 'canteen',
-    supportDepts: ['logistics'],
-    keywords: ['食堂', '异物', '变质', '不新鲜', '吃出', '食物中毒', '腹泻', '发霉', '虫子', '食品安全', '留样'],
+    ownerDept: 'logistics',
+    supportDepts: [],
+    keywords: ['食堂', '卫生', '生熟混放', '异物', '变质', '不新鲜', '吃出', '食物中毒', '腹泻', '发霉', '虫子', '食品安全', '留样'],
     slaMinutes: 60,
     bottlenecks: ['bt-canteen-check'],
-    countersign: [
-      { dept: 'security', reason: '食品安全事件需保卫处联合核查与留样封存', trigger: ['always'] },
-      { dept: 'clinic', reason: '出现身体不适需校医院会签处置', trigger: ['腹泻', '食物中毒', '呕吐', '发烧'] },
-    ],
+    countersign: [],
   },
   {
     id: 'duty-canteen-service',
     name: '食堂服务与价格',
     categories: ['餐饮服务'],
-    ownerDept: 'canteen',
+    ownerDept: 'logistics',
     supportDepts: [],
     keywords: ['饭菜', '价格', '窗口', '排队', '打卡机', '份量', '服务态度', '外卖', '超市', '夜宵'],
     slaMinutes: 480,
     bottlenecks: [],
-    countersign: [{ dept: 'finance', reason: '涉及收费争议需财务处会签核对', trigger: ['乱收费', '扣费', '多扣', '价格'] }],
+    countersign: [],
   },
   {
     id: 'duty-net-campus',
@@ -140,13 +138,13 @@ export const DUTIES = [
     keywords: ['校园卡', '一卡通', '饭卡', '补办', '挂失', '余额', '刷卡', '消磁', '充值'],
     slaMinutes: 180,
     bottlenecks: [],
-    countersign: [{ dept: 'finance', reason: '涉及余额与扣费争议需财务处会签', trigger: ['余额', '扣费', '充值', '扣款'] }],
+    countersign: [],
   },
   {
     id: 'duty-academic-course',
     name: '选课与培养方案',
     categories: ['教务教学'],
-    ownerDept: 'academic',
+    ownerDept: 'office',
     supportDepts: ['office'],
     keywords: ['选课', '课程', '培养方案', '学分', '调课', '停课', '教室', '课表', '辅修', '转专业', '教材'],
     slaMinutes: 480,
@@ -157,7 +155,7 @@ export const DUTIES = [
     id: 'duty-academic-exam',
     name: '考试考务与成绩',
     categories: ['考试考务'],
-    ownerDept: 'academic',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['考试', '补考', '缓考', '重修', '四六级', '成绩', '挂科', '监考', '考场', '作弊', '分数'],
     slaMinutes: 480,
@@ -169,7 +167,7 @@ export const DUTIES = [
     name: '学籍证明与盖章',
     categories: ['学籍证明'],
     ownerDept: 'office',
-    supportDepts: ['academic'],
+    supportDepts: [],
     keywords: ['在读证明', '学籍证明', '成绩单', '盖章', '学生证', '休学', '复学', '档案', '注册', '请假'],
     slaMinutes: 480,
     bottlenecks: ['bt-stamp'],
@@ -184,18 +182,18 @@ export const DUTIES = [
     keywords: ['助学金', '奖学金', '资助', '困难认定', '补助', '勤工助学', '贷款', '公示', '绿色通道'],
     slaMinutes: 480,
     bottlenecks: ['bt-stamp'],
-    countersign: [{ dept: 'finance', reason: '涉及助学贷款与资金发放需财务处会签', trigger: ['贷款', '发放', '到账'] }],
+    countersign: [],
   },
   {
     id: 'duty-finance-fee',
     name: '缴费退费争议',
     categories: ['缴费财务'],
-    ownerDept: 'finance',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['学费', '住宿费', '缴费', '退费', '退款', '发票', '收据', '扣费', '乱收费', '银行卡'],
     slaMinutes: 480,
     bottlenecks: [],
-    countersign: [{ dept: 'office', reason: '涉及学院收费口径解释需院办会签', trigger: ['always'] }],
+    countersign: [],
   },
   {
     id: 'duty-psych-consult',
@@ -220,39 +218,37 @@ export const DUTIES = [
     escalateTo: [{ dept: 'office', reason: '学院需同步掌握并参与线下跟进' }],
     countersign: [
       { dept: 'office', reason: '危机个案需学院会签并落实包保跟进', trigger: ['always'] },
-      { dept: 'security', reason: '存在自伤、失联或危及他人风险，需保卫处协同', trigger: ['失联', '自残', '割腕', '跳楼', '自杀'] },
     ],
   },
   {
     id: 'duty-security-fraud',
     name: '诈骗与财产损失',
     categories: ['安全保卫', '缴费财务'],
-    ownerDept: 'security',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['诈骗', '被骗', '刷单', '转账', '兼职', '贷款诈骗', '钓鱼', '盗刷', '假客服'],
     slaMinutes: 60,
     bottlenecks: [],
-    countersign: [{ dept: 'finance', reason: '涉及资金止付与账户核查需财务处会签', trigger: ['always'] }],
+    countersign: [],
   },
   {
     id: 'duty-security-violence',
     name: '冲突霸凌与人身安全',
     categories: ['安全保卫', '心理支持'],
-    ownerDept: 'security',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['打架', '斗殴', '霸凌', '欺凌', '威胁', '骚扰', '恐吓', '人身安全', '酗酒', '陌生人'],
     slaMinutes: 60,
     bottlenecks: [],
     countersign: [
       { dept: 'psych', reason: '涉事学生需心理中心会签评估', trigger: ['always'] },
-      { dept: 'office', reason: '学院需参与教育处理与家校沟通', trigger: ['always'] },
     ],
   },
   {
     id: 'duty-fire-hazard',
     name: '消防隐患与通道占用',
     categories: ['安全保卫', '宿舍生活'],
-    ownerDept: 'security',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['消防', '灭火器', '通道', '疏散', '占用', '着火', '冒烟', '明火', '电动车充电', '堵塞'],
     slaMinutes: 60,
@@ -266,7 +262,7 @@ export const DUTIES = [
     id: 'duty-library',
     name: '图书馆服务',
     categories: ['图书馆'],
-    ownerDept: 'library',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['图书馆', '借书', '还书', '续借', '数据库', '自习室', '研讨间', '占座', '闭馆', '文献'],
     slaMinutes: 480,
@@ -277,33 +273,31 @@ export const DUTIES = [
     id: 'duty-clinic',
     name: '医疗健康与医保',
     categories: ['医疗健康'],
-    ownerDept: 'clinic',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['校医院', '发烧', '受伤', '体检', '医保', '门诊', '疫苗', '过敏', '报销', '病假'],
     slaMinutes: 240,
     bottlenecks: [],
-    countersign: [{ dept: 'finance', reason: '医保报销涉及财务会签', trigger: ['报销', '医保'] }],
+    countersign: [],
   },
   {
     id: 'duty-grad',
     name: '毕业与就业手续',
     categories: ['毕业就业'],
-    ownerDept: 'grad',
+    ownerDept: 'office',
     supportDepts: [],
     keywords: ['毕业', '论文', '答辩', '三方', '就业', '实习', '学位', '离校', '延毕', '查重', '报到证', '简历'],
     slaMinutes: 480,
     bottlenecks: [],
     countersign: [
-      { dept: 'academic', reason: '学位与成绩审核需教务处会签', trigger: ['always'] },
-      { dept: 'career', reason: '就业手续需就业指导中心会签', trigger: ['三方', '就业', '报到证', '简历'] },
     ],
   },
   {
     id: 'duty-youth',
     name: '团学活动与第二课堂',
     categories: ['团学活动'],
-    ownerDept: 'youth',
-    supportDepts: ['sports'],
+    ownerDept: 'office',
+    supportDepts: [],
     keywords: ['社团', '团委', '志愿', '社会实践', '第二课堂', '素拓', '加分', '晚会', '比赛', '校运会'],
     slaMinutes: 480,
     bottlenecks: [],
@@ -482,8 +476,9 @@ const triggeredCountersign = (duty, haystack) =>
  * 派单路径：主责 + 协同 + 会签 + 处置 + 反馈归档。
  * involvedDuties 为图谱命中的全部权责事项（复合工单时会有多条）。
  */
-const buildDispatchPath = (involvedDuties, countersignRules, { ownerDepts, supportDepts, slaMinutes }) => {
+const buildDispatchPath = (involvedDuties, countersignRules, { ownerDepts, supportDepts, slaMinutes, outsideQueue }) => {
   const primary = involvedDuties[0]
+  if (outsideQueue) return [{ order: 1, stage: '渠道指引', actor: '后勤保障', action: '通过学校官方后勤投诉渠道反馈，当前督办队列不受理。', slaMinutes: null }]
   const repair = ['duty-dorm-repair', 'duty-dorm-power', 'duty-campus-repair', 'duty-campus-elevator'].includes(primary.id)
   const path = [
     { order: 1, stage: '受理', actor: repair ? '待确认' : '辅导员', action: repair ? '新版直达流程尚在开发，请以页面实际受理状态为准' : '接单核对诉求要素与地点，确认是否需要现场核查', slaMinutes: 30 },
@@ -671,7 +666,7 @@ export const queryGraph = (text, options = {}) => {
       })),
       jointOwners: ownerDepts,
     },
-    dispatchPath: buildDispatchPath(involvedDuties, countersignRules, { ownerDepts, supportDepts, slaMinutes }),
+    dispatchPath: buildDispatchPath(involvedDuties, countersignRules, { ownerDepts, supportDepts, slaMinutes, outsideQueue: isHygieneOutsideQueue(text) }),
     complexity,
     complexityReason:
       involvedDuties.length > 1

@@ -1,291 +1,152 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  CheckCheck,
-  Clock3,
-  Inbox,
-  ShieldAlert,
-  Sparkles,
+  ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Clock3, Inbox, ShieldAlert, Wrench,
 } from 'lucide-react'
-import { useAuth } from '../../context/AuthContext'
 import { useApi } from '../../lib/useApi'
-import { todayLabel } from '../../lib/format'
-import type { CounselorDashboard } from '../../types'
-import {
-  EmptyState,
-  SkeletonPage,
-  StatusPill,
-  RiskBadge,
-} from '../../components/ui'
+import type { CounselorDashboard, CounselorWorkItem } from '../../types'
+import { EmptyState, SkeletonPage } from '../../components/ui'
+
+const category = {
+  high_risk: { label: '高风险', icon: ShieldAlert, filter: 'risk' },
+  repair: { label: '报修协调', icon: Wrench, filter: 'repair' },
+  overdue: { label: '工单超时', icon: Clock3, filter: 'tickets' },
+  review: { label: '工单待审', icon: Inbox, filter: 'tickets' },
+  leave: { label: '请假审批', icon: ClipboardCheck, filter: 'leave' },
+  academic: { label: '学业跟进', icon: BookOpen, filter: 'academic' },
+} as const
+
+const filters = [
+  ['all', '全部'],
+  ['risk', '高风险'],
+  ['repair', '报修协调'],
+  ['tickets', '工单跟进'],
+  ['leave', '请假审批'],
+  ['academic', '学业跟进'],
+] as const
+
+const campusDay = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'short',
+})
+const campusTime = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+const shortDate = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+
+function workHref(item: CounselorWorkItem) {
+  const id = encodeURIComponent(item.id)
+  switch (item.kind) {
+    case 'repair': return '/counselor/repairs/' + id
+    case 'leave': return '/counselor/leaves?leave=' + id
+    case 'academic': return '/counselor/academic?case=' + id
+    default: return '/counselor/tickets/' + id
+  }
+}
 
 export function CounselorHome() {
-  const { user } = useAuth()
-  const { data, loading, error, reload } = useApi<CounselorDashboard>(
-    '/counselor/dashboard',
-  )
+  const { data, loading, error, reload } = useApi<CounselorDashboard>('/counselor/dashboard')
+  const [filter, setFilter] = useState<(typeof filters)[number][0]>('all')
+  const [expanded, setExpanded] = useState(false)
+
   if (loading && !data) return <SkeletonPage />
-  if (error && !data)
-    return (
-      <EmptyState
-        title="概览加载失败"
-        body={error}
-        action={
-          <button className="primary-button" onClick={reload}>
-            重新加载
-          </button>
-        }
-      />
-    )
-  if (!data) return null
-  const { stats, brief, urgent, queue, week, departments } = data
-  const weekMax = Math.max(
-    ...week.flatMap((day) => [day.created, day.completed]),
-    1,
+  if (!data || error) return (
+    <EmptyState title="工作概览加载失败" body={error || '暂时无法读取工作台。'}
+      action={<button className="primary-button" onClick={reload}>重新加载</button>} />
   )
+
+  const { stats, worklist } = data
+  const { items, appointments } = worklist
+  const matching = filter === 'all' ? items : items.filter(item => category[item.kind].filter === filter)
   const metrics = [
-    {
-      label: '待审核工单',
-      value: stats.pending,
-      note: '等待复核与分派',
-      icon: Inbox,
-      to: '?status=pending_review',
-    },
-    {
-      label: '协同处理中',
-      value: stats.processing,
-      note: '跟进部门办理进展',
-      icon: Clock3,
-      to: '?status=processing',
-    },
-    {
-      label: '超时待督办',
-      value: stats.overdue,
-      note: '及时联系经办部门',
-      icon: ShieldAlert,
-      to: '?overdue=true',
-    },
-    {
-      label: '已办结工单',
-      value: stats.completed,
-      note: '查看办理结果与评价',
-      icon: CheckCheck,
-      to: '?status=completed',
-    },
-  ]
+    ['在办高风险', stats.highRisk, '?status=active&risk=high'],
+    ['协同处理中', stats.processing, '?status=processing'],
+    ['超时待督办', stats.overdue, '?overdue=true'],
+    ['已办结工单', stats.completed, '?status=completed'],
+  ] as const
+
   return (
     <div className="page overview-page">
       <header className="overview-heading">
-        <div>
-          <h1>工作概览</h1>
-          <p>{user?.name}，你好。今天的协同工作，从这里开始。</p>
+        <h1>工作概览</h1>
+        <div className="overview-heading-actions">
+          <time className="overview-date"><CalendarDays size={16} aria-hidden="true" />{campusDay.format(new Date())}</time>
+          <button className="secondary-button" onClick={reload} disabled={loading}>{loading ? '刷新中…' : '刷新'}</button>
         </div>
-        <span className="overview-date">
-          <CalendarDays size={15} />
-          {todayLabel()}
-        </span>
       </header>
-      <section className="overview-metrics" aria-label="工单统计">
-        {metrics.map(({ label, value, note, icon: Icon, to }) => (
-          <Link
-            className="overview-metric"
-            to={'/counselor/tickets' + to}
-            key={label}
-          >
-            <div>
-              <span>{label}</span>
-              <Icon size={17} />
-            </div>
-            <strong>
-              {value}
-              <small>条</small>
-            </strong>
-            <p>
-              {note}
-              <ArrowUpRight size={14} />
-            </p>
-          </Link>
-        ))}
-      </section>
+
       <div className="overview-grid">
-        <section className="overview-brief overview-panel" data-reveal>
+        <section className="overview-panel overview-worklist" aria-labelledby="worklist-heading">
           <div className="overview-section-head">
-            <span className="overview-assistant">
-              <Sparkles size={15} />
-              今日协同简报
-            </span>
-            <span>新增 {stats.todayNew} 条</span>
+            <h2 id="worklist-heading">今日待我处理 <small>{items.length}</small></h2>
+            <Link to="/counselor/repairs?status=coordination">查看待协调报修 <ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
-          <h2>{brief.headline}</h2>
-          <p>
-            待审核 {stats.pending} 条 · 超时 {stats.overdue} 条 · 高风险{' '}
-            {stats.highRisk} 条
-          </p>
-          <div className="overview-brief-bottom">
-            <Link
-              className="primary-button"
-              to="/counselor/tickets?status=pending_review"
-            >
-              开始处理
-              <ArrowRight size={15} />
-            </Link>
-            <span>
-              工单闭环率 <strong>{stats.closureRate}%</strong>
-            </span>
-          </div>
-        </section>
-        <section className="overview-priority overview-panel" data-reveal>
-          <div className="overview-section-head">
-            <h2>
-              <ShieldAlert size={17} />
-              重点关注
-            </h2>
-            <Link to="/counselor/tickets?risk=high">
-              查看全部
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          <p className="overview-caption">
-            {stats.highRisk} 条高风险诉求，优先核实学生与现场情况
-          </p>
-          <div className="overview-priority-list">
-            {urgent.slice(0, 2).map((ticket) => (
-              <Link to={'/counselor/tickets/' + ticket.id} key={ticket.id}>
-                <span className="overview-priority-dot" />
-                <div>
-                  <strong>{ticket.title}</strong>
-                  <small>
-                    {ticket.studentName} ·{' '}
-                    {ticket.overdue ? '已超时，待跟进' : ticket.statusLabel}
-                  </small>
-                </div>
-                <ArrowUpRight size={15} />
-              </Link>
+          <div className="overview-filters" role="group" aria-label="待办筛选">
+            {filters.map(([key, label]) => (
+              <button type="button" key={key} aria-pressed={filter === key}
+                onClick={() => { setFilter(key); setExpanded(false) }}>
+                {label}
+              </button>
             ))}
-            {!urgent.length && (
-              <p className="overview-empty">当前没有需要优先督办的工单</p>
-            )}
           </div>
-        </section>
-        <section className="overview-queue overview-panel" data-reveal>
-          <div className="overview-section-head">
-            <h2>
-              待我审核 <small>{stats.pending}</small>
-            </h2>
-            <Link to="/counselor/tickets?status=pending_review">
-              全部工单
-              <ArrowRight size={14} />
-            </Link>
+          <div className="overview-work-rows">
+            {(expanded ? matching : matching.slice(0, 7)).map(item => {
+              const { icon: Icon, label } = category[item.kind]
+              return (
+                <Link key={item.kind + '-' + item.id} className={'overview-work-row kind-' + item.kind} to={workHref(item)}>
+                  <span className="overview-work-icon"><Icon size={18} aria-hidden="true" /></span>
+                  <span className="overview-work-main">
+                    <strong>{item.title}</strong>
+                    <span>{item.studentName} · {item.reason}</span>
+                    {item.kind === 'leave' && <span>开始于 {shortDate.format(new Date(item.at))}</span>}
+                  </span>
+                  <span className="overview-work-state">
+                    <span>{label}</span>
+                    <small>{item.statusLabel}</small>
+                  </span>
+                  <ArrowRight size={16} className="overview-row-arrow" aria-hidden="true" />
+                </Link>
+              )
+            })}
+            {!matching.length && <p className="overview-empty">{filter === 'all' ? '当前没有待处理事项。' : '当前没有这类待办。'}</p>}
           </div>
-          <p className="overview-caption">
-            核实诉求，明确责任部门，让每件事有序推进。
-          </p>
-          <div className="overview-table-label">
-            <span>诉求 / 学生</span>
-            <span>风险</span>
-            <span>状态</span>
-          </div>
-          {queue.slice(0, 4).map((ticket) => (
-            <Link
-              className="overview-ticket-row"
-              key={ticket.id}
-              to={'/counselor/tickets/' + ticket.id}
-            >
-              <div>
-                <strong>{ticket.title}</strong>
-                <small>
-                  {ticket.studentName} · {ticket.category}
-                </small>
-              </div>
-              <RiskBadge risk={ticket.risk} />
-              <StatusPill status={ticket.status} label={ticket.statusLabel} />
-            </Link>
-          ))}
-          {!queue.length && (
-            <p className="overview-empty">
-              审核队列已清空，新的诉求会显示在这里。
-            </p>
+          {matching.length > 7 && (
+            <button type="button" className="text-button overview-more" onClick={() => setExpanded(value => !value)}>
+              {expanded ? '收起列表' : '显示全部 ' + matching.length + ' 项'}
+            </button>
           )}
         </section>
-        <section className="overview-trend overview-panel" data-reveal>
-          <div className="overview-section-head">
-            <h2>诉求趋势</h2>
-            <span>近 7 日</span>
-          </div>
-          <div className="overview-trend-total">
-            <strong>{week.reduce((sum, day) => sum + day.created, 0)}</strong>
-            <span>条受理诉求</span>
-          </div>
-          <div className="overview-chart" aria-label="近七日受理与办结工单数量">
-            {week.map((day) => (
-              <div
-                className="overview-chart-col"
-                key={day.key}
-                tabIndex={0}
-                aria-label={
-                  day.label +
-                  '，受理 ' +
-                  day.created +
-                  '，办结 ' +
-                  day.completed
-                }
-              >
-                <div className="overview-bars">
-                  <span
-                    style={{ height: (day.created / weekMax) * 100 + '%' }}
-                  />
-                  <span
-                    style={{ height: (day.completed / weekMax) * 100 + '%' }}
-                  />
-                </div>
-                <small>{day.label}</small>
-                <span className="overview-chart-tip">
-                  受理 {day.created} · 办结 {day.completed}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="overview-chart-legend">
-            <span>
-              <i />
-              受理
-            </span>
-            <span>
-              <i />
-              办结
-            </span>
-            <Link to="/counselor/insights">
-              查看洞察
-              <ArrowUpRight size={13} />
-            </Link>
-          </div>
-        </section>
-        <section className="overview-departments overview-panel" data-reveal>
-          <div className="overview-section-head">
-            <h2>部门协同</h2>
-            <Link to="/counselor/insights">
-              协同效率
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-          <div className="overview-department-grid">
-            {departments.slice(0, 6).map((department) => (
-              <div className="overview-department" key={department.id}>
-                <span className="overview-department-icon">
-                  {department.short.slice(0, 1)}
-                </span>
-                <div>
-                  <strong>{department.short}</strong>
-                  <small>{department.active} 条在办</small>
-                </div>
-                <span>
-                  {department.onTime}%<small>按时办结</small>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+
+        <aside className="overview-aside" aria-label="预约与工单概况">
+          <section className="overview-panel" aria-labelledby="today-appointments-heading">
+            <div className="overview-section-head">
+              <h2 id="today-appointments-heading">今日预约 <small>{appointments.length}</small></h2>
+              <Link to="/counselor/appointments?view=today">预约与排班 <ArrowRight size={14} aria-hidden="true" /></Link>
+            </div>
+            {appointments.length ? (
+              <ul className="overview-appointments">
+                {appointments.slice(0, 4).map(appointment => (
+                  <li key={appointment.id}>
+                    <time dateTime={appointment.startsAt}>{campusTime.format(new Date(appointment.startsAt))}–{campusTime.format(new Date(appointment.endsAt))}</time>
+                    <span>{appointment.studentName}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="overview-empty">今天没有预约。</p>}
+          </section>
+          <section className="overview-panel" aria-labelledby="ticket-overview-heading">
+            <div className="overview-section-head"><h2 id="ticket-overview-heading">工单概况</h2></div>
+            <div className="overview-summary">
+              {metrics.map(([label, value, query]) => (
+                <Link to={'/counselor/tickets' + query} key={label}>
+                  <span>{label}</span><strong>{value}</strong><ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+            <Link to="/counselor/insights" className="overview-insights-link"><ChartNoAxesCombined size={16} aria-hidden="true" />查看协同洞察<ArrowRight size={15} aria-hidden="true" /></Link>
+          </section>
+        </aside>
       </div>
     </div>
   )

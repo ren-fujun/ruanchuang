@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
   DoorOpen,
   GraduationCap,
   HeartHandshake,
@@ -21,13 +22,17 @@ import {
   Star,
   UserRound,
   Users,
+  Workflow,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApi } from '../lib/useApi'
+import { BRAND_SLOGAN } from '../lib/brand'
+import { departmentCount, departments } from '../../server/departments.js'
 import { useToast } from '../context/ToastContext'
 import type { Department } from '../types'
 import { PageHeader } from '../components/layout/AppShell'
 import { Avatar, BrandMark, Sheet } from '../components/ui'
+import './student/personal.css'
 
 export function ProfilePage() {
   const { user, signOut } = useAuth()
@@ -44,17 +49,17 @@ export function ProfilePage() {
 
   if (!user) return null
 
-  const stats = isStudent
-    ? [
-        { label: '累计诉求', value: data?.stats?.total ?? '—' },
-        { label: '正在推进', value: data?.stats?.active ?? '—' },
-        { label: '已办结', value: data?.stats?.completed ?? '—' },
-      ]
-    : [
-        { label: '在册学生', value: user.studentCount ?? 286 },
-        { label: '待我审核', value: data?.stats?.pending ?? '—' },
-        { label: '按时办结', value: `${data?.stats?.onTimeRate ?? 96}%` },
-      ]
+  const studentStats = [
+    { label: '累计诉求', value: data?.stats?.total ?? '—', icon: ClipboardList, tone: 'lilac' },
+    { label: '正在推进', value: data?.stats?.active ?? '—', icon: Workflow, tone: 'peach' },
+    { label: '已办结', value: data?.stats?.completed ?? '—', icon: ClipboardCheck, tone: 'sage' },
+  ]
+  const counselorStats = [
+    { label: '在册学生', value: user.studentCount ?? 286 },
+    { label: '待我审核', value: data?.stats?.pending ?? '—' },
+    { label: '按时办结', value: `${data?.stats?.onTimeRate ?? 96}%` },
+  ]
+  const enrollment = [user.major, user.className].filter(Boolean).join(' · ')
 
   const handleSwitch = async () => {
     await signOut()
@@ -66,63 +71,89 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="page profile-page">
-      <PageHeader
-        title="我的"
-        right={
-          <button className="icon-button" onClick={() => setAboutOpen(true)} aria-label="设置">
-            <Settings size={19} />
-          </button>
-        }
-      />
+    <div className={`page profile-page${isStudent ? ' student-personal-page student-personal-profile' : ''}`}>
+      {isStudent ? (
+        <>
+          <PageHeader title="我的" />
+          <section className="student-identity-card" aria-label="学生信息">
+            <div className="student-identity-main">
+              <Avatar name={user.name} tone={user.avatarTone} size={60} className="student-identity-avatar" />
+              <div className="student-identity-copy">
+                <h2>{user.name}</h2>
+                {enrollment && <p>{enrollment}</p>}
+                {user.studentNo && <span>学号 {user.studentNo}</span>}
+              </div>
+              <span className="student-identity-mark" aria-hidden="true"><GraduationCap size={24} strokeWidth={1.55} /></span>
+            </div>
+            {(user.college || user.counselor) && (
+              <div className="student-identity-meta">
+                {user.college && <span><Building2 size={14} aria-hidden="true" />{user.college}</span>}
+                {user.counselor && <span><UserRound size={14} aria-hidden="true" />辅导员 {user.counselor}</span>}
+              </div>
+            )}
+          </section>
 
-      <section className="profile-hero">
-        <div className="profile-hero-grid" />
-        <div className="profile-topline">
-          <span className="profile-role-chip">
-            {isStudent ? <GraduationCap size={13} /> : <Sparkles size={13} />}
-            {isStudent ? '学生身份' : '辅导员身份'}
-          </span>
-          <span className="profile-verified"><BadgeCheck size={13} /> 已认证</span>
-        </div>
-        <div className="profile-main">
-          <Avatar name={user.name} tone={user.avatarTone} size={72} online />
-          <div className="profile-identity">
-            <h1>{user.name}</h1>
-            <p>{isStudent ? `${user.major} · ${user.className}` : user.title}</p>
-            <span>{isStudent ? `学号 ${user.studentNo}` : user.scope}</span>
-          </div>
-        </div>
-        <div className="profile-tags">
-          <span><MapPin size={12} />{user.college}</span>
-          {isStudent ? (
-            <span><UserRound size={12} />辅导员 {user.counselor}</span>
-          ) : (
-            <span><Users size={12} />{user.studentCount} 名学生</span>
-          )}
-        </div>
-        <span className="profile-hero-orbit" />
-      </section>
+          <ul className="student-personal-stats" aria-label="诉求概况">
+            {studentStats.map(({ label, value, icon: Icon, tone }) => (
+              <li className={`student-personal-stat tone-${tone}`} key={label}>
+                <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                <strong>{value}</strong>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <PageHeader
+            title="我的"
+            right={
+              <button className="icon-button" onClick={() => setAboutOpen(true)} aria-label="设置">
+                <Settings size={19} />
+              </button>
+            }
+          />
 
-      <section className="profile-stats">
-        {stats.map((item) => (
-          <div key={item.label}>
-            <strong>{item.value}</strong>
-            <span>{item.label}</span>
-          </div>
-        ))}
-      </section>
+          <section className="profile-hero">
+            <div className="profile-hero-grid" />
+            <div className="profile-topline">
+              <span className="profile-role-chip"><Sparkles size={13} /> 辅导员身份</span>
+              <span className="profile-verified"><BadgeCheck size={13} /> 已认证</span>
+            </div>
+            <div className="profile-main">
+              <Avatar name={user.name} tone={user.avatarTone} size={72} online />
+              <div className="profile-identity">
+                <h1>{user.name}</h1>
+                <p>{user.title}</p>
+                <span>{user.scope}</span>
+              </div>
+            </div>
+            <div className="profile-tags">
+              <span><MapPin size={12} />{user.college}</span>
+              <span><Users size={12} />{user.studentCount} 名学生</span>
+            </div>
+            <span className="profile-hero-orbit" />
+          </section>
 
-      {!isStudent && (
-        <section className="duty-card">
-          <div className="duty-icon"><CalendarDays size={19} /></div>
-          <div>
-            <span className="eyebrow">ON DUTY</span>
-            <strong>{user.onDuty}</strong>
-            <p>值班期间，高风险工单将优先推送至你的手机。</p>
-          </div>
-          <span className="duty-live"><i />在岗</span>
-        </section>
+          <section className="profile-stats">
+            {counselorStats.map((item) => (
+              <div key={item.label}>
+                <strong>{item.value}</strong>
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </section>
+
+          <section className="duty-card">
+            <div className="duty-icon"><CalendarDays size={19} /></div>
+            <div>
+              <span className="eyebrow">ON DUTY</span>
+              <strong>{user.onDuty}</strong>
+              <p>值班期间，高风险工单将优先推送至你的手机。</p>
+            </div>
+            <span className="duty-live"><i />在岗</span>
+          </section>
+        </>
       )}
 
       <section className="profile-section">
@@ -163,7 +194,7 @@ export function ProfilePage() {
               </button>
               <button onClick={() => setDepartmentsOpen(true)}>
                 <span className="menu-icon blue"><Building2 size={17} /></span>
-                <span className="menu-copy"><strong>协同部门</strong><small>6 个部门 · 权责字典</small></span>
+                <span className="menu-copy"><strong>协同部门</strong><small>{departmentCount} 个部门 · 权责字典</small></span>
                 <ChevronRight size={16} />
               </button>
               <button onClick={() => showComingSoon('值班日历')}>
@@ -183,12 +214,12 @@ export function ProfilePage() {
         <div className="menu-card">
           <button onClick={() => setAboutOpen(true)}>
             <span className="menu-icon neutral"><Info size={17} /></span>
-            <span className="menu-copy"><strong>关于智汇中枢</strong><small>版本 1.0.0 · 移动协同端</small></span>
+            <span className="menu-copy"><strong>关于知行桥</strong><small>版本 1.0.0 · 移动协同端</small></span>
             <ChevronRight size={16} />
           </button>
           <button onClick={() => setSwitchOpen(true)}>
             <span className="menu-icon neutral"><ArrowLeftRight size={17} /></span>
-            <span className="menu-copy"><strong>切换演示身份</strong><small>{isStudent ? '进入辅导员协同中枢' : '进入学生诉求端'}</small></span>
+            <span className="menu-copy"><strong>切换演示身份</strong><small>{isStudent ? '返回登录页' : '进入学生诉求端'}</small></span>
             <ChevronRight size={16} />
           </button>
         </div>
@@ -199,10 +230,12 @@ export function ProfilePage() {
         退出当前身份
       </button>
 
-      <footer className="profile-footer">
-        <BrandMark size={28} tone="dark" />
-        <span>智汇中枢 · 给诉求赋权，给基层减负</span>
-      </footer>
+      {!isStudent && (
+        <footer className="profile-footer">
+          <BrandMark size={28} tone="dark" />
+          <span>{BRAND_SLOGAN}</span>
+        </footer>
+      )}
 
       <Sheet
         open={switchOpen}
@@ -225,20 +258,20 @@ export function ProfilePage() {
       <Sheet
         open={aboutOpen}
         onClose={() => setAboutOpen(false)}
-        title="智汇中枢"
+        title="知行桥"
         eyebrow="ABOUT ZHIHUI"
       >
         <div className="about-sheet">
           <BrandMark size={64} tone="dark" />
-          <h3>让每一次求助，都有回响。</h3>
+          <h3>{BRAND_SLOGAN}</h3>
           <p>以辅导员为流转中枢、AI 为调度引擎的学院级学生事务协同督办平台。移动端聚焦学生诉求表达与辅导员审核督办。</p>
           <div className="about-meta">
             <span>版本 1.0.0</span>
             <span>2026 · 移动协同端</span>
           </div>
           <div className="about-depts">
-            {['宿管中心', '后勤保障', '学院办公室', '信息中心', '保卫处', '心理中心'].map((item) => (
-              <span key={item}>{item}</span>
+            {departments.map(({ id, short }) => (
+              <span key={id}>{short}</span>
             ))}
           </div>
         </div>

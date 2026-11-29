@@ -1,10 +1,6 @@
 import { RepairList, RepairCreate, RepairDetail } from "./features/c/Repairs";
 import { KnowledgeCorrections } from "./features/c/Knowledge";
 import { portalRole } from "./features/c/config";
-import { PortalLogin } from "./features/c/PortalLogin";
-import { PortalShell } from "./features/c/PortalShell";
-import { PortalHome } from "./features/c/Home";
-import { Bundles, BundleDetail } from "./features/c/Bundles";
 import { TicketChanges } from "./features/c/TicketChanges";
 import { Appointments } from "./features/c/Appointments";
 import { Academic } from "./features/c/Academic";
@@ -13,14 +9,20 @@ import { LeavePage } from "./features/b/LeavePage";
 import { Navigate, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAuth } from "./context/AuthContext";
+import { AppShell } from "./components/layout/AppShell";
+import { CounselorShell } from "./components/layout/CounselorShell";
+import { TrialPasswordGate } from "./components/TrialPasswordGate";
 import { BrandMark } from "./components/ui";
 import { LoginPage } from "./pages/Login";
+import { StudentHome } from "./pages/student/Home";
+import { CounselorHome } from "./pages/counselor/Home";
 import { StudentTickets } from "./pages/student/Tickets";
 import { NewTicket } from "./pages/student/NewTicket";
 import { StudentTicketDetail } from "./pages/student/TicketDetail";
 import { CounselorTickets } from "./pages/counselor/Tickets";
 import { CounselorTicketDetail } from "./pages/counselor/TicketDetail";
 import { CounselorInsights } from "./pages/counselor/Insights";
+import { NoticeFaq } from "./pages/counselor/NoticeFaq";
 import { DormCheck } from "./pages/counselor/DormCheck";
 import { ContractTicketsDemo } from "./features/contract-demo/ContractTicketsDemo";
 import { MessagesPage } from "./pages/Messages";
@@ -37,7 +39,7 @@ function LoadingScreen() {
           <BrandMark size={46} tone="light" />
         </span>
       </div>
-      <strong>智汇中枢</strong>
+      <strong>知行桥</strong>
       <span>正在连接校园协同网络…</span>
     </div>
   );
@@ -59,6 +61,7 @@ function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
       />
     );
   }
+  if (user.mustChangePassword) return <TrialPasswordGate tokenKey="zhihui_token" />;
   return <>{children}</>;
 }
 
@@ -81,7 +84,7 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={portalRole ? <PortalLogin role={portalRole} /> : <LoginPage />}
+        element={<LoginPage portalRole={portalRole} />}
       />
       <Route path="/contract-demo/tickets" element={<ContractTicketsDemo />} />
       <Route path="/" element={<HomeRedirect />} />
@@ -90,11 +93,11 @@ export default function App() {
         <Route
           element={
             <RequireRole role="student">
-              <PortalShell role="student" />
+              <AppShell />
             </RequireRole>
           }
         >
-          <Route path="/student/home" element={<PortalHome role="student" />} />
+          <Route path="/student/home" element={<StudentHome />} />
           <Route path="/student/tickets" element={<StudentTickets />} />
           <Route
             path="/student/tickets/:id"
@@ -133,13 +136,13 @@ export default function App() {
         <Route
           element={
             <RequireRole role="counselor">
-              <PortalShell role="counselor" />
+              <CounselorShell />
             </RequireRole>
           }
         >
           <Route
             path="/counselor/home"
-            element={<PortalHome role="counselor" />}
+            element={<CounselorHome />}
           />
           <Route
             path="/counselor/knowledge"
@@ -177,6 +180,7 @@ export default function App() {
           <Route path="/counselor/dorm-check" element={<DormCheck />} />
           <Route path="/counselor/leaves" element={<LeavePage />} />
           <Route path="/counselor/insights" element={<CounselorInsights />} />
+          <Route path="/counselor/notice-faq" element={<NoticeFaq />} />
           <Route path="/counselor/messages" element={<MessagesPage />} />
           <Route path="/counselor/profile" element={<ProfilePage />} />
         </Route>

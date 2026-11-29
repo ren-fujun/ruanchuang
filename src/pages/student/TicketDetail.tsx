@@ -28,6 +28,7 @@ import { useToast } from '../../context/ToastContext'
 import { formatDate, formatDateTime, formatTime, relativeTime } from '../../lib/format'
 import type { TicketDetailData, TimelineEvent } from '../../types'
 import { PageHeader } from '../../components/layout/AppShell'
+import { StudentTicketIcon } from './StudentTicketIcon'
 import {
   DeptAvatar,
   EmptyState,
@@ -39,6 +40,7 @@ import {
   StatusPill,
   Sheet,
 } from '../../components/ui'
+import './student-ticket.css'
 
 const eventIcons: Record<string, any> = {
   created: FilePlus2,
@@ -167,19 +169,23 @@ export function StudentTicketDetail() {
               : '工单已归档。'
 
   return (
-    <div className="page detail-page">
-      <section className="detail-status-hero">
+    <div className="page detail-page student-request-detail">
+      <section className="detail-status-hero" data-risk={ticket.risk}>
         <div className="detail-nav">
           <button className="icon-button on-dark" onClick={() => navigate(-1)} aria-label="返回">
             <ArrowLeft size={19} />
           </button>
-          <span>REQUEST · {ticket.id}</span>
+          <span>诉求编号 · {ticket.id}</span>
           <button className="icon-button on-dark" onClick={() => navigate('/student/messages')} aria-label="消息">
             <BellRing size={18} />
           </button>
         </div>
         <div className="detail-hero-body">
           <div className="detail-hero-copy">
+            <div className="student-detail-category">
+              <StudentTicketIcon category={ticket.category} />
+              <span>{ticket.category}</span>
+            </div>
             <div className="detail-badges">
               <StatusPill status={ticket.status} label={ticket.statusLabel} />
               <RiskBadge risk={ticket.risk} label={ticket.risk === 'low' ? '常规跟进' : ticket.risk === 'high' ? '优先关注' : '需关注'} />
@@ -188,7 +194,6 @@ export function StudentTicketDetail() {
             <p>{statusCaption}</p>
             <div className="detail-sla-row">
               <SlaCountdown ticket={ticket} />
-              <span>{ticket.category}</span>
             </div>
           </div>
           <ProgressRing
@@ -226,7 +231,6 @@ export function StudentTicketDetail() {
         <div className="detail-simple-line">
           <span style={{ width: `${ticket.progress}%` }} />
         </div>
-        <span className="detail-hero-glow" />
       </section>
 
       <div className="detail-content">
@@ -239,7 +243,7 @@ export function StudentTicketDetail() {
           <div className="ai-tags">
             {ticket.ai.tags.slice(0, 3).map((tag) => <span key={tag}>#{tag}</span>)}
           </div>
-          <button className="ai-expand" onClick={() => setDetailsOpen((value) => !value)}>
+          <button className="ai-expand" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((value) => !value)}>
             <span>{detailsOpen ? '收起 AI 详情' : '查看 AI 详情'}</span>
             <ChevronDown size={15} className={detailsOpen ? 'rotated' : ''} />
           </button>
@@ -389,7 +393,7 @@ export function StudentTicketDetail() {
         </div>
       )}
 
-      <section className="c-panel">
+      <section className="c-panel student-detail-followup">
         <h2>继续处理</h2>
         {ticket.status !== 'completed' && <Link className="c-outline" to={'/student/tickets/'+id+'/supplement'}>补充材料</Link>}
         {['completed','awaiting_confirm'].includes(ticket.status) && <Link className="c-outline" to={'/student/tickets/'+id+'/reopen'}>不满意，申请重新办理</Link>}

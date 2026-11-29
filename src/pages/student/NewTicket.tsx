@@ -13,10 +13,12 @@ import {
   GraduationCap,
   HeartHandshake,
   ImagePlus,
+  ListChecks,
   LoaderCircle,
   MapPin,
   Mic,
   MoreHorizontal,
+  PencilLine,
   Shield,
   ShieldAlert,
   Sparkles,
@@ -30,16 +32,17 @@ import { useToast } from '../../context/ToastContext'
 import type { PrecheckResult, Ticket } from '../../types'
 import { PageHeader } from '../../components/layout/AppShell'
 import { RiskBadge } from '../../components/ui'
+import './student-intake.css'
 
 const categoryOptions = [
-  { name: '宿舍生活', icon: BedDouble },
-  { name: '校园设施', icon: Wrench },
-  { name: '学籍教务', icon: FileText },
-  { name: '奖助资助', icon: GraduationCap },
-  { name: '心理支持', icon: HeartHandshake },
-  { name: '安全保卫', icon: Shield },
-  { name: '网络服务', icon: Wifi },
-  { name: '其他', icon: MoreHorizontal },
+  { name: '宿舍生活', icon: BedDouble, tone: 'sage' },
+  { name: '校园设施', icon: Wrench, tone: 'peach' },
+  { name: '学籍教务', icon: FileText, tone: 'lilac' },
+  { name: '奖助资助', icon: GraduationCap, tone: 'yellow' },
+  { name: '心理支持', icon: HeartHandshake, tone: 'rose' },
+  { name: '安全保卫', icon: Shield, tone: 'sage' },
+  { name: '网络服务', icon: Wifi, tone: 'blue' },
+  { name: '其他', icon: MoreHorizontal, tone: 'neutral' },
 ]
 
 const locations = ['学生公寓', '图书馆', '教学楼', '线上咨询']
@@ -221,19 +224,19 @@ export function NewTicket() {
       />
 
       {step < 3 && (
-        <div className="wizard-steps">
-          <div className={`wizard-step ${step >= 1 ? 'active' : ''} ${step > 1 ? 'done' : ''}`}>
-            <span>{step > 1 ? <Check size={12} /> : '1'}</span>
+        <div className="wizard-steps" aria-label="诉求提交步骤">
+          <div className={`wizard-step ${step >= 1 ? 'active' : ''} ${step > 1 ? 'done' : ''}`} aria-current={step === 1 ? 'step' : undefined}>
+            <span aria-hidden="true">{step > 1 ? <Check size={14} /> : <PencilLine size={14} />}</span>
             <em>描述情况</em>
           </div>
           <i className="wizard-line" />
-          <div className={`wizard-step ${step >= 2 ? 'active' : ''}`}>
-            <span>2</span>
+          <div className={`wizard-step ${step >= 2 ? 'active' : ''}`} aria-current={step === 2 ? 'step' : undefined}>
+            <span aria-hidden="true"><ListChecks size={14} /></span>
             <em>AI 预检</em>
           </div>
           <i className="wizard-line" />
           <div className="wizard-step">
-            <span>3</span>
+            <span aria-hidden="true"><CheckCircle2 size={14} /></span>
             <em>提交</em>
           </div>
         </div>
@@ -242,8 +245,9 @@ export function NewTicket() {
       {step === 1 && (
         <div className="wizard-body enter-up">
           <section className="wizard-intro">
-            <h1>发生了什么？</h1>
-            <p>说清楚发生了什么就好，AI 会帮你整理。</p>
+            <span className="intake-intro-icon"><PencilLine size={23} aria-hidden="true" /></span>
+            <h2>发生了什么？</h2>
+            <p>说说发生的事情，AI 会先整理成一份草稿。</p>
             {hint && (
               <div className="hint-banner">
                 <Sparkles size={14} />
@@ -254,18 +258,19 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label>选择类型</label>
-              <span>可智能识别</span>
+              <h2 id="intake-category-label">选择类型</h2>
+              <span>不确定时可跳过</span>
             </div>
-            <div className="category-grid">
-              {categoryOptions.map(({ name, icon: Icon }) => (
+            <div className="category-grid" role="group" aria-labelledby="intake-category-label">
+              {categoryOptions.map(({ name, icon: Icon, tone }) => (
                 <button
                   key={name}
                   type="button"
                   className={category === name ? 'active' : ''}
+                  aria-pressed={category === name}
                   onClick={() => setCategory(category === name ? '智能识别' : name)}
                 >
-                  <Icon size={18} />
+                  <span className={`intake-category-icon tone-${tone}`}><Icon size={19} aria-hidden="true" /></span>
                   <strong>{name}</strong>
                   {category === name && <i className="cat-check"><Check size={10} /></i>}
                 </button>
@@ -275,11 +280,12 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label>具体说说</label>
-              <span>AI 会保密处理</span>
+              <label htmlFor="intake-description">具体说说</label>
+              <span>请勿填写个人敏感信息</span>
             </div>
             <div className={`composer ${text ? 'has-text' : ''}`}>
               <textarea
+                id="intake-description"
                 value={text}
                 maxLength={800}
                 onChange={(event) => {
@@ -304,18 +310,19 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label>发生在哪里？</label>
+              <label htmlFor="intake-location">发生在哪里？</label>
               <span>选填</span>
             </div>
             <div className="input-wrap">
               <MapPin size={17} />
               <input
+                id="intake-location"
                 value={location}
                 onChange={(event) => setLocation(event.target.value)}
                 placeholder="楼栋 / 教室 / 线上"
               />
               {location && (
-                <button type="button" className="input-clear" onClick={() => setLocation('')}>
+                <button type="button" className="input-clear" aria-label="清空地点" onClick={() => setLocation('')}>
                   <X size={14} />
                 </button>
               )}
@@ -326,6 +333,7 @@ export function NewTicket() {
                   key={item}
                   type="button"
                   className={location === item ? 'active' : ''}
+                  aria-pressed={location === item}
                   onClick={() => setLocation(location === item ? '' : item)}
                 >
                   {item}
@@ -336,14 +344,15 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label>有多着急？</label>
+              <h2 id="intake-urgency-label">有多着急？</h2>
             </div>
-            <div className="urgency-selector">
+            <div className="urgency-selector" role="group" aria-labelledby="intake-urgency-label">
               {urgencyOptions.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   className={`${item.key} ${urgency === item.key ? 'active' : ''}`}
+                  aria-pressed={urgency === item.key}
                   onClick={() => setUrgency(item.key)}
                 >
                   <span className="urgency-radio"><i /></span>
@@ -355,7 +364,7 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label>现场图片 / 视频</label>
+              <h2>现场图片 / 视频</h2>
               <span>选填</span>
             </div>
             <div className="attachment-row">
@@ -411,17 +420,15 @@ export function NewTicket() {
         <div className="wizard-body ai-review-body enter-up">
           {analyzing ? (
             <section className="ai-scanning">
-              <div className="scan-visual">
-                <div className="scan-ring ring-outer" />
-                <div className="scan-ring ring-inner" />
-                <div className="scan-core"><Sparkles size={26} /></div>
-                <span className="scan-line" />
-                <span className="scan-node s1" />
-                <span className="scan-node s2" />
-                <span className="scan-node s3" />
-              </div>
+              <span className="intake-intro-icon"><ListChecks size={27} aria-hidden="true" /></span>
               <h2>正在读懂你的诉求…</h2>
               <p>识别类型、风险与可协助的部门。</p>
+            </section>
+          ) : precheck?.outsideQueue ? (
+            <section className="precheck-unavailable card">
+              <h2>请通过后勤渠道反馈</h2>
+              <p>{precheck.answer}</p>
+              <button className="secondary-button" type="button" onClick={() => setStep(1)}>返回修改描述</button>
             </section>
           ) : precheckUnavailable || !precheck ? (
             <section className="precheck-unavailable card">
@@ -464,7 +471,6 @@ export function NewTicket() {
                     <span key={tag}>#{tag}</span>
                   ))}
                 </div>
-                <span className="ai-result-orbit" aria-hidden="true" />
               </section>
 
               {precheck.analysis.risk === 'high' && (

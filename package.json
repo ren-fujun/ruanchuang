@@ -36,6 +36,7 @@
     "demo:b": "node scripts/demo-b.mjs",
     "test:b": "node scripts/e2e/b-workflows.mjs",
     "test:five-portals": "node scripts/e2e/five-portals.mjs",
+    "test:student-android": "npm run build:student && node scripts/e2e/student-android.mjs",
     "test:b-trial": "node scripts/e2e/b-trial.mjs",
     "demo:b-trial": "node scripts/demo-b-trial.mjs"
   },

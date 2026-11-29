@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { LoadState, Panel, useAction, useCData } from "./ui";
 import type { PortalRole } from "./config";
@@ -16,6 +16,7 @@ interface Repair {
   createdAt: string;
   claimantName: string | null;
   responseOverdue: boolean;
+  needsCoordination: boolean;
   terminal: boolean;
   result: { text: string } | null;
   feedback: { decision: string; reason: string } | null;
@@ -33,13 +34,14 @@ const send = (path: string, body: unknown) =>
 const when = (date: string) => new Date(date).toLocaleString("zh-CN");
 export function RepairList({ role }: { role: PortalRole }) {
   const resource = useCData<{ items: Repair[] }>("/repairs");
-  const [filter, setFilter] = useState("all"),
-    [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
+  const filter = params.get("status") || "all";
   const data =
     resource.data?.items.filter(
       (r) =>
-        (filter === "all" || r.status === filter) &&
-        (r.location + r.description + r.studentName + r.repairType).includes(
+        (filter === "all" || r.status === filter || (role === "counselor" && filter === "coordination" && r.needsCoordination)) &&
+        (r.id + r.location + r.description + r.studentName + r.repairType).includes(
           query.trim(),
         ),
     ) || [];
@@ -59,7 +61,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               className="c-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="地点、类型或学生"
+              placeholder="编号、地点、类型或学生"
             />
           </label>
           <label>
@@ -67,9 +69,18 @@ export function RepairList({ role }: { role: PortalRole }) {
             <select
               className="c-input"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setParams(current => {
+                  const updated = new URLSearchParams(current);
+                  if (next === "all") updated.delete("status");
+                  else updated.set("status", next);
+                  return updated;
+                }, { replace: true });
+              }}
             >
               <option value="all">全部</option>
+              {role === "counselor" && <option value="coordination">需要协调（含回应超时）</option>}
               <option value="pending_assignment">待后勤分配</option>
               <option value="processing">处理中</option>
               <option value="awaiting_feedback">待学生反馈</option>
@@ -371,10 +382,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
                 </div>
               </Panel>
             )}
-            {role === "counselor" &&
-              (r.status === "pending_coordination" ||
-                (r.status === "objection_pending_response" &&
-                  r.responseOverdue)) && (
+            {role === "counselor" && r.needsCoordination && (
                 <Panel title="协调结案">
                   <form
                     className="c-form"

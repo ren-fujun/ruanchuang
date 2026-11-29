@@ -11,14 +11,17 @@ export function leaveApprovers(db, student) {
     (undergraduate ? u.role === 'counselor' : u.role === 'mentor' && u.classAdvisor === true))
 }
 
+export function canViewLeave(db, item, user) {
+  if (user.role === 'student') return item.studentId === user.id
+  if (item.approverId !== user.id) return false
+  const student = db.users.find(x => x.id === item.studentId && !x.disabled)
+  return Boolean(student && leaveApprovers(db, student).some(x => x.id === user.id))
+}
+
 export function mountLeaves(r, { db, save, state, audit }) {
   state.leaves ||= []
   const fail = (res, message, status = 400) => res.status(status).json({ message })
-  const visible = (item, u) => {
-    const student = db.users.find(x => x.id === item.studentId && !x.disabled)
-    return u.role === 'student' ? item.studentId === u.id : item.approverId === u.id && student &&
-      leaveApprovers(db, student).some(x => x.id === u.id)
-  }
+  const visible = (item, user) => canViewLeave(db, item, user)
   const guard = (req, res, next) => roles.includes(req.user.role) && !req.user.disabled
     ? next() : fail(res, '无权访问请假业务', 403)
   r.get('/leaves/approvers', guard, (req, res) => {

@@ -1,0 +1,237 @@
+.notice-faq-page {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.notice-faq-heading h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.3;
+}
+
+.notice-faq-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}
+
+.notice-faq-workbench {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.notice-faq-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.notice-faq-panel h2,
+.notice-faq-panel h3 {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.notice-faq-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.notice-faq-panel h2 svg,
+.notice-faq-privacy svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.notice-faq-panel-head,
+.notice-faq-field-label,
+.notice-faq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-faq-panel-head,
+.notice-faq-field-label {
+  justify-content: space-between;
+}
+
+.notice-faq-field {
+  display: grid;
+  gap: 6px;
+}
+
+.notice-faq-field-label label {
+  font-weight: 650;
+}
+
+.notice-faq-field-label small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.notice-faq-field-label label small {
+  margin-inline-start: 4px;
+}
+
+.notice-faq-panel textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.55;
+}
+
+.notice-faq-panel textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.notice-faq-panel textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.notice-faq-privacy {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.notice-faq-privacy svg {
+  align-self: center;
+}
+
+.notice-faq-actions button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 40px;
+}
+
+.notice-faq-actions button:disabled {
+  opacity: .56;
+  cursor: not-allowed;
+}
+
+.notice-faq-actions p,
+.notice-faq-output-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.notice-faq-output-note {
+  color: var(--text-secondary);
+}
+
+.notice-faq-empty {
+  display: grid;
+  min-height: 180px;
+  flex: 1;
+  place-content: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.notice-faq-empty span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-inline: auto;
+  border-radius: 16px;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+}
+
+.notice-faq-empty p {
+  margin: 0;
+}
+
+.notice-faq-badge {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.notice-faq-badge.is-review {
+  background: #faf0dc;
+  color: #754b19;
+}
+
+.notice-faq-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice-faq-items li {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  overflow-wrap: anywhere;
+}
+
+.notice-faq-items h3 {
+  min-width: 0;
+  font-size: 15px;
+}
+
+.notice-faq-items p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.notice-faq-items blockquote {
+  margin: 9px 0 0;
+  padding-inline-start: 9px;
+  border-inline-start: 2px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.notice-faq-items blockquote strong {
+  display: block;
+  color: var(--text);
+}
+
+@media (max-width: 800px) {
+  .notice-faq-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

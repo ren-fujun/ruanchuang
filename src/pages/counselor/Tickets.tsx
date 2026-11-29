@@ -9,6 +9,7 @@ import { EmptyState, SkeletonPage } from '../../components/ui'
 
 const filters = [
   { key: 'all', label: '全部' },
+  { key: 'active', label: '在办' },
   { key: 'pending_review', label: '待审核' },
   { key: 'processing', label: '处理中' },
   { key: 'awaiting_confirm', label: '待确认' },
@@ -17,6 +18,7 @@ const filters = [
 
 const statusQuery: Record<string, string> = {
   all: 'all',
+  active: 'active',
   pending_review: 'pending_review',
   processing: 'assigned,processing',
   awaiting_confirm: 'awaiting_confirm',

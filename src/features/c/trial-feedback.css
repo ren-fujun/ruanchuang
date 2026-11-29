@@ -3,3 +3,13 @@
 .trial-feedback form{display:grid;gap:10px;max-width:520px;margin-top:14px}.trial-feedback label{display:grid;gap:5px}.trial-feedback input,.trial-feedback textarea,.trial-feedback select{padding:8px;border:1px solid #aebfae;border-radius:6px;background:#fff}.trial-feedback textarea{min-height:80px}
 @media(max-width:799px){.trial-feedback{margin-bottom:84px}.c-shell .detail-action-bar,.c-shell .ticket-detail-page .detail-action-bar{bottom:0}}
 @media(max-width:799px){.trial-feedback{scroll-margin-bottom:110px}.c-shell .c-content{padding-bottom:80px}}
+
+body:is(.theme-student, .theme-counselor) .trial-feedback {
+  color: #4d4765;
+  background: #f5f2fe;
+  border-color: #e9e3f4;
+}
+body:is(.theme-student, .theme-counselor) .trial-feedback button {
+  color: #5642b6;
+  border-color: #ddd4f3;
+}

@@ -1,0 +1,272 @@
+.role-student :is(.student-request-list, .student-request-detail) {
+  --ticket-card-surface: #fffdf9;
+  --ticket-line: #e8e1d7;
+  --ticket-ink: #292720;
+  --ticket-muted: #625e54;
+  --ticket-sage: #dfe9da;
+  --ticket-sage-ink: #385742;
+}
+
+.student-ticket-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+  background: #ede7dc;
+  color: #6b5a48;
+}
+
+.student-ticket-icon[data-tone='peach'] { background: #f5e4d8; color: #81553b; }
+.student-ticket-icon[data-tone='sky'] { background: #e1ebf6; color: #3f607e; }
+.student-ticket-icon[data-tone='sage'] { background: #dfe9da; color: #385742; }
+.student-ticket-icon[data-tone='lavender'] { background: #ede5f4; color: #624e79; }
+.student-ticket-icon[data-tone='butter'] { background: #f1e9d0; color: #6d5630; }
+
+.role-student .student-request-list .page-header-titles h1 {
+  color: var(--ticket-ink);
+  font-size: clamp(25px, 5.5vw, 30px);
+  letter-spacing: -0.03em;
+}
+
+.role-student .student-request-list .tickets-summary-line {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 13px;
+  padding: 10px 13px;
+  border: 1px solid var(--ticket-line);
+  border-radius: 14px;
+  background: #f4efe6;
+  color: var(--ticket-muted);
+  font-size: 12px;
+}
+
+.role-student .student-request-list .tickets-summary-line strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.role-student .student-request-list .tickets-summary-line i { background: #a49a8d; }
+
+.role-student .student-request-list .filter-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ticket-line);
+  border-radius: 14px;
+  background: #f0ebe3;
+}
+
+.role-student .student-request-list .filter-bar button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 5px;
+  border-radius: 10px;
+  color: var(--ticket-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.role-student .student-request-list .filter-bar button.active {
+  background: var(--ticket-card-surface);
+  color: var(--ticket-ink);
+  box-shadow: 0 2px 6px #51432a16;
+}
+
+.role-student .student-request-list .filter-bar button i {
+  background: #94614d;
+  font-size: 9px;
+}
+
+.role-student .student-request-list .tickets-list { gap: 10px; margin-top: 13px; }
+
+.student-ticket-row { position: relative; }
+
+.student-ticket-row > .student-ticket-icon {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 13px;
+  pointer-events: none;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-card {
+  padding: 12px 12px 12px 67px;
+  border-color: var(--ticket-line);
+  border-radius: 19px;
+  background: var(--ticket-card-surface);
+  color: var(--ticket-ink);
+  box-shadow: 0 3px 12px #5a462709;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-card:hover {
+  transform: none;
+  border-color: #c6cfc0;
+  box-shadow: 0 5px 15px #5a462714;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-card:focus-visible,
+.role-student .student-request-list .filter-bar button:focus-visible {
+  outline: 2px solid var(--ticket-sage-ink);
+  outline-offset: 2px;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-accent { display: none; }
+
+.role-student .student-request-list .student-ticket-row .ticket-category {
+  color: var(--ticket-muted);
+  font-size: 11px;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-card h3 {
+  display: -webkit-box;
+  margin-top: 5px;
+  color: var(--ticket-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-card-top .status-pill { font-size: 10px; }
+
+.role-student .student-request-list .student-ticket-row .ticket-meta {
+  display: flex;
+  margin-top: 5px;
+  color: var(--ticket-muted);
+  font-size: 11px;
+}
+
+.role-student .student-request-list .student-ticket-row .ticket-meta > span:last-child { flex: none; }
+
+.role-student .student-request-list .student-ticket-row .ticket-card-foot { border-top-color: var(--ticket-line); }
+
+.role-student .student-request-list .empty-icon { background: var(--ticket-sage); color: var(--ticket-sage-ink); }
+
+.role-student .student-request-detail .detail-status-hero {
+  margin: 12px 16px 0;
+  padding: 10px 15px 16px;
+  border: 1px solid #dce3d7;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #f3f5ec, #e3ebde);
+  color: var(--ticket-ink);
+  box-shadow: 0 5px 15px #4c595013;
+}
+
+.role-student .student-request-detail .detail-status-hero[data-risk='high'] {
+  border-color: #ebdace;
+  background: linear-gradient(125deg, #fbf4ea, #f3e3d8);
+}
+
+.role-student .student-request-detail .detail-status-hero .detail-nav > span {
+  color: var(--ticket-muted);
+  font-size: 10px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.role-student .student-request-detail .detail-status-hero .icon-button.on-dark {
+  flex: none;
+  border-color: #776a5726;
+  background: #fffdf9;
+  color: var(--ticket-ink);
+}
+
+.role-student .student-request-detail .detail-hero-body { gap: 7px; }
+
+.student-detail-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--ticket-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.student-detail-category .student-ticket-icon { width: 31px; height: 31px; border-radius: 10px; }
+.student-detail-category .student-ticket-icon svg { width: 17px; height: 17px; }
+
+.role-student .student-request-detail .detail-hero-copy h1 {
+  color: var(--ticket-ink);
+  font-size: clamp(19px, 5.3vw, 25px);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+.role-student .student-request-detail .detail-hero-copy > p {
+  color: var(--ticket-muted);
+  font-size: 12px;
+}
+
+.role-student .student-request-detail .detail-status-hero .status-pill i { background: var(--ticket-sage-ink); }
+.role-student .student-request-detail .detail-status-hero .risk-badge { color: var(--ticket-muted); }
+.role-student .student-request-detail .detail-hero-body .ring-fill { stroke: #627d61; }
+.role-student .student-request-detail .detail-hero-body .ring-label strong { color: var(--ticket-ink); }
+.role-student .student-request-detail .detail-hero-body .ring-label span,
+.role-student .student-request-detail .detail-depts-label,
+.role-student .student-request-detail .detail-sla-row .sla-countdown { color: var(--ticket-muted); }
+.role-student .student-request-detail .detail-sla-row .sla-countdown.overdue { color: #884732; }
+.role-student .student-request-detail .detail-simple-line { background: #50684a26; }
+.role-student .student-request-detail .detail-simple-line span { background: #779171; }
+
+.role-student .student-request-detail :is(.detail-ai-card, .detail-section, .student-detail-followup) {
+  border: 1px solid var(--ticket-line);
+  border-radius: 19px;
+  background: var(--ticket-card-surface);
+  box-shadow: 0 3px 12px #5a462709;
+}
+
+.role-student .student-request-detail .detail-ai-card .ai-badge.dark {
+  background: #ede5f4;
+  color: #624e79;
+}
+
+.role-student .student-request-detail .card-head h2 { color: var(--ticket-ink); font-size: 17px; }
+.role-student .student-request-detail :is(.detail-description, .detail-ai-summary, .timeline-body p) {
+  color: var(--ticket-muted);
+  font-size: 13px;
+}
+
+.role-student .student-request-detail .timeline-body p {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.role-student .student-request-detail .timeline-item.latest .timeline-icon {
+  border-color: var(--ticket-sage-ink);
+  background: var(--ticket-sage-ink);
+}
+
+.role-student .student-request-detail .timeline-item.type-completed .timeline-icon,
+.role-student .student-request-detail .live-label {
+  border-color: #c5d6bf;
+  background: var(--ticket-sage);
+  color: var(--ticket-sage-ink);
+}
+
+.role-student .student-request-detail .live-label i { background: var(--ticket-sage-ink); }
+
+.role-student .student-request-detail .detail-action-bar {
+  border-top-color: var(--ticket-line);
+  background: #fffdf9f5;
+  box-shadow: 0 -5px 18px #5a46270d;
+}
+
+.role-student .student-request-detail .student-detail-followup {
+  margin: 8px 16px 0;
+  padding: 13px;
+}
+
+.role-student .student-request-detail .student-detail-followup h2 { font-size: 16px; }
+
+@media (max-width: 350px) {
+  .student-ticket-row > .student-ticket-icon { width: 36px; height: 36px; }
+  .role-student .student-request-list .student-ticket-row .ticket-card { padding-left: 57px; }
+}

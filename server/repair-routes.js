@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import express from 'express'
+import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from './campus-guidance.js'
 import {
   REPAIR_STATUS,
   REPAIR_STATUS_LABELS,
@@ -7,6 +8,9 @@ import {
   claimRepair,
   coordinateRepair,
   createRepair,
+  isRepairResponseOverdue,
+  needsRepairCoordination,
+  repairResponseDueAt,
   remindRepair,
   respondToRepairObjection,
   submitRepairFeedback,
@@ -32,20 +36,14 @@ const canViewRepair = (user, repair) => {
   return false
 }
 
-const responseDueAtOf = (repair) =>
-  repair.history.findLast((entry) => entry.action === 'objection_submitted')
-    ?.responseDueAt || null
-
 const decorateRepair = (repair) => {
-  const responseDueAt = responseDueAtOf(repair)
+  const now = Date.now()
   return {
     ...repair,
     statusLabel: REPAIR_STATUS_LABELS[repair.status] || repair.status,
-    responseDueAt,
-    responseOverdue:
-      repair.status === REPAIR_STATUS.OBJECTION_PENDING_RESPONSE &&
-      Boolean(responseDueAt) &&
-      new Date(responseDueAt).getTime() <= Date.now(),
+    responseDueAt: repairResponseDueAt(repair),
+    responseOverdue: isRepairResponseOverdue(repair, now),
+    needsCoordination: needsRepairCoordination(repair, now),
     terminal: [REPAIR_STATUS.SATISFIED, REPAIR_STATUS.COORDINATED_CLOSED].includes(
       repair.status,
     ),
@@ -166,6 +164,7 @@ export function mountRepairRoutes(
     if (req.user.role !== 'student') {
       return res.status(403).json({ message: '只有学生可以提交报修。' })
     }
+    if (isHygieneOutsideQueue(req.body?.description, req.body?.location)) return res.status(422).json({ message: HYGIENE_CHANNEL })
     if (typeof req.user.campus !== 'string' || !req.user.campus.trim()) return res.status(403).json({ message:'尚未配置所属校区，请联系管理员。' })
     try {
       const key = requestIdOf(req.body)

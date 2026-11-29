@@ -57,7 +57,7 @@ export function PortalShell({ role }: { role: PortalRole }) {
         <Link className="c-brand" to={root + "/home"}>
           <GraduationCap />
           <span>
-            智汇中枢<small>高校综合服务</small>
+            知行桥<small>高校综合服务</small>
           </span>
         </Link>
         {student && (

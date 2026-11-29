@@ -154,7 +154,7 @@ export function LogisticsApp() {
         <div className="brand">
           <span className="brand-mark">智</span>
           <div>
-            <strong>智汇中枢</strong>
+            <strong>知行桥</strong>
             <small>后勤工作台</small>
           </div>
         </div>

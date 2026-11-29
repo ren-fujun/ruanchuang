@@ -3,23 +3,27 @@ import { useNavigate } from 'react-router-dom'
 import {
   Bell,
   BellRing,
+  CalendarDays,
   CheckCheck,
   ChevronRight,
   Clock3,
   Inbox,
   ShieldAlert,
   Sparkles,
+  Wrench,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { api } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { formatTime } from '../lib/format'
+import { formatDateTime, formatTime } from '../lib/format'
 import type { Notification } from '../types'
 import { PageHeader } from '../components/layout/AppShell'
 import { EmptyState, SkeletonPage } from '../components/ui'
+import './student/personal.css'
 
-const noteIcons: Record<string, any> = {
+const noteIcons: Record<string, LucideIcon> = {
   risk: ShieldAlert,
   sla: Clock3,
   ticket: Inbox,
@@ -28,9 +32,17 @@ const noteIcons: Record<string, any> = {
   reminder: BellRing,
 }
 
+function getStudentNoteIcon(note: Notification) {
+  if (note.type === 'risk') return ShieldAlert
+  if (note.repairId || note.type === 'repair') return Wrench
+  if (note.type === 'system' && note.title.includes('预约')) return CalendarDays
+  return noteIcons[note.type] || Bell
+}
+
 export function MessagesPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const isStudent = user?.role === 'student'
   const { toast } = useToast()
   const { data, loading, error, setData, reload } = useApi<{ notifications: Notification[]; unread: number }>('/notifications')
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
@@ -118,7 +130,7 @@ export function MessagesPage() {
   const unread = data?.unread || 0
 
   return (
-    <div className="page messages-page">
+    <div className={`page messages-page${isStudent ? ' student-personal-page student-personal-messages' : ''}`}>
       <PageHeader
         title="消息"
         right={
@@ -129,15 +141,19 @@ export function MessagesPage() {
         }
       />
 
-      <div className="messages-summary">
-        <strong>{unread ? `${unread} 条未读` : '全部已读'}</strong>
-        <i />
-        <span>{notifications.length} 条消息</span>
-      </div>
+      {!isStudent && (
+        <div className="messages-summary">
+          <strong>{unread ? `${unread} 条未读` : '全部已读'}</strong>
+          <i />
+          <span>{notifications.length} 条消息</span>
+        </div>
+      )}
 
-      <div className="filter-bar compact">
-        <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>全部</button>
-        <button className={filter === 'unread' ? 'active' : ''} onClick={() => setFilter('unread')}>
+      <div className="filter-bar compact" role={isStudent ? 'group' : undefined} aria-label={isStudent ? '消息筛选' : undefined}>
+        <button className={filter === 'all' ? 'active' : ''} aria-pressed={isStudent ? filter === 'all' : undefined}
+          onClick={() => setFilter('all')}>全部</button>
+        <button className={filter === 'unread' ? 'active' : ''} aria-pressed={isStudent ? filter === 'unread' : undefined}
+          onClick={() => setFilter('unread')}>
           未读
           {unread > 0 && <i>{unread}</i>}
         </button>
@@ -162,26 +178,27 @@ export function MessagesPage() {
           {groups.map((group) => (
             <section key={group.label} className="message-group">
               <div className="message-group-head">
-                <span>{group.label}</span>
+                {isStudent ? <h2>{group.label}</h2> : <span>{group.label}</span>}
                 <i />
               </div>
               {group.items.map((note) => {
-                const Icon = noteIcons[note.type] || Bell
+                const Icon = isStudent ? getStudentNoteIcon(note) : noteIcons[note.type] || Bell
+                const time = isStudent && group.label === '更早' ? formatDateTime(note.at) : formatTime(note.at)
                 return (
                   <button
                     className={`message-item tone-${note.tone} ${note.read ? 'read' : 'unread'}`}
                     key={note.id}
                     onClick={() => openNote(note)}
                   >
-                    <span className="message-icon"><Icon size={18} /></span>
+                    <span className="message-icon"><Icon size={18} aria-hidden="true" /></span>
                     <span className="message-body">
                       <span className="message-meta">
                         <strong>{note.title}</strong>
-                        <time>{formatTime(note.at)}</time>
+                        <time dateTime={note.at}>{time}</time>
                       </span>
                       <span className="message-text">{note.body}</span>
                     </span>
-                    {!note.read ? <i className="message-unread-dot" /> : <ChevronRight size={15} className="message-chevron" />}
+                    {!note.read ? <i className="message-unread-dot" aria-label={isStudent ? '未读' : undefined} /> : <ChevronRight size={15} className="message-chevron" />}
                   </button>
                 )
               })}

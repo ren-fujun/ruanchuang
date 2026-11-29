@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { seedData } from './seed.js'
+import { normalizeDepartmentReferences } from './departments.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dataDir = path.join(__dirname, 'data')
@@ -15,7 +16,10 @@ const ensureLoaded = () => {
     try {
       const raw = fs.readFileSync(dataFile, 'utf8')
       const parsed = JSON.parse(raw)
-      if (parsed && Array.isArray(parsed.tickets) && Array.isArray(parsed.users)) return parsed
+      if (parsed && Array.isArray(parsed.tickets) && Array.isArray(parsed.users)) {
+        normalizeDepartmentReferences(parsed)
+        return parsed
+      }
       throw new Error('数据结构不完整')
     } catch (error) {
       throw new Error(`读取数据失败，已保留原文件，请检查或恢复备份：${error.message}`)
