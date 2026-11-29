@@ -39,11 +39,39 @@ try{
   const conflicts=confirmed.flatMap((x,i)=>confirmed.slice(i+1).filter(y=>Date.parse(x.startsAt)<Date.parse(y.endsAt)&&Date.parse(x.endsAt)>Date.parse(y.startsAt)))
   assert.equal(conflicts.length,0);checks++
   const own=all.find(x=>x.studentId===students[0].id)
-  await call(`/appointments/${own.id}/messages`,tokens[1],{text:'越权'},404)
-  await call(`/appointments/${own.id}/messages`,tokens[0],{text:'同学的虚构留言'},201)
-  assert((await call('/appointments',teacher)).items.find(x=>x.id===own.id).unread>0);checks++
-  assert((await call(`/appointments/${own.id}/messages`,teacher)).items.some(x=>x.text==='同学的虚构留言'));checks++
-  await call(`/appointments/${own.id}/messages`,teacher,{text:'老师的虚构回复'},201)
+  const chatPath = `/appointments/${own.id}/messages`
+  const updates = revision => `${chatPath}/updates?since=${encodeURIComponent(revision)}`
+  const summary = async () => (await call('/appointments', teacher)).items.find(item => item.id === own.id)
+  const initial = await call(chatPath, tokens[0])
+  assert.equal(initial.peerOnline, false);checks++
+  await call(chatPath, tokens[1], { text: '越权' }, 404)
+  await call(updates(initial.revision), other, undefined, 404)
+  const onlineNotice = call(updates(initial.revision), tokens[0])
+  await call('/appointments/presence', teacher, {})
+  assert.equal((await onlineNotice).changed, true);checks++
+  assert.equal((await call(chatPath, tokens[0])).peerOnline, true);checks++
+  const blank = await call(chatPath, teacher)
+  const newMessageNotice = call(updates(blank.revision), teacher)
+  const draft = { text: '同学的虚构留言', requestId: crypto.randomUUID() }
+  const question = (await call(chatPath, tokens[0], draft, 201)).item
+  assert.equal((await newMessageNotice).changed, true);checks++
+  assert.equal((await call(chatPath, tokens[0], draft)).item.id, question.id);checks++
+  await call(`${chatPath}/read`, other, { ids: [question.id] }, 404, 'PATCH')
+  assert.equal((await call(`${chatPath}/read`, tokens[0], { ids: [question.id] }, 200, 'PATCH')).count, 0);checks++
+  const fetched = await call(chatPath, teacher)
+  assert.equal(fetched.items[0].readAt, null);checks++
+  assert.equal(fetched.items[0].text, draft.text);checks++
+  assert.equal((await summary()).unread, 1);checks++
+  const studentThread = await call(chatPath, tokens[0])
+  const readNotice = call(updates(studentThread.revision), tokens[0])
+  assert.equal((await call(`${chatPath}/read`, teacher, { ids: [question.id] }, 200, 'PATCH')).count, 1);checks++
+  assert.equal((await readNotice).changed, true);checks++
+  assert((await call(chatPath, tokens[0])).items[0].readAt);checks++
+  const afterRead = await summary()
+  assert.equal(afterRead.unread, 0);checks++
+  assert.equal(afterRead.needsReply, true);checks++
+  await call(chatPath, teacher, { text: '老师的虚构回复' }, 201)
+  assert.equal((await summary()).needsReply, false);checks++
   const preserved=confirmed.filter(x=>x.id!==own.id).map(x=>[x.id,x.startsAt])
   await call(`/appointments/${own.id}/cancel`,tokens[0],{version:own.version,reason:'虚构取消测试'})
   all=(await call('/appointments',teacher)).items.filter(x=>x.topic==='虚构测试签字')
@@ -136,7 +164,9 @@ try{
   await new Promise(r=>setTimeout(r,100));await stop();await start();teacher=await login('chenyuan');const token=await login(students[0].account)
   assert.equal((await call('/appointments',teacher)).items.filter(x=>x.topic==='虚构测试签字').length,20);checks++
   assert.equal((await getAppointments()).get(replacement.id).bookingMode, 'quick-signing');checks++
-  assert.equal((await call(`/appointments/${own.id}/messages`,token)).items.length,2);checks++
+  const persistedChat = await call(chatPath, token)
+  assert.equal(persistedChat.items.length,2);checks++
+  assert(persistedChat.items[0].readAt);checks++
   const saved=JSON.parse(await readFile(file,'utf8'));assert.equal(saved.appointments.filter(x=>x.topic==='虚构测试签字').length,20);checks++
   if(process.argv.includes('--ui')){
     const {createServer: createVite}=await import('vite'),{chromium}=await import('playwright')
@@ -180,10 +210,37 @@ try{
       const entry=teacherPage.locator('.c-appointment-entry').filter({hasText:signingTopic})
       await entry.getByLabel('办理截止时间').fill(localInput(uiEnd));await entry.getByRole('button',{name:'确认办理期限',exact:true}).click();await teacherPage.getByText('办理期限已设置',{exact:true}).waitFor()
       await call('/appointments/batch',teacher,{slotId:appointment.slotId});await teacherPage.reload();await entry.getByLabel('帮扶结果').fill('浏览器验证：已核对材料');await entry.getByRole('button',{name:'完成并记录结果',exact:true}).click();await teacherPage.getByText('帮扶结果已记录',{exact:true}).waitFor()
-      await entry.locator('summary').click();await entry.getByLabel('留言',{exact:true}).fill('浏览器老师留言');await entry.getByRole('button',{name:'发送',exact:true}).click();await entry.getByText('留言已发送',{exact:true}).waitFor()
+      await teacherPage.bringToFront()
+      await entry.getByRole('button', { name: '与学生对话', exact: true }).click()
+      const teacherChat = entry.locator('.c-appointment-chat')
+      await teacherChat.getByRole('log').waitFor()
+      await page.bringToFront()
+      await page.reload()
+      const studentEntry = page.locator('.c-appointment-entry').filter({ hasText: signingTopic })
+      await studentEntry.getByText('帮扶结果：浏览器验证：已核对材料', { exact: true }).waitFor()
+      await studentEntry.getByRole('button', { name: '联系辅导员', exact: true }).click()
+      const studentChat = studentEntry.locator('.c-appointment-chat')
+      await studentChat.getByText('工作台在线', { exact: true }).waitFor();checks++
+      const studentMessage = '老师，签字要带原件吗？'
+      await studentChat.getByLabel('消息', { exact: true }).fill(studentMessage)
+      await studentChat.getByRole('button', { name: '发送', exact: true }).click()
+      await teacherChat.getByText(studentMessage, { exact: true }).waitFor({ timeout: 5000 });checks++
+      const browserChatPath = `/appointments/${appointment.id}/messages`
+      assert.equal((await call(browserChatPath, token)).items[0].readAt, null);checks++
+      await teacherPage.bringToFront()
+      await teacherChat.getByText(studentMessage, { exact: true }).scrollIntoViewIfNeeded()
+      await studentChat.getByText('已读', { exact: true }).waitFor({ timeout: 6000 });checks++
+      await teacherPage.getByRole('button', { name: '待回复（1）', exact: true }).click();checks++
+      const teacherMessage = '带原件即可。'
+      await teacherChat.getByLabel('消息', { exact: true }).fill(teacherMessage)
+      await teacherChat.getByRole('button', { name: '发送', exact: true }).click()
+      await studentChat.getByText(teacherMessage, { exact: true }).waitFor({ timeout: 5000 });checks++
+      await teacherPage.getByRole('button', { name: '待回复（0）', exact: true }).waitFor();checks++
       await teacherPage.screenshot({path:path.join(dir,'counselor.png'),fullPage:true})
-      // Context localStorage is shared, so restore the student session before reloading.
-      await page.evaluate(token=>localStorage.setItem('zhihui_token',token),token);await page.reload();const studentEntry=page.locator('.c-appointment-entry').filter({hasText:'浏览器签字预约'});await studentEntry.getByText('帮扶结果：浏览器验证：已核对材料',{exact:true}).waitFor();await studentEntry.locator('summary').click();await studentEntry.getByText(/浏览器老师留言/).waitFor();await studentEntry.getByLabel('留言',{exact:true}).fill('浏览器学生回复');await studentEntry.getByRole('button',{name:'发送',exact:true}).click();await studentEntry.getByText('留言已发送',{exact:true}).waitFor();assert.deepEqual(errors,[]);checks++
+      await page.bringToFront()
+      await studentChat.getByText(teacherMessage, { exact: true }).scrollIntoViewIfNeeded()
+      await teacherChat.getByText('已读', { exact: true }).waitFor({ timeout: 6000 });checks++
+      assert.deepEqual(errors,[]);checks++
       await context.close();report={ui:true}
     }finally{await browser?.close();await web.close();await teacherWeb.close()}
   }

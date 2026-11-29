@@ -46,6 +46,7 @@ export interface Appointment {
   ownerName: string;
   studentName: string;
   unread: number;
+  needsReply?: boolean;
   confirmDeadlineAt?: string | null;
   outcome?: string | null;
 }

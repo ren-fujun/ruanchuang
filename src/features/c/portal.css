@@ -364,6 +364,53 @@
 .c-appointment-slot:disabled { opacity: .62; }
 .c-appointment-slot small { color: var(--muted, #65708a); }
 .c-appointment-entry { padding: 12px 0; border-bottom: 1px solid var(--border, #e5e9f0); }
+.c-appointment-inbox, .c-appointment-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.c-appointment-inbox button, .c-appointment-chat-actions button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #d9e0d3;
+  border-radius: 10px;
+  color: #29442d;
+  background: #fff;
+}
+.c-appointment-inbox button[aria-pressed="true"] { border-color: #688163; background: #edf2e6; color: #29442d; }
+.c-appointment-chat-actions > span { font-size: .87em; color: #4a5848; }
+.c-appointment-chat-actions > .c-chat-pending { color: #72511f; }
+.c-appointment-chat {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #d9e0d3;
+  border-radius: 14px;
+  background: #fafbf7;
+  min-width: 0;
+}
+.c-chat-header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.c-chat-header > span { font-size: .86em; color: #566455; }
+.c-chat-header > .c-chat-online { color: #285b38; }
+.c-chat-online::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-end: 6px; background: #477653; }
+.c-chat-thread { display: grid; gap: 8px; align-content: start; overflow-y: auto; max-height: min(330px, 45vh); min-height: 75px; padding: 2px; }
+.c-chat-message {
+  justify-self: start;
+  max-width: min(90%, 38rem);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #edf0ea;
+  overflow-wrap: anywhere;
+}
+.c-chat-message.is-own { justify-self: end; background: #e4f0d4; }
+.c-chat-message p { margin: 3px 0; white-space: pre-wrap; }
+.c-chat-message small, .c-chat-status { color: #4e5d4d; }
+.c-chat-composer { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.c-chat-composer > label { display: grid; gap: 4px; flex: 1 1 10rem; min-width: 0; }
+.c-chat-composer textarea { resize: vertical; }
+.c-chat-composer > [role] { flex: 1 1 100%; margin: 0; }
 .c-appointment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .c-appointment-actions input { min-width: 0; max-width: 100%; }
 @media (max-width: 520px) {

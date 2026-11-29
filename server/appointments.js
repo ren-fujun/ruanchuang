@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { appointmentAdvice } from './b/appointment-advice.js'
+import { mountAppointmentChat } from './appointment-chat.js'
 
 const minute = 60_000
 const categories = ['consultation', 'signature', 'academic']
@@ -40,12 +41,13 @@ function findTime(slot, { studentId, minutes, bookingMode, confirmDeadlineAt }, 
 }
 
 export function mountAppointments(app, { db, save, requireAuth }) {
-  const slots = () => db.appointmentSlots ||= [], items = () => db.appointments ||= [], messages = () => db.appointmentMessages ||= []
+  const slots = () => db.appointmentSlots ||= [], items = () => db.appointments ||= []
   const owns = (u, a) => u.role === 'student' ? a.studentId === u.id : u.role === 'counselor' && a.counselorId === u.id && (u.studentIds || []).includes(a.studentId)
   const related = (u, s) => u.role === 'counselor' ? s.counselorId === u.id : u.role === 'student' && (db.users.find(x => x.id === s.counselorId)?.studentIds || []).includes(u.id)
   const bad = (res, message, status = 400) => res.status(status).json({ message })
-  const view = (a, user) => ({ ...a, ownerName: db.users.find(x => x.id === a.counselorId)?.name || '辅导员', studentName: db.users.find(x => x.id === a.studentId)?.name || '学生', unread: user ? messages().filter(m => m.appointmentId === a.id && m.fromId !== user.id && !m.readAt).length : 0 })
   const notify = (userId, type, appointmentId, body) => { (db.notifications ||= []).push({ id: crypto.randomUUID(), userId, type, appointmentId, title: '预约通知', body, tone: 'blue', at: new Date().toISOString(), read: false }) }
+  const summarizeChat = mountAppointmentChat(app, { db, save, requireAuth, items, owns, notify })
+  const view = (a, user) => ({ ...a, ownerName: db.users.find(x => x.id === a.counselorId)?.name || '辅导员', studentName: db.users.find(x => x.id === a.studentId)?.name || '学生', ...summarizeChat(a, user) })
   // Stable sorting preserves submission order when timestamps match.
   const priority = (a,b) => Date.parse(a.confirmDeadlineAt||'9999-12-31')-Date.parse(b.confirmDeadlineAt||'9999-12-31') || Number(!a.waitlistedAt)-Number(!b.waitlistedAt) || a.createdAt.localeCompare(b.createdAt)
   const slotView = s => {
@@ -108,6 +110,4 @@ export function mountAppointments(app, { db, save, requireAuth }) {
   app.patch('/api/appointments/:id/confirm-deadline',requireAuth,(req,res)=>{const a=items().find(x=>x.id===req.params.id&&owns(req.user,x));if(!a)return res.sendStatus(404);if(req.user.role!=='counselor')return res.sendStatus(403);if(req.body?.version!==a.version)return bad(res,'预约版本已更新。',409);if(!['pending','waitlisted'].includes(a.status))return bad(res,'当前状态不能设置办理期限。',409);const d=Date.parse(req.body?.deadlineAt);if(!Number.isFinite(d)||d<=Date.now())return bad(res,'办理期限需为未来时间。');a.confirmDeadlineAt=new Date(d).toISOString();a.version++;notify(a.studentId,'confirmation_deadline',a.id,'辅导员更新了事项办理期限');save();res.json({item:view(a,req.user)})})
   app.patch('/api/appointments/:id/complete',requireAuth,(req,res)=>{const a=items().find(x=>x.id===req.params.id&&owns(req.user,x));if(!a)return res.sendStatus(404);if(req.user.role!=='counselor')return res.sendStatus(403);if(req.body?.version!==a.version)return bad(res,'预约版本已更新。',409);if(a.status!=='scheduled')return bad(res,'只有已确认预约可以完成。',409);const outcome=req.body?.outcome;if(typeof outcome!=='string'||!outcome.trim()||outcome.length>2000)return bad(res,'请填写帮扶结果。');a.status='completed';a.outcome=outcome.trim();a.completedAt=new Date().toISOString();a.version++;notify(a.studentId,'appointment_completed',a.id,'辅导员已完成帮扶记录');save();res.json({item:view(a,req.user)})})
   app.post('/api/appointments/:id/cancel',requireAuth,(req,res)=>{const a=items().find(x=>x.id===req.params.id&&owns(req.user,x));if(!a)return res.sendStatus(404);if(req.body?.version!==undefined&&req.body.version!==a.version)return bad(res,'预约版本已更新。',409);if(!['pending','scheduled','waitlisted'].includes(a.status))return bad(res,'预约当前无法取消。',409);const wasScheduled=a.status==='scheduled';const reason=req.body?.reason;if(reason!==undefined&&(typeof reason!=='string'||reason.length>200))return bad(res,'取消说明不能超过200字。');a.status='cancelled';a.version++;notify(req.user.id===a.studentId?a.counselorId:a.studentId,'appointment_cancelled',a.id,'预约已取消');a.cancelledAt=new Date().toISOString();a.cancelReason=reason?.trim()||'';if(wasScheduled){const waiting=items().filter(x=>x.counselorId===a.counselorId&&x.status==='waitlisted'&&(x.slotIds||[x.slotId]).includes(a.slotId)&&(db.users.find(u=>u.id===a.counselorId)?.studentIds||[]).includes(x.studentId)).sort(priority);for(const next of waiting)if(place(next)){notify(next.studentId,'appointment_scheduled',next.id,'空出的时段已安排给你')}}save();res.json({item:view(a,req.user)})})
-  app.get('/api/appointments/:id/messages',requireAuth,(req,res)=>{const a=items().find(x=>x.id===req.params.id&&owns(req.user,x));if(!a)return res.sendStatus(404);const found=messages().filter(m=>m.appointmentId===a.id);found.filter(m=>m.fromId!==req.user.id&&!m.readAt).forEach(m=>m.readAt=new Date().toISOString());save();res.json({items:found.map(m=>({...m,senderName:db.users.find(u=>u.id===m.fromId)?.name||'参与者'}))})})
-  app.post('/api/appointments/:id/messages',requireAuth,(req,res)=>{const a=items().find(x=>x.id===req.params.id&&owns(req.user,x));if(!a)return res.sendStatus(404);const text=req.body?.text;if(typeof text!=='string'||!text.trim()||text.length>2000)return bad(res,'留言须为1至2000字。');const item={id:crypto.randomUUID(),appointmentId:a.id,fromId:req.user.id,text:text.trim(),at:new Date().toISOString(),readAt:null};messages().push(item);notify(req.user.id===a.studentId?a.counselorId:a.studentId,'appointment_message',a.id,'收到新的预约留言');save();res.status(201).json({item})})
 }
