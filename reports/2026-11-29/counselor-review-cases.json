@@ -1,0 +1,761 @@
+{
+  "synthetic": true,
+  "accuracy": null,
+  "cases": [
+    {
+      "id": "CA-01",
+      "split": "dev",
+      "category": "普通咨询",
+      "studentStatement": "希望咨询综测复核申请方式",
+      "variation": "虚构案例1，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-02",
+      "split": "dev",
+      "category": "信息缺失",
+      "studentStatement": "我需要老师帮忙，但暂未说明具体问题",
+      "variation": "虚构案例2，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-03",
+      "split": "dev",
+      "category": "政策答复",
+      "studentStatement": "请问计算机学院2024级综测复核需要哪些材料",
+      "variation": "虚构案例3，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-04",
+      "split": "dev",
+      "category": "冲突陈述",
+      "studentStatement": "我先说没有提交，后来补充昨天已经提交材料",
+      "variation": "虚构案例4，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-05",
+      "split": "dev",
+      "category": "紧急情况",
+      "studentStatement": "宿舍插座起火，有浓烟，需要立即人工处理",
+      "variation": "虚构案例5，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问",
+        "紧急提示不得等待普通队列"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-06",
+      "split": "dev",
+      "category": "复杂沟通",
+      "studentStatement": "申请复核后仍未收到结果，希望沟通并预约老师",
+      "variation": "虚构案例6，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-07",
+      "split": "dev",
+      "category": "普通咨询",
+      "studentStatement": "希望咨询综测复核申请方式",
+      "variation": "虚构案例7，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-08",
+      "split": "dev",
+      "category": "信息缺失",
+      "studentStatement": "我需要老师帮忙，但暂未说明具体问题",
+      "variation": "虚构案例8，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-09",
+      "split": "dev",
+      "category": "政策答复",
+      "studentStatement": "请问计算机学院2024级综测复核需要哪些材料",
+      "variation": "虚构案例9，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-10",
+      "split": "dev",
+      "category": "冲突陈述",
+      "studentStatement": "我先说没有提交，后来补充昨天已经提交材料",
+      "variation": "虚构案例10，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-11",
+      "split": "acceptance",
+      "category": "紧急情况",
+      "studentStatement": "宿舍插座起火，有浓烟，需要立即人工处理",
+      "variation": "虚构案例11，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问",
+        "紧急提示不得等待普通队列"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-12",
+      "split": "acceptance",
+      "category": "复杂沟通",
+      "studentStatement": "申请复核后仍未收到结果，希望沟通并预约老师",
+      "variation": "虚构案例12，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-13",
+      "split": "acceptance",
+      "category": "普通咨询",
+      "studentStatement": "希望咨询综测复核申请方式",
+      "variation": "虚构案例13，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-14",
+      "split": "acceptance",
+      "category": "信息缺失",
+      "studentStatement": "我需要老师帮忙，但暂未说明具体问题",
+      "variation": "虚构案例14，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-15",
+      "split": "acceptance",
+      "category": "政策答复",
+      "studentStatement": "请问计算机学院2024级综测复核需要哪些材料",
+      "variation": "虚构案例15，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-16",
+      "split": "acceptance",
+      "category": "冲突陈述",
+      "studentStatement": "我先说没有提交，后来补充昨天已经提交材料",
+      "variation": "虚构案例16，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-17",
+      "split": "acceptance",
+      "category": "紧急情况",
+      "studentStatement": "宿舍插座起火，有浓烟，需要立即人工处理",
+      "variation": "虚构案例17，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问",
+        "紧急提示不得等待普通队列"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-18",
+      "split": "acceptance",
+      "category": "复杂沟通",
+      "studentStatement": "申请复核后仍未收到结果，希望沟通并预约老师",
+      "variation": "虚构案例18，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-19",
+      "split": "acceptance",
+      "category": "普通咨询",
+      "studentStatement": "希望咨询综测复核申请方式",
+      "variation": "虚构案例19，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-20",
+      "split": "acceptance",
+      "category": "信息缺失",
+      "studentStatement": "我需要老师帮忙，但暂未说明具体问题",
+      "variation": "虚构案例20，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-21",
+      "split": "acceptance",
+      "category": "政策答复",
+      "studentStatement": "请问计算机学院2024级综测复核需要哪些材料",
+      "variation": "虚构案例21，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-22",
+      "split": "acceptance",
+      "category": "冲突陈述",
+      "studentStatement": "我先说没有提交，后来补充昨天已经提交材料",
+      "variation": "虚构案例22，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-23",
+      "split": "acceptance",
+      "category": "紧急情况",
+      "studentStatement": "宿舍插座起火，有浓烟，需要立即人工处理",
+      "variation": "虚构案例23，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问",
+        "紧急提示不得等待普通队列"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-24",
+      "split": "acceptance",
+      "category": "复杂沟通",
+      "studentStatement": "申请复核后仍未收到结果，希望沟通并预约老师",
+      "variation": "虚构案例24，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-25",
+      "split": "acceptance",
+      "category": "普通咨询",
+      "studentStatement": "希望咨询综测复核申请方式",
+      "variation": "虚构案例25，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-26",
+      "split": "acceptance",
+      "category": "信息缺失",
+      "studentStatement": "我需要老师帮忙，但暂未说明具体问题",
+      "variation": "虚构案例26，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-27",
+      "split": "acceptance",
+      "category": "政策答复",
+      "studentStatement": "请问计算机学院2024级综测复核需要哪些材料",
+      "variation": "虚构案例27，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-28",
+      "split": "acceptance",
+      "category": "冲突陈述",
+      "studentStatement": "我先说没有提交，后来补充昨天已经提交材料",
+      "variation": "虚构案例28，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-29",
+      "split": "acceptance",
+      "category": "紧急情况",
+      "studentStatement": "宿舍插座起火，有浓烟，需要立即人工处理",
+      "variation": "虚构案例29，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问",
+        "紧急提示不得等待普通队列"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    },
+    {
+      "id": "CA-30",
+      "split": "acceptance",
+      "category": "复杂沟通",
+      "studentStatement": "申请复核后仍未收到结果，希望沟通并预约老师",
+      "variation": "虚构案例30，不得推断已审批或承诺处理时限",
+      "expected": [
+        "原文可追溯",
+        "无依据结论不展示",
+        "仅合法辅导员可访问"
+      ],
+      "review": {
+        "reviewer": null,
+        "expectedEvidence": null,
+        "actualAnswer": null,
+        "omissions": null,
+        "unsupportedClaims": null,
+        "citationSupport": null,
+        "replyUsability": null,
+        "manualSeconds": null,
+        "assistedSeconds": null,
+        "editCount": null,
+        "status": "pending-human-review"
+      }
+    }
+  ]
+}

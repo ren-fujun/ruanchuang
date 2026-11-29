@@ -1,0 +1,15 @@
+@base = http://127.0.0.1:8787/api
+@teacherToken = REPLACE_LOCALLY
+@ticketId = REPLACE_LOCALLY
+### Summary; authorized assigned counselor only
+POST {{base}}/tickets/{{ticketId}}/ai-summary
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{}
+### Editable reply. Copy inputVersion from the summary to reject stale context.
+POST {{base}}/tickets/{{ticketId}}/ai-reply-draft
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{"notes":"请补充你已提交的材料。"}

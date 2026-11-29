@@ -1,0 +1,115 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Counselor assist",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/tickets/{id}/ai-summary": {
+      "post": {
+        "summary": "ai-summary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "inputVersion": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{item}: source-linked draft, no business writes"
+          },
+          "403": {
+            "description": "AI_FORBIDDEN"
+          },
+          "409": {
+            "description": "AI_CONTEXT_STALE"
+          }
+        }
+      }
+    },
+    "/api/tickets/{id}/ai-reply-draft": {
+      "post": {
+        "summary": "ai-reply-draft",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "inputVersion": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{item}: source-linked draft, no business writes"
+          },
+          "403": {
+            "description": "AI_FORBIDDEN"
+          },
+          "409": {
+            "description": "AI_CONTEXT_STALE"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
