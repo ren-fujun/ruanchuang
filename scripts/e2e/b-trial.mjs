@@ -220,6 +220,7 @@ try {
   await cou.getByLabel('密码', { exact: true }).fill('123456')
   await cou.getByRole('button', { name: '登录', exact: true }).click()
   await cou.waitForURL('**/counselor/home')
+  await cou.getByRole('group', { name: '待办筛选' }).getByRole('button', { name: '学业跟进', exact: true }).click()
   await cou.getByRole('link', { name: /浏览器协商课程.*待续跟/ }).click()
   await cou.waitForURL('**/counselor/academic?case=' + uiCase.id)
   await cou.getByRole('heading', { name: uiCase.course, exact: true }).waitFor()

@@ -51,8 +51,8 @@ export function counselorWorklist(db, user, tickets, now = Date.now()) {
 
   const day = campusDate(now)
   const start = Date.parse(campusIso(day, 0)), end = Date.parse(campusIso(shiftDay(day, 1), 0))
-  const appointments = (db.appointments?.bookings || [])
-    .filter(item => item.ownerId === user.id && item.status === 'scheduled' &&
+  const appointments = (db.appointments || [])
+    .filter(item => item.counselorId === user.id && user.studentIds?.includes(item.studentId) && item.status === 'scheduled' &&
       Date.parse(item.startsAt) >= start && Date.parse(item.startsAt) < end)
     .map(({ id, studentName, startsAt, endsAt }) => ({ id, studentName, startsAt, endsAt }))
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
