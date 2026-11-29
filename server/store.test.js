@@ -71,3 +71,14 @@ test('rename failure preserves old snapshot and reports only safe error code; re
   assert.equal(text.includes('sensitive'),false);assert.equal(text.includes('private'),false)
  } finally {rmSync(dir,{recursive:true,force:true})}
 })
+
+test('debounced writes recover from a transient Windows rename EPERM', () => {
+ const dir=mkdtempSync(path.join(os.tmpdir(),'zh-store-retry-'))
+ try {
+  const file=path.join(dir,'store.json')
+  writeFileSync(file,JSON.stringify({users:[],tickets:[]}))
+  const source="import fs from 'node:fs';import assert from 'node:assert/strict';import {db,save,storageStatus} from './server/store.js';const rename=fs.renameSync;let calls=0;fs.renameSync=(...args)=>{if(++calls===1)throw Object.assign(Error('locked'),{code:'EPERM'});return rename(...args)};db.tickets.push({id:'retry-fixture'});save();await new Promise(r=>setTimeout(r,250));assert.equal(calls,2);assert.equal(storageStatus().lastErrorCode,null);assert.equal(JSON.parse(fs.readFileSync(process.env.ZHIHUI_DATA_FILE,'utf8')).tickets[0].id,'retry-fixture')"
+  const child=spawnSync(process.execPath,['--input-type=module','-e',source],{env:{...process.env,ZHIHUI_DATA_FILE:file},encoding:'utf8'})
+  assert.equal(child.status,0,child.stderr)
+ } finally {rmSync(dir,{recursive:true,force:true})}
+})

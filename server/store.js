@@ -62,10 +62,19 @@ const writeSnapshot = () => {
 export const save = () => {
   requestedRevision++
   if (saveTimer) clearTimeout(saveTimer)
+  schedulePersist(0)
+}
+const schedulePersist = (attempt) => {
   saveTimer = setTimeout(() => {
     saveTimer = null
-    try { persist() } catch { console.error('STORE_WRITE_FAILED', lastErrorCode) }
-  }, 20)
+    try { persist() } catch {
+      console.error('STORE_WRITE_FAILED', lastErrorCode)
+      if (attempt < 3 && ['EPERM', 'EACCES', 'EBUSY'].includes(lastErrorCode)) {
+        diagnostic('write_retry', { attempt: attempt + 1, code: lastErrorCode })
+        schedulePersist(attempt + 1)
+      }
+    }
+  }, attempt === 0 ? 20 : 50 * 2 ** (attempt - 1))
 }
 
 export const saveNow = () => {
