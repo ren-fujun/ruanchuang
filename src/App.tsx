@@ -16,6 +16,7 @@ import { useAuth } from "./context/AuthContext";
 import { BrandMark } from "./components/ui";
 import { LoginPage } from "./pages/Login";
 import { StudentTickets } from "./pages/student/Tickets";
+import { StudentProgress } from "./pages/student/Progress";
 import { NewTicket } from "./pages/student/NewTicket";
 import { StudentTicketDetail } from "./pages/student/TicketDetail";
 import { CounselorTickets } from "./pages/counselor/Tickets";
@@ -95,6 +96,9 @@ export default function App() {
           }
         >
           <Route path="/student/home" element={<PortalHome role="student" />} />
+          <Route path="/student/progress" element={<StudentProgress />} />
+          <Route path="/student/progress/leaves" element={<LeavePage historyOnly />} />
+          <Route path="/student/progress/appointments" element={<Appointments role="student" historyOnly />} />
           <Route path="/student/tickets" element={<StudentTickets />} />
           <Route
             path="/student/tickets/:id"

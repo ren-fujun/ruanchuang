@@ -46,7 +46,7 @@ export function StudentTickets() {
   return (
     <div className="page tickets-page student-tickets-page">
       <PageHeader title="我的诉求" />
-      <p><Link to="/student/repairs">查看我的报修进度 →</Link></p>
+      <p><Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link></p>
 
       <div className="tickets-summary-line">
         <strong>{counts?.all ?? '—'}</strong>

@@ -1,0 +1,79 @@
+@media (max-width: 799px) {
+  .c-student,
+  .c-student-login {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .c-student .page-header {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .c-student .c-page > h1,
+  .c-student .page-header-titles h1,
+  .c-student .b-assistant h1 {
+    font-size: 28px;
+    line-height: 1.25;
+  }
+
+  .c-student :is(.c-panel h2, .b-leaves > h2) { font-size: 23px; }
+  .c-student :is(.c-panel h3, .b-leave-card h3, .c-row strong, .page .ticket-card h3, .empty-state h3) {
+    font-size: 18px;
+  }
+
+  .c-student :is(.c-compose textarea, .b-assistant, .page textarea, .page input, .page select,
+    .detail-description, .message-text, .c-form .c-choice, .form-label-row label),
+  .c-student-login :is(input, button) {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .c-student :is(.c-row small, .c-quick a, .c-quick button, .c-form .c-choice small, .c-form .c-choice a,
+    .c-chat-header > span, .c-chat-message small, .ticket-meta, .ticket-category, .status-pill,
+    .message-meta time, .menu-copy small, .profile-identity p, .form-label-row > span, .empty-state p,
+    .new-ticket-page .wizard-intro > p, .new-ticket-page .category-grid button strong, .tickets-summary-line,
+    .timeline-head strong, .timeline-body p) {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .c-student .page :is(.ticket-card-top .status-pill, .detail-progress-step em, .timeline-head time) {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .c-student .page :is(.timeline-head, .tickets-summary-line) { flex-wrap: wrap; }
+  .c-student .timeline-body { min-width: 0; overflow-wrap: anywhere; }
+
+  .c-student :is(.c-row .c-primary, .c-row .c-outline, .page .filter-bar button,
+    .page .primary-button, .page .secondary-button, .c-appointment-chat-actions button) {
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  .c-student .c-dock a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    align-content: center;
+    font-size: 14px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .c-student .c-dock .active { box-shadow: inset 0 -2px var(--forest); }
+  .c-student .c-appointment-week-toolbar h3 { font-size: 17px; }
+  .c-student :is(.c-appointment-week-controls button, .c-appointment-selection button) {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .c-student :is(.c-appointment-week-hint, .c-appointment-scroll-hint) { font-size: 14px; }
+  .c-student .c-appointment-grid { min-width: 860px; }
+  .c-student .c-appointment-grid th { font-size: 15px; }
+  .c-student .c-appointment-grid th:first-child { width: 94px; }
+  .c-student .c-appointment-scroll { scroll-padding-inline-start: 94px; }
+  .c-student :is(.c-appointment-grid th small, .c-appointment-slot small) { font-size: 13px; }
+  .c-student .c-appointment-slot strong { font-size: 14px; }
+  .c-student .c-appointment-slot { min-height: 44px; }
+  .c-student .c-grow { overflow-wrap: anywhere; }
+}

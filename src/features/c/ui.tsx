@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ApiError } from "../../lib/api";
 import { cRequest } from "./api";
@@ -7,7 +7,9 @@ export function useCData<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [revision, setRevision] = useState(0);
+  const [refreshRequest, setRefreshRequest] = useState({ background: false });
+  const reload = useCallback(() => setRefreshRequest({ background: false }), []);
+  const refresh = useCallback(() => setRefreshRequest({ background: true }), []);
   const loadedPath = useRef<string | null>(null);
   useEffect(() => {
     if (!path) {
@@ -19,20 +21,22 @@ export function useCData<T>(path: string | null) {
     let active = true;
     const controller = new AbortController();
     const samePath = loadedPath.current === path;
+    const background = samePath && refreshRequest.background;
     if (!samePath) {
       setLoading(true);
       setData(null);
     }
-    setError("");
+    if (!background) setError("");
     cRequest<T>(path, { signal: controller.signal })
       .then((value) => {
         if (active) {
           loadedPath.current = path;
+          setError("");
           setData(value);
         }
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active && !background) setError(e.message);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -41,8 +45,8 @@ export function useCData<T>(path: string | null) {
       active = false;
       controller.abort();
     };
-  }, [path, revision]);
-  return { data, error, loading, reload: () => setRevision((r) => r + 1) };
+  }, [path, refreshRequest]);
+  return { data, error, loading, reload, refresh };
 }
 export function LoadState({
   resource,
