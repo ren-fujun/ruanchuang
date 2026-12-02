@@ -28,7 +28,7 @@ function harness(generate) {
   const handlers = new Map(), app = Object.fromEntries(['get', 'post', 'patch'].map(method => [method, (path, ...fns) => handlers.set(`${method} ${path}`, fns.at(-1))]))
   const teacher = { id: 'c', role: 'counselor', studentIds: ['s'] }
   const appointment = { id: 'a', studentId: 's', counselorId: 'c', version: 1, status: 'scheduled' }
-  const db = { users: [teacher], appointments: [appointment] }
+  const db = { users: [teacher, { id: 's', role: 'student', counselorIds: [teacher.id] }], appointments: [appointment] }
   mountAppointments(app, { db, save() {}, requireAuth() {}, generate })
   const call = async (user = teacher, body = { notes: '说明渠道；等待材料', version: 1 }) => {
     let status = 200, data

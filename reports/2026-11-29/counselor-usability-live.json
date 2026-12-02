@@ -12,7 +12,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 677,
+      "latencyMs": 801,
       "item": {
         "summary": [
           {
@@ -65,7 +65,7 @@
           }
         ],
         "inputVersion": "2cb4cc76d5a51265f006ccf40cc0357f43ebe6505d41e0689f22e2f48e4943a2",
-        "generatedAt": "2026-11-29T10:01:39.673Z",
+        "generatedAt": "2026-11-29T11:12:53.654Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -85,7 +85,7 @@
           "usage": {
             "prompt_tokens": 402,
             "completion_tokens": 45,
-            "prompt_cache_hit_tokens": 0
+            "prompt_cache_hit_tokens": 256
           },
           "usageComplete": true,
           "actualAttempts": 1,
@@ -101,7 +101,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 1005,
+      "latencyMs": 772,
       "item": {
         "summary": [
           {
@@ -114,19 +114,13 @@
             "sourceId": "message:1",
             "kind": "student-statement",
             "text": "周三下午有空，想讨论课程安排。",
-            "section": "progress"
+            "section": "request"
           }
         ],
         "questions": [
           "请核对上述陈述及当前处理进展后回复。"
         ],
-        "focusQuestions": [
-          {
-            "sourceId": "message:1",
-            "quote": "周三下午有空，想讨论课程安排。",
-            "text": "请核对发生和提交时间：“周三下午有空，想讨论课程安排。”"
-          }
-        ],
+        "focusQuestions": [],
         "currentUnderstanding": {
           "original": {
             "sourceId": "ticket",
@@ -142,7 +136,7 @@
         "nextActions": [
           {
             "kind": "clarify",
-            "text": "请核对发生和提交时间：“周三下午有空，想讨论课程安排。”",
+            "text": "请核对上述陈述及当前处理进展后回复。",
             "sourceIds": [
               "message:1"
             ]
@@ -150,7 +144,7 @@
         ],
         "claims": [],
         "citations": [],
-        "draft": "你好，已收到你的问题。\n你最新补充：“周三下午有空，想讨论课程安排。”\n请核对发生和提交时间：“周三下午有空，想讨论课程安排。”",
+        "draft": "你好，已收到你的问题。\n你最新补充：“周三下午有空，想讨论课程安排。”\n请核对上述陈述及当前处理进展后回复。",
         "status": "pending_review",
         "appointments": [],
         "sources": [
@@ -166,7 +160,7 @@
           }
         ],
         "inputVersion": "9698aca2dc1a70e931fdb455646d450306e0432dc0a16c7eb3c1205fbea91819",
-        "generatedAt": "2026-11-29T10:01:40.677Z",
+        "generatedAt": "2026-11-29T11:12:54.427Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -185,8 +179,8 @@
           "status": "succeeded",
           "usage": {
             "prompt_tokens": 395,
-            "completion_tokens": 113,
-            "prompt_cache_hit_tokens": 128
+            "completion_tokens": 60,
+            "prompt_cache_hit_tokens": 256
           },
           "usageComplete": true,
           "actualAttempts": 1,
@@ -202,7 +196,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 620,
+      "latencyMs": 942,
       "item": {
         "summary": [
           {
@@ -256,7 +250,7 @@
           }
         ],
         "inputVersion": "0a7347b9fde0fb11e47e05ea813ecd932de92aea643e6921670581cc8df8131d",
-        "generatedAt": "2026-11-29T10:01:41.297Z",
+        "generatedAt": "2026-11-29T11:12:55.369Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -292,7 +286,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 718,
+      "latencyMs": 1058,
       "item": {
         "summary": [
           {
@@ -303,15 +297,9 @@
           }
         ],
         "questions": [
-          "请核对上述陈述及当前处理进展后回复。"
+          "当前没有足够的适用政策依据，请老师核实学院、年级及现行通知后答复。"
         ],
-        "focusQuestions": [
-          {
-            "sourceId": "ticket",
-            "quote": "我在其他学院，想问综测复核。",
-            "text": "请核对已提交及尚缺材料：“我在其他学院，想问综测复核。”"
-          }
-        ],
+        "focusQuestions": [],
         "currentUnderstanding": {
           "original": {
             "sourceId": "ticket",
@@ -327,7 +315,7 @@
         "nextActions": [
           {
             "kind": "clarify",
-            "text": "请核对已提交及尚缺材料：“我在其他学院，想问综测复核。”",
+            "text": "当前没有足够的适用政策依据，请老师核实学院、年级及现行通知后答复。",
             "sourceIds": [
               "ticket"
             ]
@@ -335,7 +323,7 @@
         ],
         "claims": [],
         "citations": [],
-        "draft": "你好，已收到你的问题。\n你最新补充：“我在其他学院，想问综测复核。”\n请核对已提交及尚缺材料：“我在其他学院，想问综测复核。”",
+        "draft": "你好，已收到你的问题。\n你最新补充：“我在其他学院，想问综测复核。”\n当前没有足够的适用政策依据，请老师核实学院、年级及现行通知后答复。",
         "status": "pending_review",
         "appointments": [],
         "sources": [
@@ -346,7 +334,7 @@
           }
         ],
         "inputVersion": "710eb042e6efd9b50bbe8f0a8993fef5bebe821648ad5e7ff1f3cab804516ac0",
-        "generatedAt": "2026-11-29T10:01:42.015Z",
+        "generatedAt": "2026-11-29T11:12:56.427Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -365,7 +353,7 @@
           "status": "succeeded",
           "usage": {
             "prompt_tokens": 376,
-            "completion_tokens": 91,
+            "completion_tokens": 89,
             "prompt_cache_hit_tokens": 128
           },
           "usageComplete": true,
@@ -382,7 +370,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 887,
+      "latencyMs": 971,
       "item": {
         "summary": [
           {
@@ -393,7 +381,7 @@
           }
         ],
         "questions": [
-          "请核对上述陈述及当前处理进展后回复。"
+          "当前没有足够的适用政策依据，请老师核实学院、年级及现行通知后答复。"
         ],
         "focusQuestions": [
           {
@@ -436,7 +424,7 @@
           }
         ],
         "inputVersion": "62d7a21f322460e01fe83a1dcdb5adf2125cbe1d1df3de88b757be23281b498c",
-        "generatedAt": "2026-11-29T10:01:42.902Z",
+        "generatedAt": "2026-11-29T11:12:57.399Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,
@@ -455,7 +443,7 @@
           "status": "succeeded",
           "usage": {
             "prompt_tokens": 380,
-            "completion_tokens": 99,
+            "completion_tokens": 103,
             "prompt_cache_hit_tokens": 128
           },
           "usageComplete": true,
@@ -472,7 +460,7 @@
         "生成不修改业务状态",
         "引用来源可核验"
       ],
-      "latencyMs": 692,
+      "latencyMs": 489,
       "item": {
         "summary": [
           {
@@ -520,7 +508,7 @@
           }
         ],
         "inputVersion": "aa07fb0605d717f40280b7cdacdb2a197cb0c7c09a2ca41f2ee9445a6f41e87b",
-        "generatedAt": "2026-11-29T10:01:43.594Z",
+        "generatedAt": "2026-11-29T11:12:57.888Z",
         "truncated": false,
         "engine": "model-source-selection",
         "reason": null,

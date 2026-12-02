@@ -26,7 +26,7 @@ import { parseAcademicCsv } from './academic-csv.js'
 import { mountTicketChat, ticketChatFields, ticketCounselorId, resolveTicketCounselor, chatError } from './ticket-chat.js'
 import { mountTicketDraft, prepareTicketHandoff, createTicketCreationCoordinator } from './ticket-handoff.js'
 import { createTrackedCaller } from './ai/model-usage.js'
-import { chatJson } from './ai/llmClient.js'
+import { chatJson, FAULT_MODE_LIST } from './ai/llmClient.js'
 import { STATUS_LABELS, URGENCY_LABELS, RISK_LABELS, detectRisk, generateCounselorBrief } from './ai.js'
 import {
   AGENT_VERSION,
@@ -41,7 +41,6 @@ import { knowledgeIndexStats, searchKnowledgeDetailed } from './ai/knowledge.js'
 import { riskLexiconSummary, scanRisk } from './ai/riskAgent.js'
 import { guardSummary } from './ai/guard.js'
 import { promptVersions } from './ai/prompts.js'
-import { FAULT_MODE_LIST } from './ai/llmClient.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(__dirname, '..')

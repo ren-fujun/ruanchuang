@@ -17,3 +17,6 @@ scripts/ai/out/
 
 dist-portals/
 release/
+
+# Machine-local launcher contains deployment-specific paths, never team source.
+.local-fixed-demo.mjs
