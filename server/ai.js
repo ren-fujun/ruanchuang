@@ -1,5 +1,6 @@
 import { departmentMap, knowledgeBase } from './seed.js'
 import { searchKnowledge as searchKnowledgeDetailed } from './ai/knowledge.js'
+import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from './campus-guidance.js'
 
 const CATEGORY_RULES = [
   {
@@ -10,7 +11,7 @@ const CATEGORY_RULES = [
   {
     category: '餐饮服务',
     keywords: ['食堂', '餐厅', '饭菜', '价格', '吃出', '异物', '变质', '不新鲜', '食品安全', '打卡机', '饭卡', '外卖', '超市', '夜宵', '窗口', '排队'],
-    departments: ['canteen', 'logistics'],
+    departments: ['logistics'],
   },
   {
     category: '校园设施',
@@ -20,32 +21,32 @@ const CATEGORY_RULES = [
   {
     category: '教务教学',
     keywords: ['选课', '课程', '培养方案', '教学', '老师', '调课', '停课', '教室', '课表', '学分', '辅修', '转专业', '教材', '评教', '教学事故'],
-    departments: ['academic', 'office'],
+    departments: ['office'],
   },
   {
     category: '考试考务',
     keywords: ['考试', '补考', '缓考', '重修', '四六级', '成绩', '分数', '挂科', '作弊', '监考', '考场', '等级考试', '作弊处理'],
-    departments: ['academic'],
+    departments: ['office'],
   },
   {
     category: '学籍证明',
     keywords: ['学籍', '证明', '学生证', '在读', '成绩单', '盖章', '休学', '复学', '转学', '档案', '注册', '请假', '销假'],
-    departments: ['academic', 'office'],
+    departments: ['office'],
   },
   {
     category: '毕业就业',
     keywords: ['毕业', '论文', '答辩', '三方', '就业', '实习', '学位', '离校', '毕设', '开题', '查重', '招聘', '双选会', '简历', '求职', '报到证'],
-    departments: ['grad', 'career', 'academic'],
+    departments: ['office'],
   },
   {
     category: '图书馆',
     keywords: ['图书馆', '借书', '还书', '续借', '数据库', '自习室', '文献', '研讨间', '占座', '闭馆'],
-    departments: ['library'],
+    departments: ['office'],
   },
   {
     category: '医疗健康',
     keywords: ['校医院', '发烧', '受伤', '体检', '医保', '生病', '药品', '门诊', '疫苗', '过敏', '报销', '病假'],
-    departments: ['clinic'],
+    departments: ['office'],
   },
   {
     category: '奖助资助',
@@ -55,7 +56,7 @@ const CATEGORY_RULES = [
   {
     category: '缴费财务',
     keywords: ['学费', '住宿费', '缴费', '退款', '退费', '发票', '收据', '扣费', '银行卡', '助学贷款还款', '一卡通充值'],
-    departments: ['finance'],
+    departments: ['office'],
   },
   {
     category: '心理支持',
@@ -65,7 +66,7 @@ const CATEGORY_RULES = [
   {
     category: '安全保卫',
     keywords: ['诈骗', '可疑', '打架', '霸凌', '消防', '失窃', '偷', '安全', '骚扰', '威胁', '超速', '隐患', '门禁卡', '陌生人', '酗酒'],
-    departments: ['security'],
+    departments: ['office'],
   },
   {
     category: '网络服务',
@@ -75,7 +76,7 @@ const CATEGORY_RULES = [
   {
     category: '团学活动',
     keywords: ['社团', '团委', '志愿服务', '志愿', '社会实践', '活动', '报名', 'pu', '第二课堂', '素拓', '加分', '晚会', '比赛', '校运会'],
-    departments: ['youth', 'sports'],
+    departments: ['office', 'logistics'],
   },
 ]
 
@@ -168,23 +169,6 @@ const CATEGORY_DEPARTMENTS = {
   其他: FALLBACK_DEPARTMENTS,
 }
 
-/**
- * 关键场景的追加协同部门：只做「加人」不做「换人」。
- * 例如食堂吃出异物，主责是饮食中心，但涉及食品安全必须同时叫上保卫处核查。
- */
-const DEPARTMENT_SUPPLEMENTS = [
-  { keywords: ['吃出', '异物', '变质', '不新鲜', '食物中毒', '食品安全'], add: ['security'] },
-  { keywords: ['消防', '灭火器', '通道', '疏散'], add: ['security', 'dorm'] },
-  { keywords: ['打架', '斗殴', '霸凌', '欺凌', '威胁', '骚扰'], add: ['security', 'psych'] },
-  { keywords: ['诈骗', '被骗', '转账', '刷单'], add: ['security', 'finance'] },
-  { keywords: ['漏水', '热水', '门禁', '空调', '床板', '下水道'], add: ['dorm', 'logistics'] },
-  { keywords: ['室友', '关系紧张', '矛盾', '冲突'], add: ['psych'] },
-  { keywords: ['延毕', '学位', '答辩', '论文'], add: ['grad'] },
-  { keywords: ['退费', '退款', '扣费', '乱收费'], add: ['finance'] },
-  { keywords: ['一卡通', '校园卡', '教务系统', '系统登录'], add: ['it'] },
-  { keywords: ['电梯'], add: ['logistics', 'security'] },
-]
-
 /** 分类元数据：前端据此渲染全校服务入口，避免前后端各写一份 */
 export const CATEGORY_META = [
   { name: '宿舍生活', icon: 'building', color: '#F3A987', soft: '#FBE9DF' },
@@ -249,7 +233,7 @@ export const detectRisk = (text) => {
       return {
         level: 'high',
         hits: highHits,
-        reason: `命中「${safetyHit}」等紧急安全信号，建议立即联动保卫处并确认现场人员安全`,
+        reason: `命中「${safetyHit}」等紧急安全信号，建议立即联系学校公开的应急渠道并确认现场人员安全`,
         sentiment: '紧急 · 安全风险',
       }
     }
@@ -324,15 +308,15 @@ const matchesKeywords = (haystack, keywords) =>
  */
 const DISPATCH_OVERRIDES = [
   { keywords: ['漏水', '热水', '门禁'], departments: ['dorm', 'logistics'] },
-  { keywords: ['消防'], departments: ['security', 'dorm'] },
-  { keywords: ['诈骗', '超速'], departments: ['security'] },
-  { keywords: ['食堂', '食品'], departments: ['logistics', 'security'] },
+  { keywords: ['消防'], departments: ['office', 'dorm'] },
+  { keywords: ['诈骗', '超速'], departments: ['office'] },
+  { keywords: ['食堂', '食品'], departments: ['logistics'] },
   {
     keywords: ['室友'],
     when: ({ category }) => category === '心理支持',
     departments: ['psych', 'dorm'],
   },
-  { keywords: ['电梯'], departments: ['logistics', 'security'] },
+  { keywords: ['电梯'], departments: ['logistics'] },
 ]
 
 /**
@@ -340,11 +324,11 @@ const DISPATCH_OVERRIDES = [
  * 与上方 DEPARTMENT_SUPPLEMENTS 结构完全相同，需要启用时直接展开进来即可。
  */
 const DISPATCH_ESCALATIONS = [
-  { keywords: SAFETY_HAZARD_WORDS, add: ['security'] },
-  // ...DEPARTMENT_SUPPLEMENTS,   ← 想启用现成的场景协同表，放开这一行
+  { keywords: SAFETY_HAZARD_WORDS, add: ['office'] },
 ]
 
 export const suggestDepartments = (text, category) => {
+  if (isHygieneOutsideQueue(text)) return ['logistics']
   const haystack = String(text || '').toLowerCase()
   const override = DISPATCH_OVERRIDES.find(
     (rule) =>
@@ -361,9 +345,10 @@ export const suggestDepartments = (text, category) => {
 export const analyzeRequest = ({ text = '', category: explicitCategory, location = '', urgency: explicitUrgency } = {}) => {
   const risk = detectRisk(text)
   const psychCrisis = PSYCH_CRISIS_WORDS.some((word) => text.includes(word))
-  const category = psychCrisis ? '心理支持' : scoreCategory(text, explicitCategory)
+  const hygiene = isHygieneOutsideQueue(text, location)
+  const category = hygiene ? '餐饮服务' : psychCrisis ? '心理支持' : scoreCategory(text, explicitCategory)
   const urgency = detectUrgency(text, risk.level, explicitUrgency)
-  const departments = suggestDepartments(text, category)
+  const departments = hygiene ? ['logistics'] : suggestDepartments(text, category)
   const summary = makeSummary(text, category, location, risk.level)
   const deptNames = departments.map((id) => departmentMap[id]?.short || id).join('、')
 
@@ -373,7 +358,7 @@ export const analyzeRequest = ({ text = '', category: explicitCategory, location
   if (text.length > 80) tags.push('复合诉求')
   if (text.includes('多次') || text.includes('连续') || text.includes('一直')) tags.push('重复发生')
 
-  const draft =
+  const draft = hygiene ? HYGIENE_CHANNEL :
     risk.level === 'high'
       ? '同学你好，我看到你的消息了，谢谢你愿意告诉我。我现在马上联系你，我们先确认你此刻是安全的，好吗？'
       : `同学你好，已收到你关于「${category}」的描述。建议由${deptNames}核实处理，实际受理进度以提交后的记录为准。`

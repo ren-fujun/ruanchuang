@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "mode": "real-http-no-external-model",
+  "syntheticAccounts": true,
+  "frontend": "not-run",
+  "steps": [
+    {
+      "step": "student-login",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 30
+    },
+    {
+      "step": "counselor-login",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 3
+    },
+    {
+      "step": "consultation",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 7
+    },
+    {
+      "step": "handoff-draft",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 3
+    },
+    {
+      "step": "submit-ticket",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 11
+    },
+    {
+      "step": "submit-retry",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 2
+    },
+    {
+      "step": "student-message",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 2
+    },
+    {
+      "step": "counselor-reads",
+      "method": "GET",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "counselor-read-position",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 3
+    },
+    {
+      "step": "counselor-ai-summary",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 4
+    },
+    {
+      "step": "counselor-ai-reply",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "student-cannot-use-counselor-ai",
+      "method": "POST",
+      "status": 403,
+      "latencyMs": 2
+    },
+    {
+      "step": "counselor-reply",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 1
+    },
+    {
+      "step": "open-window",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 2
+    },
+    {
+      "step": "create-appointment",
+      "method": "POST",
+      "status": 201,
+      "latencyMs": 2
+    },
+    {
+      "step": "schedule",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "organize-notes",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "confirm-appointment-outcome",
+      "method": "PATCH",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "read-ticket-before-resolution",
+      "method": "GET",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "submit-resolution",
+      "method": "PATCH",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "student-confirms",
+      "method": "POST",
+      "status": 200,
+      "latencyMs": 2
+    },
+    {
+      "step": "closed-chat-is-readonly",
+      "method": "POST",
+      "status": 409,
+      "latencyMs": 1
+    },
+    {
+      "step": "verify-final-notification",
+      "method": "GET",
+      "status": 200,
+      "latencyMs": 1
+    }
+  ],
+  "quality": {
+    "humanAnswerReview": "pending",
+    "accuracy": null
+  },
+  "billing": {
+    "actualCostCny": null,
+    "couponDeduction": "not-verified"
+  },
+  "consultation": {
+    "engine": "insufficient-evidence",
+    "evidenceStatus": "insufficient",
+    "answer": "当前适用范围内没有足够可核实的资料支持回答。请联系辅导员确认；系统尚未替你提交申请。",
+    "citationCount": 0,
+    "sources": [],
+    "telemetry": {
+      "understanding": {
+        "latencyMs": 0,
+        "skipped": true,
+        "reason": null
+      },
+      "retrieval": {
+        "engine": "unavailable",
+        "reason": "index-not-imported",
+        "candidates": 0,
+        "topFiveDocumentIds": [],
+        "topFiveClauseIds": [],
+        "rankedCandidates": [],
+        "stages": null,
+        "cacheHit": false,
+        "usage": null
+      },
+      "latencyMs": 3
+    }
+  },
+  "counselorAssist": {
+    "summaryEngine": "source-extract-fallback",
+    "replyEngine": "source-extract-fallback",
+    "requiresConfirmation": true
+  },
+  "outcome": {
+    "engine": "original-notes",
+    "draft": "核对学生描述的问题；说明正式办理渠道与人工核实边界"
+  },
+  "trackedGeneration": [
+    {
+      "purpose": "counselor.summary",
+      "status": "failed",
+      "model": null,
+      "attempts": null,
+      "actualAttempts": 0,
+      "cached": false,
+      "usageComplete": true,
+      "usage": null,
+      "lastResponseUsage": null,
+      "latencyMs": 0,
+      "estimatedCostCny": 0,
+      "pricingStatus": "estimated",
+      "priceSource": null
+    },
+    {
+      "purpose": "counselor.reply",
+      "status": "failed",
+      "model": null,
+      "attempts": null,
+      "actualAttempts": 0,
+      "cached": false,
+      "usageComplete": true,
+      "usage": null,
+      "lastResponseUsage": null,
+      "latencyMs": 0,
+      "estimatedCostCny": 0,
+      "pricingStatus": "estimated",
+      "priceSource": null
+    },
+    {
+      "purpose": "appointment.outcome-organize",
+      "status": "failed",
+      "model": null,
+      "attempts": null,
+      "actualAttempts": 0,
+      "cached": false,
+      "usageComplete": true,
+      "usage": null,
+      "lastResponseUsage": null,
+      "latencyMs": 0,
+      "estimatedCostCny": 0,
+      "pricingStatus": "estimated",
+      "priceSource": null
+    }
+  ],
+  "trackingNote": "This journey tracks consultation, ticket cognition and notes generation. Embedding usage is separate in retrieval telemetry. Unknown attempt usage or model-specific prices keep costs unknown; this is not a supplier invoice.",
+  "hardware": {
+    "platform": "win32",
+    "architecture": "x64",
+    "node": "v24.22.3",
+    "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+    "logicalCpus": 24,
+    "memoryGiB": 31
+  },
+  "completedChecks": 23,
+  "status": "passed",
+  "finalTicketStatus": "completed",
+  "finalAppointmentStatus": "completed"
+}

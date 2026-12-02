@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react'
 import type { BCall } from './Collaboration'
 import './leaves.css'
-const labels: Record<string, string> = { pending: '待审批', approved: '已同意', rejected: '已驳回' }
+export const leaveStatusLabels = { pending: '待审批', approved: '已同意', rejected: '已驳回' }
+type LeaveStatus = keyof typeof leaveStatusLabels
+export interface LeaveRecord {
+  id: string
+  studentName: string
+  educationLevel: 'undergraduate' | 'postgraduate'
+  approverName: string
+  startsAt: string
+  endsAt: string
+  reason: string
+  status: LeaveStatus
+  version: number
+  createdAt: string
+  decision?: { note: string } | null
+}
 function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: () => Promise<void> }) {
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const act = async (action: string) => {
@@ -16,8 +30,8 @@ function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: ()
       <button disabled={busy || !note.trim()} onClick={() => void act('rejected')}>驳回申请</button>
     </div></div>
 }
-export function LeavePanel({ role, call }: { role: string; call: BCall }) {
-  const [items, setItems] = useState<any[]>([]), [options, setOptions] = useState<any[]>([]),
+export function LeavePanel({ role, call, historyOnly = false, leaveId }: { role: string; call: BCall; historyOnly?: boolean; leaveId?: string | null }) {
+  const [items, setItems] = useState<LeaveRecord[]>([]), [options, setOptions] = useState<any[]>([]),
     [level, setLevel] = useState(''), [approverId, setApprover] = useState(''),
     [startsAt, setStart] = useState(''), [endsAt, setEnd] = useState(''), [reason, setReason] = useState(''),
     [error, setError] = useState(''), [busy, setBusy] = useState(false), [loaded, setLoaded] = useState(false)
@@ -27,7 +41,7 @@ export function LeavePanel({ role, call }: { role: string; call: BCall }) {
     void (async () => {
       try {
         const list = await call('/b/leaves')
-        const settings = role === 'student' ? await call('/b/leaves/approvers') : null
+        const settings = role === 'student' && !historyOnly ? await call('/b/leaves/approvers') : null
         if (!active) return
         setItems(list.items)
         if (settings) { setOptions(settings.items); setLevel(settings.educationLevel); setApprover(settings.items[0]?.id || '') }
@@ -35,14 +49,15 @@ export function LeavePanel({ role, call }: { role: string; call: BCall }) {
       } catch (e: any) { if (active) setError(e.message) }
     })()
     return () => { active = false }
-  }, [role])
+  }, [role, historyOnly])
+  const visibleItems = leaveId ? items.filter(item => item.id === leaveId) : items
   return <div className="b-leaves">
-    <h2>{role === 'student' ? '我的请假' : '请假审批'}</h2>
-    <p>{role === 'student' ? level === 'undergraduate' ? '本科生请假 · 由所选辅导员审批' : level === 'postgraduate' ? '研究生请假 · 由所选班导师审批' : '尚未配置学生类型，请联系管理员。' : '仅展示分配给你且仍在授权范围内的申请。'}</p>
+    <h2>{historyOnly ? '请假审批进度' : role === 'student' ? '我的请假' : '请假审批'}</h2>
+    {!historyOnly && <p>{role === 'student' ? level === 'undergraduate' ? '本科生请假 · 由所选辅导员审批' : level === 'postgraduate' ? '研究生请假 · 由所选班导师审批' : '尚未配置学生类型，请联系管理员。' : '仅展示分配给你且仍在授权范围内的申请。'}</p>}
     {error && <p role="alert">{error}</p>}
     {!loaded && !error && <p>正在加载…</p>}
-    {role === 'student' && loaded && !options.length && <p>暂无可选审批人，请联系管理员配置对应关系。</p>}
-    {role === 'student' && options.length > 0 && <form onSubmit={e => {
+    {!historyOnly && role === 'student' && loaded && !options.length && <p>暂无可选审批人，请联系管理员配置对应关系。</p>}
+    {!historyOnly && role === 'student' && options.length > 0 && <form onSubmit={e => {
       e.preventDefault(); setBusy(true); setError('')
       void (async () => {
         try {
@@ -57,9 +72,9 @@ export function LeavePanel({ role, call }: { role: string; call: BCall }) {
       <label>请假原因<textarea required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></label>
       <button disabled={busy}>提交请假申请</button>
     </form>}
-    {loaded && !items.length && <p>暂无请假记录。</p>}
-    {items.map(item => <article className="b-leave-card" key={item.id}>
-      <h3>{item.studentName} · {labels[item.status]}</h3>
+    {loaded && !visibleItems.length && <p>{leaveId ? '找不到该请假记录。' : '暂无请假记录。'}</p>}
+    {visibleItems.map(item => <article className="b-leave-card" key={item.id}>
+      <h3>{historyOnly ? leaveStatusLabels[item.status] : `${item.studentName} · ${leaveStatusLabels[item.status]}`}</h3>
       <p>{item.educationLevel === 'undergraduate' ? '本科生' : '研究生'} · 审批人：{item.approverName}</p>
       <p>{new Date(item.startsAt).toLocaleString()} 至 {new Date(item.endsAt).toLocaleString()}</p>
       <p>原因：{item.reason}</p>

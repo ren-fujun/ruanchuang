@@ -6,6 +6,8 @@ import type { Ticket } from '../../types'
 import { PageHeader } from '../../components/layout/AppShell'
 import { TicketCard } from '../../components/TicketCard'
 import { EmptyState, SkeletonPage } from '../../components/ui'
+import { StudentTicketIcon } from './StudentTicketIcon'
+import './student-ticket.css'
 
 const filters = [
   { key: 'all', label: '全部' },
@@ -44,9 +46,9 @@ export function StudentTickets() {
   const tickets = data?.tickets || []
 
   return (
-    <div className="page tickets-page student-tickets-page">
+    <div className="page tickets-page student-tickets-page student-request-list">
       <PageHeader title="我的诉求" />
-      <p><Link to="/student/repairs">查看我的报修进度 →</Link></p>
+      <p><Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link></p>
 
       <div className="tickets-summary-line">
         <strong>{counts?.all ?? '—'}</strong>
@@ -57,11 +59,12 @@ export function StudentTickets() {
         <span>{counts?.completed ?? 0} 条已收尾</span>
       </div>
 
-      <div className="filter-bar">
+      <div className="filter-bar" role="group" aria-label="按办理状态筛选">
         {filters.map((item) => (
           <button
             key={item.key}
             className={filter === item.key ? 'active' : ''}
+            aria-pressed={filter === item.key}
             onClick={() => changeFilter(item.key)}
           >
             {item.label}
@@ -83,11 +86,10 @@ export function StudentTickets() {
           />
         ) : tickets.length ? (
           tickets.map((ticket) => (
-            <TicketCard
-              key={ticket.id}
-              ticket={ticket}
-              onClick={() => navigate(`/student/tickets/${ticket.id}`)}
-            />
+            <div className="student-ticket-row" key={ticket.id}>
+              <StudentTicketIcon category={ticket.category} />
+              <TicketCard ticket={ticket} onClick={() => navigate(`/student/tickets/${ticket.id}`)} />
+            </div>
           ))
         ) : (
           <EmptyState

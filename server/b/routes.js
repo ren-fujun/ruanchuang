@@ -2,7 +2,7 @@ import express from 'express'
 import crypto from 'node:crypto'
 import { scanRisk } from '../ai/riskAgent.js'
 import { mountLeaves } from './leaves.js'
-import { mountCollaboration, caseView } from './collaboration.js'
+import { mountCollaboration, caseView, canCounselorViewCase } from './collaboration.js'
 import { operation } from './operations.js'
 import { workflowGuidance } from './policy.js'
 import { consultationFocus, requestsHuman, immediateDanger } from './consultation.js'
@@ -10,9 +10,12 @@ import { makeKnowledgeDrafts } from './knowledge-import.js'
 import { answerFromReviewedKnowledge } from './knowledge-answer.js'
 import { officialKnowledge } from './official-knowledge.js'
 import { academicRelationsValid, canAccessAcademicCase, canFollowAcademicCase } from '../academic-relations.js'
+import { isCampusFollowUp } from '../campus-guidance.js'
+import { assistantModelGuidance } from './assistant-model.js'
+import { suggestAppointmentDuration } from './appointment-suggestion.js'
 const id = () => crypto.randomUUID(),
   now = () => new Date().toISOString()
-export function mountB(app, { db, save, requireAuth }) {
+export function mountB(app, { db, save, requireAuth, modelFor }) {
   db.b ||= { cases: [], knowledge: [], conversations: [], audit: [] }
   const state = db.b
   if (
@@ -345,48 +348,65 @@ export function mountB(app, { db, save, requireAuth }) {
     audit(req, 'knowledge_withdraw', k.id)
     res.json({ item: k })
   })
+  r.post('/appointment-suggestion', allowed(['student']), async (req, res, next) => {
+    const topic = typeof req.body?.topic === 'string' ? req.body.topic.trim() : ''
+    if (topic.length < 2 || topic.length > 200) return fail(res, '请输入2至200字的预约事项')
+    try {
+      res.json(await suggestAppointmentDuration(topic))
+    } catch (error) {
+      next(error)
+    }
+  })
+  const pendingConsultations = new Set()
   r.post('/assistant', allowed(['student']), async (req, res, next) => {
     try {
-    const text = String(req.body.text || '').trim()
+    const text = String(req.body?.text || '').trim()
     if (text.length < 2 || text.length > 2000)
       return fail(res, '请输入2至2000字')
-    let c = req.body.conversationId
+    const existing = req.body.conversationId
       ? state.conversations.find(
           (c) => c.id === req.body.conversationId && c.userId === req.user.id,
         )
       : null
-    if (req.body.conversationId && !c)
+    if (req.body.conversationId && !existing)
       return fail(res, '会话不存在或无权访问', 403)
-    if (c && c.turns.length >= 6)
+    if (existing && pendingConsultations.has(existing.id))
+      return fail(res, '上一条咨询正在处理中，请稍后再试', 409)
+    if (existing && existing.turns.length >= 6)
       return fail(res, '本轮对话已结束，请转人工或新建对话', 409)
-    if (!c) {
-      c = { id: id(), userId: req.user.id, turns: [], createdAt: now() }
-      state.conversations.push(c)
-    }
-    c.turns.push(text)
-    const combined = c.turns.join('；')
-    const focus = consultationFocus(c.turns)
+    const c = existing || { id: id(), userId: req.user.id, turns: [], createdAt: now() }
+    const priorTopic = c.last && Object.hasOwn(c.last, 'topic') ? c.last.topic :
+      [...c.turns].reverse().map(turn => workflowGuidance(turn, req.user)?.topic).find(Boolean)
+    const combined = [...c.turns, text].join('；')
+    const focus = consultationFocus([...c.turns, text])
+    pendingConsultations.add(c.id)
+    try {
     const risk = scanRisk({ text: combined })
-    const guidance = workflowGuidance(text, req.user)
+    const guidance = workflowGuidance(text, req.user, priorTopic, c.last?.stage)
+    const wantsHuman = requestsHuman(text)
+    const activeKnowledge = [...state.knowledge, ...officialKnowledge].filter(k =>
+      k.status === 'published' && Date.parse(k.validUntil) > Date.now(),
+    )
     const score = (k) =>
       k.keywords.reduce((n, w) => n + (focus.includes(w) ? w.length : 0), 0)
-    const matches = [...state.knowledge, ...officialKnowledge]
-      .filter(
-        (k) =>
-          k.status === 'published' && Date.parse(k.validUntil) > Date.now(),
-      )
+    const matches = activeKnowledge
       .map((k) => ({ k, score: score(k) }))
       .filter((x) => x.score >= 4)
       .sort((a, b) => b.score - a.score)
-    const certain =
-      matches.length && (!matches[1] || matches[0].score > matches[1].score)
+    const knowledge = matches.length
+      ? (!matches[1] || matches[0].score > matches[1].score ? matches[0].k : null)
+      : isCampusFollowUp(text) && c.last?.action === 'answer'
+        ? activeKnowledge.find(k => k.id === c.last.source?.id)
+        : null
     let result = {
       conversationId: c.id,
       summary: combined,
       action: 'handoff',
+      topic: null,
       answer: '暂未找到足够可靠的有效资料，可携带对话摘要转交辅导员。',
       source: null,
       risk: risk.level || risk.label,
+      engine: 'local-rules',
     }
     if (immediateDanger(text)) {
       result.action = 'urgent_handoff'
@@ -400,11 +420,11 @@ export function mountB(app, { db, save, requireAuth }) {
       result.action = 'handoff'
       result.answer = '可以转交辅导员继续处理。请确认下方对话摘要后提交；当前尚未自动发送，原对话会保留。'
     } else if (guidance) {
-      result = { ...result, action: 'guidance', ...guidance, policyVersion: '2026-11-17', source: null }
+      result = { ...result, action: 'guidance', ...guidance }
     } else if (risk.level !== 'low') {
       result.answer = '当前情况建议由辅导员进一步核实，可确认提交对话摘要。'
-    } else if (certain) {
-      const k = matches[0].k
+    } else if (knowledge) {
+      const k = knowledge
       const generated = await answerFromReviewedKnowledge(focus, k)
       if (k.status !== 'published' || Date.parse(k.validUntil) <= Date.now()) {
         result.answer = '相关资料已更新或过期，请重新咨询或联系辅导员核实。'
@@ -425,16 +445,24 @@ export function mountB(app, { db, save, requireAuth }) {
         },
       }
       }
-    } else if (c.turns.length < 3) {
+    } else if (c.turns.length < 2) {
       result.action = 'clarify'
       result.answer =
-        c.turns.length === 1
+        c.turns.length === 0
           ? '请补充发生地点，以及希望解决的具体问题。'
           : '请补充发生时间，以及已经尝试过的处理方式。'
     }
+    if (!wantsHuman && risk.level === 'low' && ['guidance', 'handoff', 'clarify'].includes(result.action)) {
+      const interpreted = await assistantModelGuidance(text, priorTopic, guidance, req.user, modelFor?.(req))
+      if (interpreted) result = { ...result, ...interpreted, action: 'guidance', engine: 'deepseek+rules' }
+    }
+    if (result.action === 'guidance') result.policyVersion = '知行桥办理指引 v4'
+    c.turns.push(text)
+    if (!existing) state.conversations.push(c)
     c.last = result
     save()
     res.json(result)
+    } finally { pendingConsultations.delete(c.id) }
     } catch (error) { next(error) }
   })
   app.use('/api/b', r)

@@ -84,7 +84,10 @@ export const api = {
     category: string
     location: string
     urgency: string
+    clientRequestId?: string
+    studentFlaggedHighRisk?: boolean
     attachments?: { name: string; type: string; size: string }[]
+    useLlm?: false
   }) => post<{ ticket: Ticket; message: string }>('/tickets', body),
   confirmTicket: (id: string, body: { score?: number; comment?: string; tags?: string[] }) =>
     post<{ ticket: Ticket; message: string }>(`/tickets/${id}/confirm`, body),

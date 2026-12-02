@@ -149,6 +149,24 @@ body.theme-counselor {
   display: grid;
   gap: 5px;
 }
+.workspace-tools-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin-top: 9px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+.workspace-tools-toggle:hover { background: var(--surface-muted); color: var(--accent); }
+.workspace-tools-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.workspace-tools-list:not([hidden]) { display: grid; gap: 5px; padding-left: 9px; }
 .workspace-navigation a {
   position: relative;
   display: flex;

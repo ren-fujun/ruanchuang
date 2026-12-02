@@ -1,0 +1,367 @@
+.role-student .student-personal-page {
+  --personal-ink: #292720;
+  --personal-muted: #665f54;
+  --personal-line: #e7dfd4;
+  --personal-paper: #f8f5ef;
+  --personal-card: #fffdf9;
+  width: min(100%, 740px);
+  margin-inline: auto;
+  background: var(--personal-paper);
+  color: var(--personal-ink);
+}
+
+.student-personal-page .page-header {
+  background: linear-gradient(var(--personal-paper) 80%, rgba(248, 245, 239, 0));
+}
+
+.student-personal-page .page-header-dot {
+  display: none;
+}
+
+.student-personal-page .page-header-titles h1 {
+  font-family: var(--campus-serif, 'Songti SC', SimSun, serif);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+
+.student-identity-card {
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid #e2e2d4;
+  border-radius: 23px;
+  background: radial-gradient(ellipse at 89% 12%, #e2eadb, transparent 59%), #f1f2e6;
+}
+
+.student-identity-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-identity-avatar.avatar {
+  flex: none;
+  border: 2px solid #fffaf0;
+  background: #e4bda9;
+  color: #553a30;
+}
+
+.student-identity-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.student-identity-copy h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.student-identity-copy p,
+.student-identity-copy > span {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--personal-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.student-identity-mark {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #d6dfd0;
+  border-radius: 50%;
+  background: #f7f9f2;
+  color: #55664d;
+}
+
+.student-identity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #dfe0d3;
+}
+
+.student-identity-meta > span {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fbfbf4;
+  color: #5b6153;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.student-identity-meta svg {
+  flex: none;
+}
+
+.student-personal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-personal-stat {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 11px 10px;
+  border: 1px solid rgba(72, 55, 37, .07);
+  border-radius: 15px;
+}
+
+.student-personal-stat.tone-lilac { background: #eee6f4; color: #5f4e71; }
+.student-personal-stat.tone-peach { background: #f5e5da; color: #805847; }
+.student-personal-stat.tone-sage { background: #e6eddf; color: #4d644d; }
+
+.student-personal-stat strong {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.student-personal-stat span {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.role-student .student-personal-profile .menu-card {
+  border: 1px solid var(--personal-line);
+  background: var(--personal-card);
+  box-shadow: none;
+}
+
+.student-personal-profile .profile-section-title strong {
+  font-size: 15px;
+}
+
+.student-personal-profile .menu-card button {
+  min-height: 60px;
+  gap: 10px;
+  padding: 9px 12px;
+  border-color: var(--personal-line);
+}
+
+.student-personal-profile .menu-card button:hover {
+  background: #f6f2ea;
+}
+
+.student-personal-profile .menu-card button:focus-visible {
+  outline-offset: -3px;
+}
+
+.student-personal-profile .menu-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 12px;
+}
+
+.student-personal-profile .menu-icon.mint { background: #e7eedf; color: #4d664c; }
+.student-personal-profile .menu-icon.peach { background: #f6e3d7; color: #815640; }
+.student-personal-profile .menu-icon.blue { background: #e4edf5; color: #47657a; }
+.student-personal-profile .menu-icon.neutral { background: #eee8f2; color: #665873; }
+
+.role-student .student-personal-profile .menu-copy strong {
+  color: var(--personal-ink);
+  font-size: 14px;
+}
+
+.student-personal-profile .menu-copy small {
+  color: var(--personal-muted);
+  font-size: 12px;
+  white-space: normal;
+}
+
+.student-personal-profile .menu-card button > svg {
+  flex: none;
+  color: #6f675f;
+}
+
+.role-student .student-personal-profile .signout-button {
+  border-color: #e8d8cc;
+  background: #fffbf5;
+  color: #814f40;
+  font-size: 13px;
+}
+
+.student-personal-messages .page-header-right .text-button {
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid var(--personal-line);
+  border-radius: 12px;
+  background: var(--personal-card);
+  color: #4b5f48;
+  font-size: 12px;
+}
+
+.student-personal-messages .page-header-right .text-button:disabled {
+  background: transparent;
+  color: var(--personal-muted);
+  opacity: .65;
+}
+
+.role-student .student-personal-messages .filter-bar {
+  display: inline-flex;
+  gap: 3px;
+  max-width: 100%;
+  padding: 3px;
+  overflow: visible;
+  border: 1px solid var(--personal-line);
+  border-radius: 14px;
+  background: #f0ebe4;
+}
+
+.role-student .student-personal-messages .filter-bar button {
+  min-height: 42px;
+  min-width: 66px;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--personal-muted);
+  font-size: 13px;
+}
+
+.role-student .student-personal-messages .filter-bar button.active {
+  border-color: var(--personal-line);
+  background: var(--personal-card);
+  color: var(--personal-ink);
+  box-shadow: 0 1px 3px rgba(56, 39, 26, .07);
+}
+
+.student-personal-messages .filter-bar button i {
+  min-width: 18px;
+  height: 17px;
+  background: #dfe9da;
+  color: #4b5f48;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.student-personal-messages .message-group {
+  margin-top: 18px;
+}
+
+.student-personal-messages .message-group-head {
+  margin: 0 0 7px;
+  color: var(--personal-muted);
+  letter-spacing: 0;
+  font-family: inherit;
+}
+
+.student-personal-messages .message-group-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.role-student .student-personal-messages .message-item {
+  position: relative;
+  gap: 10px;
+  padding: 12px;
+  border-color: var(--personal-line);
+  border-radius: 16px;
+  background: var(--personal-card);
+  box-shadow: none;
+}
+
+.role-student .student-personal-messages .message-item.unread {
+  border-color: #d8e1d1;
+  background: #fbfdf7;
+}
+
+.role-student .student-personal-messages .message-item:hover {
+  background: #f8f3eb;
+  transform: none;
+}
+
+.student-personal-messages .message-icon {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+  border-radius: 12px;
+  background: #ede5f4;
+  color: #655576;
+}
+
+.student-personal-messages .message-item.tone-blue .message-icon { background: #e4edf5; color: #47657a; }
+.student-personal-messages .message-item.tone-coral .message-icon { background: #f6e3d7; color: #8d4f41; }
+.student-personal-messages .message-item.tone-gold .message-icon { background: #f2ead3; color: #765e2a; }
+.student-personal-messages .message-item.tone-mint .message-icon { background: #e7eedf; color: #4d664c; }
+.student-personal-messages .message-item.tone-peach .message-icon { background: #f6e3d7; color: #815640; }
+
+.student-personal-messages .message-meta {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.role-student .student-personal-messages .message-meta strong {
+  color: var(--personal-ink);
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.student-personal-messages .message-meta time {
+  color: var(--personal-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-personal-messages .message-text {
+  display: block;
+  color: var(--personal-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.student-personal-messages .message-unread-dot {
+  background: #54744c;
+}
+
+.student-personal-messages .message-chevron {
+  color: #6f675f;
+}
+
+@media (min-width: 850px) {
+  .role-student .student-personal-profile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
+    gap: 16px;
+  }
+
+  .student-personal-profile > :is(.page-header, .student-identity-card, .student-personal-stats, .signout-button) {
+    grid-column: 1 / -1;
+  }
+
+  .student-personal-profile > :is(.profile-section, .student-personal-stats, .signout-button) {
+    margin-top: 0;
+  }
+
+  .student-personal-profile .page-header { margin-bottom: 0; }
+  .student-personal-profile .signout-button { width: auto; min-width: 172px; justify-self: start; }
+}
+
+@media (max-width: 350px) {
+  .student-identity-mark { display: none; }
+}

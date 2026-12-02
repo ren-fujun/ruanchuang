@@ -291,7 +291,9 @@ export function CounselorTicketDetail() {
         <div className="counselor-hero-top">
           <div className="detail-badges">
             <StatusPill status={ticket.status} label={ticket.statusLabel} />
-            <RiskBadge risk={ticket.risk} />
+            {ticket.studentFlaggedHighRisk
+              ? <span className="risk-badge risk-high">高危（学生主动标记）</span>
+              : <RiskBadge risk={ticket.risk} />}
             <span className={`urgency-badge ${ticket.urgency}`}>{ticket.urgencyLabel}</span>
           </div>
           <span className="counselor-hero-ai"><Sparkles size={12} />AI 已整理</span>
@@ -351,7 +353,7 @@ export function CounselorTicketDetail() {
           <p className="brief-summary">{ticket.ai.summary}</p>
           <div className="brief-risk-line">
             <ShieldLine risk={ticket.risk} />
-            <span>{ticket.ai.riskReason}</span>
+            <span>{ticket.studentFlaggedHighRisk ? '学生主动标记，请尽快联系学生并核实。' : ticket.ai.riskReason}</span>
           </div>
           <div className="brief-grid">
             <div><span>识别类型</span><strong>{ticket.category}</strong></div>

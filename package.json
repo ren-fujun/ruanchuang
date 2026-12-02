@@ -40,6 +40,8 @@
     "demo:b": "node scripts/demo-b.mjs",
     "test:b": "node scripts/e2e/b-workflows.mjs",
     "test:five-portals": "node scripts/e2e/five-portals.mjs",
+    "test:student-android": "npm run build:student && npm run build:counselor && node scripts/e2e/student-android.mjs",
+    "test:notification-alerts": "node --test server/notification-alerts.test.js",
     "test:b-trial": "node scripts/e2e/b-trial.mjs",
     "demo:b-trial": "node scripts/demo-b-trial.mjs",
     "knowledge:import": "node scripts/import-knowledge.mjs",
@@ -56,7 +58,8 @@
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.1"
+    "react-router-dom": "^6.28.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/react": "^18.3.17",

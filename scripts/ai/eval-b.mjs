@@ -28,7 +28,7 @@ const busyHistory = [
 const CASES = [
   {
     id: 'B-01',
-    desc: '宿舍漏水（含用电隐患）→ 高风险 + 复合工单 + 保卫处会签',
+    desc: '宿舍漏水（含用电隐患）→ 高风险 + 复合工单 + 宿管核查',
     text: '宿舍卫生间水龙头漏水，已经漏到柜子里，插排附近也渗水，怕漏电，请尽快处理',
     location: '学生公寓 3 号楼 412',
     expect: {
@@ -36,7 +36,7 @@ const CASES = [
       category: '宿舍生活',
       primaryDept: 'logistics',
       compound: true,
-      countersignIncludes: ['security'],
+      countersignIncludes: ['dorm'],
     },
   },
   {
@@ -53,9 +53,9 @@ const CASES = [
   },
   {
     id: 'B-04',
-    desc: '食堂吃出异物并腹泻 → 食品安全会签保卫处 + 校医院',
+    desc: '食堂吃出异物并腹泻 → 指引后勤投诉与及时就医',
     text: '今天中午在食堂吃出虫子，之后一直腹泻，肚子很痛',
-    expect: { category: '餐饮服务', primaryDept: 'canteen', countersignIncludes: ['security', 'clinic'], riskLevel: 'high' },
+    expect: { category: '餐饮服务', primaryDept: 'logistics', riskLevel: 'high' },
   },
   {
     id: 'B-05',
@@ -89,9 +89,9 @@ const CASES = [
   },
   {
     id: 'B-10',
-    desc: '电梯困人 → 特种设备安全会签保卫处',
+    desc: '电梯困人 → 特种设备安全同步院办',
     text: '图书馆电梯突然卡住，有人被困在里面了，很危险',
-    expect: { countersignIncludes: ['security'], riskLevel: 'high' },
+    expect: { countersignIncludes: ['office'], riskLevel: 'high' },
   },
   {
     id: 'B-11',

@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { LoadState, Panel, useAction, useCData } from "./ui";
 import type { PortalRole } from "./config";
 
-interface Repair {
+export interface Repair {
   id: string;
   version: number;
   repairType: string;
@@ -16,6 +16,10 @@ interface Repair {
   createdAt: string;
   claimantName: string | null;
   responseOverdue: boolean;
+  claimDueAt?: string | null;
+  minutesUntilClaim?: number | null;
+  claimOverdue?: boolean;
+  needsCoordination: boolean;
   terminal: boolean;
   result: { text: string } | null;
   feedback: { decision: string; reason: string } | null;
@@ -31,15 +35,30 @@ interface Repair {
 const send = (path: string, body: unknown) =>
   request(path, { method: "POST", body: JSON.stringify(body) });
 const when = (date: string) => new Date(date).toLocaleString("zh-CN");
+const repairNextSteps: Record<string, string> = {
+    pending_assignment: "等待后勤在责任范围内领取，目前无需重复提交。",
+    processing: "后勤正在处理，请保持联系方式畅通；有新结果会显示在这里。",
+    awaiting_feedback:
+      "请确认维修是否解决。若满意请确认；仍未解决可提交一次异议并说明原因。",
+    objection_pending_response:
+      "异议已送达后勤，等待书面说明；辅导员可以查看进度。",
+    pending_coordination: "双方记录已齐备，等待辅导员核对并协调结案。",
+    satisfied: "你已确认问题解决，本次报修已结束。",
+    coordinated_closed:
+      "辅导员已记录协调结论。如需再次现场服务，请按后续安排新建关联任务。",
+};
+const nextRepairStep = (status: string) =>
+  repairNextSteps[status] || "请查看当前状态，有疑问可通过试用反馈联系团队。";
 export function RepairList({ role }: { role: PortalRole }) {
   const resource = useCData<{ items: Repair[] }>("/repairs");
-  const [filter, setFilter] = useState("all"),
-    [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
+  const filter = params.get("status") || "all";
   const data =
     resource.data?.items.filter(
       (r) =>
-        (filter === "all" || r.status === filter) &&
-        (r.location + r.description + r.studentName + r.repairType).includes(
+        (filter === "all" || r.status === filter || (role === "counselor" && filter === "coordination" && r.needsCoordination)) &&
+        (r.id + r.location + r.description + r.studentName + r.repairType).includes(
           query.trim(),
         ),
     ) || [];
@@ -47,9 +66,10 @@ export function RepairList({ role }: { role: PortalRole }) {
     <div className="c-page">
       <h1>{role === "student" ? "我的报修" : "报修监督"}</h1>
       {role === "student" && (
-        <Link className="c-primary" to="/student/repairs/new">
-          提交报修
-        </Link>
+        <div className="c-actions">
+          <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
+          <Link className="c-primary" to="/student/repairs/new">提交报修</Link>
+        </div>
       )}
       <Panel title="报修事项">
         <div className="c-actions">
@@ -59,7 +79,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               className="c-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="地点、类型或学生"
+              placeholder="编号、地点、类型或学生"
             />
           </label>
           <label>
@@ -67,9 +87,18 @@ export function RepairList({ role }: { role: PortalRole }) {
             <select
               className="c-input"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setParams(current => {
+                  const updated = new URLSearchParams(current);
+                  if (next === "all") updated.delete("status");
+                  else updated.set("status", next);
+                  return updated;
+                }, { replace: true });
+              }}
             >
               <option value="all">全部</option>
+              {role === "counselor" && <option value="coordination">需要协调（含回应超时）</option>}
               <option value="pending_assignment">待后勤分配</option>
               <option value="processing">处理中</option>
               <option value="awaiting_feedback">待学生反馈</option>
@@ -143,15 +172,34 @@ export function RepairList({ role }: { role: PortalRole }) {
   );
 }
 export function RepairCreate() {
-  const meta = useCData<{ repairTypes: string[]; campus: string }>(
+  const meta = useCData<{
+    repairTypes: string[];
+    campus: string;
+    claimMinutes: number;
+    locations: {
+      campus: string;
+      buildings: { id: string; name: string; rooms: string[] }[];
+    }[];
+  }>(
       "/repairs/meta",
     ),
     action = useAction();
   const [type, setType] = useState(""),
+    [campus, setCampus] = useState(""),
+    [buildingId, setBuildingId] = useState(""),
+    [room, setRoom] = useState(""),
     [location, setLocation] = useState(""),
     [description, setDescription] = useState("");
   const key = useRef(crypto.randomUUID()),
     navigate = useNavigate();
+  const campusEntry = meta.data?.locations.find((item) => item.campus === campus);
+  const building = campusEntry?.buildings.find((item) => item.id === buildingId);
+  const structured = !!meta.data?.locations.length;
+  useEffect(() => {
+    if (meta.data?.locations.length && !campus) {
+      setCampus(meta.data.locations[0].campus);
+    }
+  }, [campus, meta.data?.locations]);
   return (
     <div className="c-page">
       <h1>提交报修</h1>
@@ -164,7 +212,7 @@ export function RepairCreate() {
               void action.run(async () => {
                 const result = (await send("/repairs", {
                   repairType: type,
-                  location,
+                  ...(structured ? { campus, buildingId, room } : { location: location.trim() }),
                   description,
                   requestId: key.current,
                 })) as { repair: Repair };
@@ -173,7 +221,7 @@ export function RepairCreate() {
               }, "报修已提交");
             }}
           >
-            <p>提交后将进入后勤待分配队列。校区：{meta.data?.campus}</p>
+            <p>提交后将进入后勤待分配队列，预计 {meta.data?.claimMinutes || 30} 分钟内有人接单。</p>
             <label>
               报修类型
               <select
@@ -190,18 +238,71 @@ export function RepairCreate() {
                 ))}
               </select>
             </label>
+            {structured ? <>
             <label>
-              报修地点
+              校区
+              <select
+                required
+                value={campus}
+                onChange={(e) => {
+                  setCampus(e.target.value);
+                  setBuildingId("");
+                  setRoom("");
+                  key.current = crypto.randomUUID();
+                }}
+              >
+                {meta.data?.locations.map((item) => (
+                  <option key={item.campus} value={item.campus}>{item.campus}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              楼栋
+              <select
+                required
+                value={buildingId}
+                onChange={(e) => {
+                  setBuildingId(e.target.value);
+                  setRoom("");
+                  key.current = crypto.randomUUID();
+                }}
+              >
+                <option value="">请选择楼栋</option>
+                {campusEntry?.buildings.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              房间或区域
+              <select
+                required
+                disabled={!building}
+                value={room}
+                onChange={(e) => {
+                  setRoom(e.target.value);
+                  key.current = crypto.randomUUID();
+                }}
+              >
+                <option value="">请选择房间或区域</option>
+                {building?.rooms.map((item) => (
+                  <option key={item} value={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            </> : <label>
+              报修地点{meta.data?.campus ? `（${meta.data.campus}）` : ""}
               <input
                 required
                 maxLength={120}
+                placeholder="填写楼栋、房间或公共区域"
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
                   key.current = crypto.randomUUID();
                 }}
               />
-            </label>
+            </label>}
             <label>
               故障描述
               <textarea
@@ -218,7 +319,10 @@ export function RepairCreate() {
             <button
               className="c-primary"
               disabled={
-                action.busy || !type || !location.trim() || !description.trim()
+                action.busy ||
+                !type ||
+                (structured ? !campus || !buildingId || !room : !location.trim()) ||
+                !description.trim()
               }
             >
               确认提交
@@ -271,6 +375,19 @@ export function RepairDetail({ role }: { role: PortalRole }) {
                 {r.statusLabel}
                 {r.responseOverdue ? " · 异议回应已超时" : ""}
               </p>
+              <div className="repair-next-step">
+                <strong>下一步</strong>
+                <span>{nextRepairStep(r.status)}</span>
+              </div>
+              {role === "student" && r.status === "pending_assignment" && (
+                <p className="claim-estimate">
+                  {r.claimOverdue
+                    ? "已超过预计接单时间，系统已将事项保留在后勤待办中。"
+                    : `预计 ${r.minutesUntilClaim ?? 30} 分钟内接单${
+                        r.claimDueAt ? `，最晚约 ${new Date(r.claimDueAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}` : ""
+                      }。`}
+                </p>
+              )}
               <p>{r.description}</p>
               <p>
                 提交时间：{when(r.createdAt)} · 后勤：
@@ -371,10 +488,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
                 </div>
               </Panel>
             )}
-            {role === "counselor" &&
-              (r.status === "pending_coordination" ||
-                (r.status === "objection_pending_response" &&
-                  r.responseOverdue)) && (
+            {role === "counselor" && r.needsCoordination && (
                 <Panel title="协调结案">
                   <form
                     className="c-form"

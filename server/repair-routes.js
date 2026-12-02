@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import express from 'express'
+import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from './campus-guidance.js'
 import {
   REPAIR_STATUS,
   REPAIR_STATUS_LABELS,
@@ -7,11 +8,15 @@ import {
   claimRepair,
   coordinateRepair,
   createRepair,
+  isRepairResponseOverdue,
+  needsRepairCoordination,
+  repairResponseDueAt,
   remindRepair,
   respondToRepairObjection,
   submitRepairFeedback,
   submitRepairResult,
 } from './repair-workflow.js'
+import { REPAIR_LOCATIONS, resolveRepairLocation } from './repair-locations.js'
 
 const REPAIR_TYPES = ['水电', '门窗', '空调采暖', '网络设施', '公共设施', '其他']
 const COUNSELOR_ROLES = ['student', 'counselor', 'logistics']
@@ -32,20 +37,21 @@ const canViewRepair = (user, repair) => {
   return false
 }
 
-const responseDueAtOf = (repair) =>
-  repair.history.findLast((entry) => entry.action === 'objection_submitted')
-    ?.responseDueAt || null
-
 const decorateRepair = (repair) => {
-  const responseDueAt = responseDueAtOf(repair)
+  const now = Date.now()
   return {
     ...repair,
     statusLabel: REPAIR_STATUS_LABELS[repair.status] || repair.status,
-    responseDueAt,
-    responseOverdue:
-      repair.status === REPAIR_STATUS.OBJECTION_PENDING_RESPONSE &&
-      Boolean(responseDueAt) &&
-      new Date(responseDueAt).getTime() <= Date.now(),
+    minutesUntilClaim: repair.claimDueAt
+      ? Math.max(0, Math.ceil((new Date(repair.claimDueAt).getTime() - Date.now()) / 60_000))
+      : null,
+    claimOverdue:
+      repair.status === REPAIR_STATUS.PENDING_ASSIGNMENT &&
+      Boolean(repair.claimDueAt) &&
+      new Date(repair.claimDueAt).getTime() <= Date.now(),
+    responseDueAt: repairResponseDueAt(repair),
+    responseOverdue: isRepairResponseOverdue(repair, now),
+    needsCoordination: needsRepairCoordination(repair, now),
     terminal: [REPAIR_STATUS.SATISFIED, REPAIR_STATUS.COORDINATED_CLOSED].includes(
       repair.status,
     ),
@@ -85,6 +91,11 @@ export function mountRepairRoutes(
     Number(process.env.REPAIR_RESPONSE_MINUTES) >= 0
       ? Number(process.env.REPAIR_RESPONSE_MINUTES)
       : 1440
+  const claimMinutes =
+    Number.isFinite(Number(process.env.REPAIR_CLAIM_MINUTES)) &&
+    Number(process.env.REPAIR_CLAIM_MINUTES) > 0
+      ? Number(process.env.REPAIR_CLAIM_MINUTES)
+      : 30
   const router = express.Router()
   router.use(requireAuth)
 
@@ -127,7 +138,10 @@ export function mountRepairRoutes(
     res.json({
       repairTypes: REPAIR_TYPES,
       campus: req.user.campus || null,
+      locations: REPAIR_LOCATIONS.filter(({ campus }) => db.users.some(user =>
+        user.role === 'logistics' && !user.disabled && inLogisticsScope(user, { campus }))),
       responseMinutes,
+      claimMinutes,
     })
   })
 
@@ -166,6 +180,7 @@ export function mountRepairRoutes(
     if (req.user.role !== 'student') {
       return res.status(403).json({ message: '只有学生可以提交报修。' })
     }
+    if (isHygieneOutsideQueue(req.body?.description, req.body?.location)) return res.status(422).json({ message: HYGIENE_CHANNEL })
     if (typeof req.user.campus !== 'string' || !req.user.campus.trim()) return res.status(403).json({ message:'尚未配置所属校区，请联系管理员。' })
     try {
       const key = requestIdOf(req.body)
@@ -180,16 +195,28 @@ export function mountRepairRoutes(
           user.role === 'counselor' &&
           user.studentIds?.includes(req.user.id),
       )
+      const structuredLocation = req.body?.buildingId && req.body?.room
+        ? resolveRepairLocation(req.body.campus, req.body.buildingId, req.body.room)
+        : null
+      if (req.body?.buildingId && !structuredLocation) {
+        return res.status(400).json({ message: '报修地点不在当前校区可办理范围内。' })
+      }
       const repair = createRepair({
         repairs: db.repairs,
         student: req.user,
         counselorId: counselor?.id || null,
         repairType: req.body?.repairType,
-        location: req.body?.location,
+        location: structuredLocation?.label || req.body?.location,
         description: req.body?.description,
-        campus: req.user.campus,
+        campus: structuredLocation?.campus || req.user.campus,
         requestId: requestIdOf(req.body),
+        claimMinutes,
       })
+      if (structuredLocation) {
+        repair.buildingId = structuredLocation.buildingId
+        repair.buildingName = structuredLocation.buildingName
+        repair.room = structuredLocation.room
+      }
       const exists = db.repairs.some((item) => item.id === repair.id)
       if (!exists) {
         repair.history.at(-1).requestFingerprint = fingerprint(req)

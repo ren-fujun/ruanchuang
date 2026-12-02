@@ -18,7 +18,7 @@ import { useApi } from "../../lib/useApi";
 import { useAuth } from "../../context/AuthContext";
 import type { StudentHomeData, CounselorDashboard, Ticket } from "../../types";
 import { LoadState, Panel, statusLabel, useCData } from "./ui";
-import type { Appointment, Bundle } from "./api";
+import type { AcademicCase, Appointment, Bundle } from "./api";
 import type { PortalRole } from "./config";
 
 const quickLinks = [
@@ -77,6 +77,46 @@ function TicketRows({
     </div>
   );
 }
+
+function RepairRows({
+  repairs,
+}: {
+  repairs: {
+    id: string;
+    location: string;
+    repairType: string;
+    status: string;
+    statusLabel: string;
+    responseOverdue: boolean;
+  }[];
+}) {
+  return (
+    <div>
+      {repairs.slice(0, 3).map((repair) => (
+        <Link
+          className="c-row"
+          key={repair.id}
+          to={"/student/repairs/" + repair.id}
+        >
+          <span className="c-icon">
+            <Wrench />
+          </span>
+          <span className="c-grow">
+            <strong>
+              {repair.repairType} · {repair.location}
+            </strong>
+            <small>
+              {repair.statusLabel}
+              {repair.responseOverdue ? " · 异议回应超时" : ""}
+            </small>
+          </span>
+          <span className="c-outline">查看进度</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function PortalHome({ role }: { role: PortalRole }) {
   const student = role === "student";
   const dashboard = useApi<StudentHomeData | CounselorDashboard>(
@@ -93,19 +133,13 @@ export function PortalHome({ role }: { role: PortalRole }) {
       responseOverdue: boolean;
       studentName: string;
     }[];
-  }>(student ? null : "/repairs");
+  }>("/repairs");
   const leaves = useCData<{
     items: { id: string; studentName: string; status: string }[];
   }>(student ? null : "/b/leaves");
-  const academic = useCData<{
-    items: {
-      id: string;
-      studentName: string;
-      course: string;
-      status: string;
-      collaboration?: { status: string };
-    }[];
-  }>(student ? null : "/b/cases");
+  const academic = useCData<{ items: AcademicCase[] }>(student ? null : "/b/cases");
+  const followUps = (academic.data?.items ?? []).flatMap(item => item.followUp
+    ? [{ id: item.id, course: item.course, studentName: item.studentName, ...item.followUp }] : []);
   const { user } = useAuth();
   const [text, setText] = useState("");
   const navigate = useNavigate();
@@ -115,9 +149,21 @@ export function PortalHome({ role }: { role: PortalRole }) {
     c = data as CounselorDashboard;
   const metrics = student
     ? [
-        [s.stats.total, "我的诉求"],
-        [s.stats.active, "正在跟进"],
-        [s.stats.completed, "已完成"],
+        [s.stats.total + (repairs.data?.items.length || 0), "我的诉求"],
+        [
+          s.stats.active +
+            (repairs.data?.items.filter((item) =>
+              !["satisfied", "coordinated_closed"].includes(item.status),
+            ).length || 0),
+          "正在跟进",
+        ],
+        [
+          s.stats.completed +
+            (repairs.data?.items.filter((item) =>
+              ["satisfied", "coordinated_closed"].includes(item.status),
+            ).length || 0),
+          "已完成",
+        ],
       ]
     : [
         [c.stats.pending, "待审核"],
@@ -134,7 +180,7 @@ export function PortalHome({ role }: { role: PortalRole }) {
       <div className="c-mobile-heading">
         <span>
           <BookOpen />
-          智汇中枢　<small>{student ? "学生端" : "辅导员端"}</small>
+          知行桥　<small>{student ? "学生端" : "辅导员端"}</small>
         </span>
         {!student && (
           <>
@@ -204,17 +250,27 @@ export function PortalHome({ role }: { role: PortalRole }) {
                   </strong>
                 </Link>
                 <Link to="/counselor/academic">
-                  待协商学业{" "}
+                  学业待办{" "}
                   <strong>
                     {academic.data?.items.filter(
                       (x) =>
                         x.status !== "completed" &&
-                        (!x.collaboration ||
+                        (x.followUp || !x.collaboration ||
                           x.collaboration.status === "unassigned"),
                     ).length ?? "—"}
                   </strong>
                 </Link>
               </div>
+              {followUps.map(item => (
+                <Link className="c-row" key={item.id} to={"/counselor/academic?case=" + encodeURIComponent(item.id)}>
+                  <BookOpen size={18} />
+                  <span className="c-grow">
+                    <strong>{item.course} · {item.studentName}</strong>
+                    <small>{item.reason}</small>
+                  </span>
+                  <span>{item.statusLabel}</span>
+                </Link>
+              ))}
               {(leaves.error || repairs.error || academic.error) && (
                 <p role="alert">部分待办加载失败，请进入对应页面重试。</p>
               )}
@@ -267,7 +323,15 @@ export function PortalHome({ role }: { role: PortalRole }) {
             </section>
           )}
           <Panel title={student ? "正在跟进" : "重点待办"}>
-            {student && <p><Link to="/student/repairs">查看我的报修进度 →</Link></p>}
+            {student && repairs.data?.items.some(
+              (item) => !["satisfied", "coordinated_closed"].includes(item.status),
+            ) && (
+              <RepairRows
+                repairs={repairs.data.items.filter(
+                  (item) => !["satisfied", "coordinated_closed"].includes(item.status),
+                )}
+              />
+            )}
             <TicketRows
               role={role}
               tickets={student ? s.activeTickets : c.queue}

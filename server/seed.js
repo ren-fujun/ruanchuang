@@ -1,225 +1,14 @@
+import { departments, departmentMap } from './departments.js'
+export { departments, departmentMap } from './departments.js'
 import { dormCheckSeed } from './dormSeed.js'
+import { campusProcedures } from './campus-guidance.js'
+import { campusDate, campusIso, shiftDay } from './appointment-time.mjs'
 
 const MINUTE = 60 * 1000
 const now = () => Date.now()
 const ago = (minutes) => new Date(now() - minutes * MINUTE).toISOString()
 const plus = (isoDate, minutes) => new Date(new Date(isoDate).getTime() + minutes * MINUTE).toISOString()
 const seq = (n) => String(n).padStart(3, '0')
-
-export const departments = [
-  {
-    id: 'dorm',
-    name: '学生公寓管理中心',
-    short: '宿管中心',
-    icon: 'building',
-    color: '#F3A987',
-    soft: '#FBE9DF',
-    sla: 120,
-    contact: '张岚 · 公寓 3 号楼值班室',
-    phone: '0571-8820 3103',
-    active: 4,
-    avgHours: 2.1,
-    onTime: 96,
-  },
-  {
-    id: 'logistics',
-    name: '后勤保障处',
-    short: '后勤保障',
-    icon: 'wrench',
-    color: '#88B7D9',
-    soft: '#E4F0F8',
-    sla: 240,
-    contact: '周明 · 后勤维修调度',
-    phone: '0571-8820 4120',
-    active: 5,
-    avgHours: 3.4,
-    onTime: 91,
-  },
-  {
-    id: 'office',
-    name: '学院办公室',
-    short: '院办',
-    icon: 'landmark',
-    color: '#B49ADB',
-    soft: '#F0EAF8',
-    sla: 480,
-    contact: '沈清 · 学院办公室',
-    phone: '0571-8820 5012',
-    active: 2,
-    avgHours: 5.2,
-    onTime: 98,
-  },
-  {
-    id: 'it',
-    name: '信息网络中心',
-    short: '信息中心',
-    icon: 'wifi',
-    color: '#83C5B0',
-    soft: '#E3F4EE',
-    sla: 180,
-    contact: '陆远 · 网络运维',
-    phone: '0571-8820 6088',
-    active: 3,
-    avgHours: 1.8,
-    onTime: 94,
-  },
-  {
-    id: 'security',
-    name: '保卫处',
-    short: '保卫处',
-    icon: 'shield',
-    color: '#E5BE65',
-    soft: '#FAF1D9',
-    sla: 60,
-    contact: '吴铮 · 校园安全指挥中心',
-    phone: '0571-8820 7110',
-    active: 2,
-    avgHours: 0.9,
-    onTime: 99,
-  },
-  {
-    id: 'psych',
-    name: '心理健康教育中心',
-    short: '心理中心',
-    icon: 'heart',
-    color: '#E6A4B4',
-    soft: '#FAE8ED',
-    sla: 120,
-    contact: '顾宁 · 专职心理咨询师',
-    phone: '0571-8820 8125',
-    active: 2,
-    avgHours: 1.4,
-    onTime: 97,
-  },
-  {
-    id: 'academic',
-    name: '教务处',
-    short: '教务处',
-    icon: 'book-open',
-    color: '#9C8BE8',
-    soft: '#EFEBFA',
-    sla: 480,
-    contact: '许衡 · 教务处学籍科',
-    phone: '0571-8820 5201',
-    active: 3,
-    avgHours: 4.2,
-    onTime: 97,
-  },
-  {
-    id: 'career',
-    name: '就业指导中心',
-    short: '就业中心',
-    icon: 'briefcase',
-    color: '#D9B370',
-    soft: '#FBF2DF',
-    sla: 480,
-    contact: '周妍 · 就业指导中心',
-    phone: '0571-8820 5308',
-    active: 1,
-    avgHours: 5.6,
-    onTime: 95,
-  },
-  {
-    id: 'library',
-    name: '图书馆',
-    short: '图书馆',
-    icon: 'library',
-    color: '#79BFAE',
-    soft: '#E7F6F1',
-    sla: 240,
-    contact: '叶青 · 图书馆读者服务部',
-    phone: '0571-8820 6102',
-    active: 2,
-    avgHours: 2.8,
-    onTime: 98,
-  },
-  {
-    id: 'clinic',
-    name: '校医院',
-    short: '校医院',
-    icon: 'stethoscope',
-    color: '#E6A0A8',
-    soft: '#FBEBEE',
-    sla: 120,
-    contact: '陈医生 · 校医院门诊',
-    phone: '0571-8820 7120',
-    active: 1,
-    avgHours: 1.1,
-    onTime: 99,
-  },
-  {
-    id: 'grad',
-    name: '毕业教育管理办公室',
-    short: '毕教办',
-    icon: 'graduation-cap',
-    color: '#8FA9E8',
-    soft: '#E9EEFB',
-    sla: 480,
-    contact: '方可 · 毕教办学位科',
-    phone: '0571-8820 5402',
-    active: 2,
-    avgHours: 4.8,
-    onTime: 96,
-  },
-  {
-    id: 'canteen',
-    name: '饮食服务中心',
-    short: '饮食中心',
-    icon: 'utensils',
-    color: '#DE9B72',
-    soft: '#FBEDE3',
-    sla: 180,
-    contact: '何敏 · 饮食服务中心质检组',
-    phone: '0571-8820 4230',
-    active: 2,
-    avgHours: 2.4,
-    onTime: 93,
-  },
-  {
-    id: 'finance',
-    name: '财务处',
-    short: '财务处',
-    icon: 'wallet',
-    color: '#7FBFA8',
-    soft: '#E6F5EF',
-    sla: 480,
-    contact: '钱霖 · 财务处收费科',
-    phone: '0571-8820 5501',
-    active: 1,
-    avgHours: 6.2,
-    onTime: 95,
-  },
-  {
-    id: 'youth',
-    name: '校团委',
-    short: '校团委',
-    icon: 'users',
-    color: '#C99BD8',
-    soft: '#F4EAF8',
-    sla: 480,
-    contact: '罗一 · 校团委办公室',
-    phone: '0571-8820 5603',
-    active: 2,
-    avgHours: 5.0,
-    onTime: 94,
-  },
-  {
-    id: 'sports',
-    name: '体育部',
-    short: '体育部',
-    icon: 'dumbbell',
-    color: '#84B6D6',
-    soft: '#E5F1F9',
-    sla: 240,
-    contact: '谭峰 · 体育部场馆管理',
-    phone: '0571-8820 5704',
-    active: 1,
-    avgHours: 2.2,
-    onTime: 97,
-  },
-]
-
-export const departmentMap = Object.fromEntries(departments.map((d) => [d.id, d]))
 
 export const userProfiles = [
   {
@@ -263,7 +52,7 @@ export const userProfiles = [
     password: '123456',
     title: '后勤保障处 · 维修调度',
     department: '后勤保障处',
-    repairScopes: ['主校区'],
+    repairScopes: ['A', 'B', 'C', 'D', 'E', 'F'],
   },
 ]
 
@@ -282,6 +71,15 @@ const student = (name) => {
   return { id: map[name] || `stu-${name}`, name }
 }
 
+const procedureKnowledge = (topic, hot = false) => {
+  const procedure = campusProcedures[topic]
+  return {
+    id: procedure.id, title: procedure.title, category: procedure.category, departmentId: procedure.departmentId,
+    keywords: procedure.keywords, steps: procedure.steps, summary: procedure.steps[0],
+    answer: procedure.steps.join('\n'), updatedAt: '2026-11-20', hot, icon: 'wrench',
+  }
+}
+
 export const knowledgeBase = [
   {
     id: 'kb-card',
@@ -297,20 +95,9 @@ export const knowledgeBase = [
     hot: true,
     icon: 'credit-card',
   },
-  {
-    id: 'kb-dorm',
-    title: '宿舍设施报修的正确姿势',
-    category: '宿舍生活',
-    keywords: ['宿舍', '报修', '热水', '漏水', '门锁', '空调', '床', '灯', '卫生间'],
-    summary: '紧急水电问题可直接拨打宿管值班电话，普通报修建议附现场照片。',
-    answer:
-      '宿舍公共设施故障可以通过本系统提交，填写具体楼栋、房间和故障现象，并尽量上传照片。涉及漏电、爆管、门锁失效等紧急情况，请同时拨打公寓 24 小时值班电话 0571-8820 3103，宿管员会优先上门。',
-    steps: ['确认具体楼栋 / 房间号', '拍照记录故障位置', '紧急水电问题同步电话报修', '保留报修工单号以便跟进'],
-    departmentId: 'dorm',
-    updatedAt: '2026-11-02',
-    hot: true,
-    icon: 'wrench',
-  },
+  procedureKnowledge('repair', true),
+  procedureKnowledge('leak'),
+  procedureKnowledge('hours'),
   {
     id: 'kb-proof',
     title: '在读证明 / 学籍证明怎么开？',
@@ -388,9 +175,9 @@ export const knowledgeBase = [
     keywords: ['诈骗', '可疑', '短信', '链接', '转账', '冒充', '安全'],
     summary: '不点链接、不转账，保留证据并联系校园安全指挥中心。',
     answer:
-      '不要点击陌生链接，也不要向任何人提供验证码或转账。请保留短信截图、对方账号等证据，立即拨打校园安全指挥中心 0571-8820 7110，或到行政楼 B 区 108 报案。若已产生资金损失，请同时拨打 110。',
-    steps: ['不点击、不转账、不提供验证码', '截图保留证据', '拨打校园安全指挥中心电话', '必要时拨打 110'],
-    departmentId: 'security',
+      '不要点击陌生链接，也不要向任何人提供验证码或转账。请保留短信截图、对方账号等证据，立即拨打学校公开的安全求助渠道。若已产生资金损失，请同时拨打 110。',
+    steps: ['不点击、不转账、不提供验证码', '截图保留证据', '通过学校公开渠道求助', '必要时拨打 110'],
+    departmentId: 'office',
     updatedAt: '2026-10-25',
     hot: false,
     icon: 'shield-alert',
@@ -905,9 +692,9 @@ export const tickets = [
     urgency: 'urgent',
     risk: 'medium',
     status: 'processing',
-    departmentIds: ['logistics', 'security'],
+    departmentIds: ['logistics'],
     ai: {
-      summary: '学生反映教学楼 A 座 2 号电梯异响并伴随晃动，涉及乘梯安全。建议后勤立即停梯检修，保卫处设置现场提示。',
+      summary: '学生反映教学楼 A 座 2 号电梯异响并伴随晃动，涉及乘梯安全。建议后勤立即停梯检修并设置现场提示。',
       riskReason: '涉及电梯运行安全，已标记为优先处置',
       sentiment: '担忧 · 安全风险',
       confidence: 0.97,
@@ -928,9 +715,9 @@ export const tickets = [
     urgency: 'normal',
     risk: 'low',
     status: 'pending_review',
-    departmentIds: ['security', 'logistics'],
+    departmentIds: ['logistics', 'office'],
     ai: {
-      summary: '学生反映宿舍区电动车充电位紧张，存在充满未挪车现象，建议保卫处与后勤评估扩容及超时提醒机制。',
+      summary: '学生反映宿舍区电动车充电位紧张，存在充满未挪车现象，建议院办与后勤评估扩容及超时提醒机制。',
       sentiment: '困扰 · 建议改进',
       confidence: 0.91,
       tags: ['充电桩', '资源紧张', '长效治理'],
@@ -951,40 +738,17 @@ export const tickets = [
     urgency: 'urgent',
     risk: 'high',
     status: 'processing',
-    departmentIds: ['security', 'dorm'],
+    departmentIds: ['dorm', 'logistics'],
     ai: {
-      summary: '学生反映 6 号楼 3 层消防通道被纸箱和旧家具占用，影响紧急疏散。需保卫处、宿管中心立即现场清理并排查来源。',
+      summary: '学生反映 6 号楼 3 层消防通道被纸箱和旧家具占用，影响紧急疏散。需后勤、宿管中心立即现场清理并排查来源。',
       riskReason: '消防通道占用属于重大安全隐患，触发 60 分钟紧急 SLA',
       sentiment: '担忧 · 公共安全',
       confidence: 0.98,
       tags: ['消防通道', '安全隐患', '6 号楼', '紧急'],
-      draft: '同学你好，已通知保卫处和宿管中心到现场处理，请勿自行搬动堆物，注意通行安全。',
+      draft: '同学你好，已通知后勤和宿管中心到现场处理，请勿自行搬动堆物，注意通行安全。',
     },
     attachments: [{ name: '楼道堆物.jpg', type: 'image', size: '1.6 MB' }],
     lastUrgedAt: ago(48),
-  }),
-  baseTicket({
-    id: 'ZX20261107005',
-    title: '一食堂二楼档口操作台卫生问题',
-    description: '中午在一食堂二楼看到一个档口把生食和熟食放在同一个台面上，旁边还有没盖盖子的垃圾桶，感觉不太卫生。',
-    category: '安全保卫',
-    location: '一食堂 2F',
-    studentId: 'stu-zheng',
-    studentName: '郑凯',
-    createdAt: ago(72),
-    dueAt: plus(ago(72), 240),
-    urgency: 'high',
-    risk: 'medium',
-    status: 'pending_review',
-    departmentIds: ['logistics', 'security'],
-    ai: {
-      summary: '学生反映一食堂二楼档口存在生熟混放、垃圾桶未加盖等食品安全隐患。建议后勤保障处联合保卫处现场检查。',
-      riskReason: '涉及食品安全，建议当日完成现场核查并留存记录',
-      sentiment: '担忧 · 食品安全',
-      confidence: 0.93,
-      tags: ['食品安全', '食堂卫生', '现场核查'],
-      draft: '',
-    },
   }),
   baseTicket({
     id: 'ZX20261107004',
@@ -1092,9 +856,9 @@ export const tickets = [
     urgency: 'urgent',
     risk: 'medium',
     status: 'completed',
-    departmentIds: ['security', 'it'],
+    departmentIds: ['it', 'office'],
     ai: {
-      summary: '学生收到冒充教务处的钓鱼短信，未点击链接。建议保卫处备案并开展反诈提醒，信息中心封堵相关域名。',
+      summary: '学生收到冒充教务处的钓鱼短信，未点击链接。建议院办记录并开展反诈提醒，信息中心封堵相关域名。',
       riskReason: '涉及冒充校方与钓鱼链接，虽未点击仍需快速处置',
       sentiment: '警惕 · 求证',
       confidence: 0.97,
@@ -1254,9 +1018,9 @@ export const tickets = [
     urgency: 'high',
     risk: 'medium',
     status: 'completed',
-    departmentIds: ['security'],
+    departmentIds: ['office'],
     ai: {
-      summary: '学生反映午间主干道电动车超速存在碰撞风险，建议保卫处加强高峰时段巡查与限速提示。',
+      summary: '学生反映午间主干道电动车超速存在碰撞风险，建议向院办反映，由校方相关渠道核实。',
       riskReason: '涉及校园交通与人身安全，建议当日响应',
       sentiment: '担忧 · 安全',
       confidence: 0.94,
@@ -1381,6 +1145,21 @@ export const notifications = [
   },
 ]
 
+const seedAppointments = () => {
+  const owner = userProfiles.find(user => user.id === 'cou-chen')
+  const day = shiftDay(campusDate(), 1)
+  const slots = [540, 570, 870].map((start, index) => ({
+    id: 'demo-appointment-' + index, version: 1, ownerId: owner.id, ownerName: owner.name,
+    startsAt: campusIso(day, start), endsAt: campusIso(day, start + 30),
+  }))
+  const student = userProfiles.find(user => user.id === 'stu-lin')
+  const { startsAt, endsAt, ownerId, ownerName } = slots[1]
+  const bookings = [{ id: 'demo-booking-1', version: 1, slotId: slots[1].id, status: 'scheduled',
+    studentId: student.id, studentName: student.name, startsAt, endsAt, ownerId, ownerName,
+    topic: '选课咨询（演示）', createdAt: new Date().toISOString() }]
+  return { slots, bookings }
+}
+
 export const seedData = () => ({
   version: 1,
   createdAt: new Date().toISOString(),
@@ -1391,4 +1170,5 @@ export const seedData = () => ({
   knowledgeBase,
   dormCheck: dormCheckSeed(),
   sessions: [],
+  appointments: seedAppointments(),
 })

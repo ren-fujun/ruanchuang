@@ -20,6 +20,19 @@ export const REPAIR_STATUS_LABELS = Object.freeze({
   coordinated_closed: '协调结案',
 })
 
+export const repairResponseDueAt = repair => repair.history?.findLast(
+  entry => entry.action === 'objection_submitted',
+)?.responseDueAt || null
+
+export function isRepairResponseOverdue(repair, now = Date.now()) {
+  const dueAt = repairResponseDueAt(repair)
+  return repair.status === REPAIR_STATUS.OBJECTION_PENDING_RESPONSE &&
+    Boolean(dueAt && Date.parse(dueAt) <= now)
+}
+
+export const needsRepairCoordination = (repair, now) =>
+  repair.status === REPAIR_STATUS.PENDING_COORDINATION || isRepairResponseOverdue(repair, now)
+
 export class RepairWorkflowError extends Error {
   constructor(message, status = 400) {
     super(message)
@@ -70,6 +83,7 @@ export function createRepair({
   description,
   campus,
   requestId,
+  claimMinutes = 30,
 }) {
   if (student?.role !== 'student') {
     throw new RepairWorkflowError('只有学生可以提交报修', 403)
@@ -85,7 +99,11 @@ export function createRepair({
     return existing
   }
 
-  const now = new Date().toISOString()
+  const issuedAt = new Date()
+  const now = issuedAt.toISOString()
+  const claimDueAt = new Date(
+    issuedAt.getTime() + claimMinutes * 60_000,
+  ).toISOString()
   const repair = {
     id: nextRepairId(repairs),
     status: REPAIR_STATUS.PENDING_ASSIGNMENT,
@@ -106,6 +124,7 @@ export function createRepair({
     coordination: null,
     createdAt: now,
     updatedAt: now,
+    claimDueAt,
     terminalAt: null,
     history: [
       historyEntry('created', student, {
@@ -291,16 +310,10 @@ export function coordinateRepair({
   if (counselor?.role !== 'counselor' || repair.counselorId !== counselor.id) {
     throw new RepairWorkflowError('无权协调该事项', 403)
   }
-  const responseDueAt = repair.history.findLast(
-    (entry) => entry.action === 'objection_submitted',
-  )?.responseDueAt
-  const responseOverdue =
-    repair.status === REPAIR_STATUS.OBJECTION_PENDING_RESPONSE &&
-    responseDueAt &&
-    new Date(responseDueAt).getTime() <= now.getTime()
-  if (repair.status !== REPAIR_STATUS.PENDING_COORDINATION && !responseOverdue) {
+  if (!needsRepairCoordination(repair, now.getTime())) {
     throw new RepairWorkflowError('当前状态不能协调结案', 409)
   }
+  const responseOverdue = isRepairResponseOverdue(repair, now.getTime())
   const text = cleanText(conclusion, 1000, '协调结论')
   const nextText = cleanText(followUp, 500, '后续安排')
   const ownerText = cleanText(owner, 50, '后续负责人')

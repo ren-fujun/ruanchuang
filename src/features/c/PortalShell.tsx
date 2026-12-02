@@ -28,7 +28,7 @@ export function PortalShell({ role }: { role: PortalRole }) {
   const items = student
     ? ([
         ["home", "首页", House],
-        ["tickets", "进度", ClipboardList],
+        ["progress", "进度", ClipboardList],
         ["messages", "消息", Bell],
         ["academic", "学业支持", GraduationCap],
         ["appointments", "预约沟通", CalendarDays],
@@ -50,7 +50,7 @@ export function PortalShell({ role }: { role: PortalRole }) {
       ] as const);
   const dock = items.filter(([path]) =>
     student
-      ? ["home", "tickets", "appointments", "messages", "profile"].includes(path)
+      ? ["home", "progress", "appointments", "messages", "profile"].includes(path)
       : ["home", "tickets", "appointments", "repairs", "profile"].includes(path),
   );
   return (
@@ -59,7 +59,7 @@ export function PortalShell({ role }: { role: PortalRole }) {
         <Link className="c-brand" to={root + "/home"}>
           <GraduationCap />
           <span>
-            智汇中枢<small>高校综合服务</small>
+            知行桥<small>高校综合服务</small>
           </span>
         </Link>
         {student && (
