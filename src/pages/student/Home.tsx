@@ -34,7 +34,7 @@ const personalLinks = [
   { title: '我的请假', to: '/student/leaves', Icon: ClipboardCheck },
   { title: '我的预约', to: '/student/appointments', Icon: CalendarDays },
   { title: '报修进度', to: '/student/repairs', Icon: Wrench },
-  { title: '学业支持', to: '/student/academic', Icon: GraduationCap },
+  { title: '我的学业', to: '/student/academic', Icon: GraduationCap },
 ]
 
 const knowledgeIcons: Record<string, LucideIcon> = {

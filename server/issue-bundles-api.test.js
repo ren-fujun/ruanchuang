@@ -34,7 +34,7 @@ try {
   const student=(await request('/api/auth/demo',null,{role:'student'})).body.token
   const unscoped=(await request('/api/auth/login',null,{account:'no-scope',password:'test'})).body.token
   const limited=(await request('/api/auth/login',null,{account:'limited',password:'test'})).body.token
-  assert.equal((await request('/api/academic/cases/mine',student)).status,501)
+  assert.equal((await request('/api/academic/cases/mine',student)).status,200)
   assert.equal((await request('/api/academic/cases/mine',counselor)).status,403)
   const tickets=(await request('/api/tickets',counselor)).body.tickets
   const page=(await request('/api/tickets?page=1&pageSize=1',counselor)).body

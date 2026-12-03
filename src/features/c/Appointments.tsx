@@ -1,3 +1,5 @@
+import { CalendarDays, ArrowLeft } from "lucide-react";
+import "./student-appointments.css";
 import { useEffect, useRef, useState } from "react";
 import type { PortalRole } from "./config";
 import { operationId, write, type Appointment, type AppointmentBookingMode, type AppointmentCategory, type Slot } from "./api";
@@ -128,8 +130,9 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
     setBookingMode("exclusive");
     key.current = operationId();
   }
-  return <div className="c-page c-appointments">
-    <h1>{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>
+  return <div className={"c-page c-appointments"+(student?" student-appointments":"")}>
+    <h1>{student && <CalendarDays size={27} aria-hidden="true"/>}{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>
+    {student && !historyOnly && <Link className="appointment-home-link" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link>}
     {historyOnly && <div className="c-actions">
       <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
       <Link className="c-primary" to="/student/appointments">查看周课表</Link>

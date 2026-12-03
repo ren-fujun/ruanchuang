@@ -9,3 +9,29 @@
 .b-leave-card{padding:20px;margin:18px 0;background:white;border:1px solid #e6e0f5;border-radius:18px}
 .b-actions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
 .b-leaves [role=alert],.b-collaboration [role=alert]{color:#9c3548}
+
+/* Day-based leave requests with a dedicated, touch-sized calendar trigger. */
+.b-leave-subtitle { color:#687267; margin:8px 0 20px; }
+.b-leaves .b-leave-form { padding:22px; border:1px solid #dfe6da; border-radius:20px; background:#fffdf9; gap:20px; }
+.b-leave-form > label { font-weight:600; }
+.b-leave-form > label select,.b-leave-form > label textarea { margin-top:3px; font-weight:400; }
+.b-leave-dates { min-width:0; margin:0; padding:16px; border:1px solid #dce6d8; border-radius:16px; background:#f5f8f1; }
+.b-leave-dates legend { padding:0 7px; font-weight:700; color:#315b43; }
+.b-leave-dates > p { margin:0 0 14px; font-size:13px; color:#687267; }
+.b-leave-date-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.b-date-field { min-width:0; }
+.b-date-field > label { margin-bottom:8px; font-weight:600; font-size:14px; }
+.b-date-control { display:flex; align-items:center; min-height:54px; border:1px solid #b9cbb3; border-radius:12px; background:#fff; overflow:hidden; }
+.b-leaves .b-date-control input { width:0; flex:1; border:0; padding:12px 8px 12px 12px; background:transparent; outline:none; }
+.b-date-control input::-webkit-calendar-picker-indicator { display:none; }
+.b-leaves .b-date-trigger { display:flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:46px; margin:3px; padding:8px 10px; border:0; border-radius:9px; background:#315b43; color:#fff; font-size:13px; }
+.b-leaves .b-date-trigger:hover { background:#244a34; }
+.b-date-control:focus-within { outline:2px solid #7eab86; outline-offset:2px; }
+.b-leave-dates > .b-leave-duration { margin:14px 0 0; color:#315b43; font-weight:700; }
+.b-leaves .b-leave-submit { min-height:48px; background:#315b43; color:#fff; border-color:#315b43; font-weight:700; }
+.b-leave-form textarea { min-height:120px; }
+@media(max-width:540px) { .b-leaves .b-leave-form { padding:16px; }.b-leave-date-grid { grid-template-columns:minmax(0,1fr); } }
+
+.b-leave-slots{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}.b-leaves .b-leave-slots button{background:#fff;color:#48614a;border-color:#d4dfcf;min-width:70px}.b-leaves .b-leave-slots button[aria-pressed=true]{background:#315b43;color:#fff;border-color:#315b43}.b-leave-times{margin-top:16px}.b-leave-times label{font-size:14px;font-weight:600}.b-leave-dates>.b-leave-slot-hint{margin:12px 0 0;font-size:12px}.b-leave-duration{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.b-leave-empty{display:flex;align-items:center;gap:16px;padding:24px 22px;margin:20px 0;border:1px dashed #d6e1d0;border-radius:18px;background:#f8faf5;color:#687568}.b-leave-empty>svg{flex:none;color:#7c997b}.b-leave-empty h3{margin:0 0 6px;font-size:16px;color:#3d5642}.b-leave-empty p{margin:0;font-size:13px;line-height:1.7}
+
+.b-assigned-approver{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid #dbe5d5;background:#f5f8f1;font-weight:600}.b-assigned-approver span{font-size:12px;font-weight:400;color:#7c8a73}

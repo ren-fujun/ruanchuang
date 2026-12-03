@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Plus, Wrench, Search, SlidersHorizontal } from "lucide-react";
+import "./student-repairs.css";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { LoadState, Panel, useAction, useCData } from "./ui";
@@ -63,18 +65,18 @@ export function RepairList({ role }: { role: PortalRole }) {
         ),
     ) || [];
   return (
-    <div className="c-page">
-      <h1>{role === "student" ? "我的报修" : "报修监督"}</h1>
+    <div className={"c-page" + (role === "student" ? " student-repairs" : "")}>
+      <h1>{role === "student" && <Wrench size={28} aria-hidden="true"/>}{role === "student" ? "我的报修" : "报修监督"}</h1>
       {role === "student" && (
         <div className="c-actions">
-          <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
-          <Link className="c-primary" to="/student/repairs/new">提交报修</Link>
+          <Link className="repair-home-link" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link>
+          <Link className="repair-create-link" to="/student/repairs/new"><Plus size={18} aria-hidden="true"/>提交报修</Link>
         </div>
       )}
       <Panel title="报修事项">
-        <div className="c-actions">
+        {(role!=="student" || (resource.data?.items.length ?? 0)>0) && <div className="c-actions repair-filters">
           <label>
-            搜索
+            <span className="repair-filter-label"><Search size={16} aria-hidden="true"/>搜索报修</span>
             <input
               className="c-input"
               value={query}
@@ -83,7 +85,7 @@ export function RepairList({ role }: { role: PortalRole }) {
             />
           </label>
           <label>
-            状态
+            <span className="repair-filter-label"><SlidersHorizontal size={16} aria-hidden="true"/>办理状态</span>
             <select
               className="c-input"
               value={filter}
@@ -108,7 +110,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               <option value="coordinated_closed">协调结案</option>
             </select>
           </label>
-        </div>
+        </div>}
         <LoadState resource={resource}>
           {role === "counselor" && data.length > 0 ? (
             <div className="c-table-wrap">
@@ -165,7 +167,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               </Link>
             ))
           )}
-          {!data.length && <p>当前没有符合条件的报修。</p>}
+          {!data.length && <div className="repair-empty"><Wrench size={32} aria-hidden="true"/><h3>{query || filter!=="all" ? "没有找到匹配的报修" : "暂无报修记录"}</h3><p>{query || filter!=="all" ? "可以调整关键词或状态后再查看。" : "提交报修后，可在这里查看处理进度。"}</p></div>}
         </LoadState>
       </Panel>
     </div>

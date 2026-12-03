@@ -1,3 +1,5 @@
+import { mountStudentLearning } from './student-learning.js'
+import { mountTimetable } from './student-timetable.js'
 import { mountB } from './b/routes.js'
 import { mountAppointments } from './appointments.js'
 import { createNotificationAlerts } from './notification-alerts.js'
@@ -1703,15 +1705,8 @@ app.post('/api/academic/batches/:id/dispatch', requireAuth, requireRole('academi
   return res.json({ item:batch, createdCount:created.length })
 })
 
-app.get('/api/academic/cases/mine', requireAuth, requireRole('student'), (req, res) => {
-  if (db.settings?.studentAcademicViewEnabled !== true) return res.status(501).json({ message: '学生学业信息展示尚未开放。' })
-  const items = (db.b?.cases || []).filter(item => item.studentId === req.user.id && !item.correctionCancelled).map(item => ({
-    id:item.id, studentName:req.user.name, course:item.course, status:item.status, version:item.version,
-    result:item.result ? { value:item.result.value, source:'', at:item.result.at } : null,
-    records:(item.records || []).filter(record => record.type === 'official_result').map(record => ({ type:record.type, at:record.at, actor:'' })),
-  }))
-  return res.json({ items })
-})
+mountStudentLearning(app, { db, save, requireAuth })
+mountTimetable(app, { db, save, requireAuth })
 
 mountB(app, { db, save, requireAuth, modelFor: trackedFor })
 mountConsult(app, { db, save, requireAuth, retrieve })

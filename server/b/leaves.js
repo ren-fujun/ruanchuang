@@ -1,5 +1,18 @@
 import crypto from 'node:crypto'
 import { operation, notice } from './operations.js'
+import { campusDate, campusIso, shiftDay } from '../appointment-time.mjs'
+
+export function leaveDateRange(body, now = Date.now()) {
+  const hasDays = Object.hasOwn(body, 'startsOn') || Object.hasOwn(body, 'endsOn')
+  if (hasDays) {
+    const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value+'T00:00:00Z')) && new Date(value+'T00:00:00Z').toISOString().slice(0,10) === value
+    if (Object.hasOwn(body, 'startsAt') || Object.hasOwn(body, 'endsAt') || !validDay(body.startsOn) || !validDay(body.endsOn) || body.startsOn < campusDate(now) || body.endsOn < body.startsOn) throw new Error('请选择今天或之后的开始日期，结束日期不能早于开始日期。')
+    return { startsOn: body.startsOn, endsOn: body.endsOn, timePrecision: 'date', startsAt: campusIso(body.startsOn, 0), endsAt: campusIso(shiftDay(body.endsOn, 1), 0) }
+  }
+  const {startsAt, endsAt} = body
+  if (![startsAt, endsAt].every(value => typeof value === 'string' && Number.isFinite(Date.parse(value))) || Date.parse(startsAt) <= now || Date.parse(endsAt) <= Date.parse(startsAt)) throw new Error('请填写未来开始时间和晚于开始的结束时间。')
+  return { startsAt: new Date(startsAt).toISOString(), endsAt: new Date(endsAt).toISOString() }
+}
 
 const roles = ['student', 'counselor', 'mentor']
 export function leaveApprovers(db, student) {
@@ -33,20 +46,17 @@ export function mountLeaves(r, { db, save, state, audit }) {
   r.get('/leaves', guard, (req, res) => res.json({ items: state.leaves.filter(x => visible(x, req.user)) }))
   r.post('/leaves', guard, (req, res) => {
     if (req.user.role !== 'student') return fail(res, '仅学生可申请请假', 403)
-    const { approverId, startsAt, endsAt, reason } = req.body || {}
+    const { approverId, reason } = req.body || {}
     if (!leaveApprovers(db, req.user).some(u => u.id === approverId)) return fail(res, '审批人不在授权范围，请联系管理员配置学生关系', 403)
     const finish = operation(req, res, state, 'leave:create'); if (!finish) return
-    if (![startsAt, endsAt].every(x => typeof x === 'string' && Number.isFinite(Date.parse(x))) ||
-      Date.parse(startsAt) <= Date.now() || Date.parse(endsAt) <= Date.parse(startsAt) ||
-      typeof reason !== 'string' || !reason.trim() || reason.length > 2000)
-      return fail(res, '请填写未来开始时间、晚于开始的结束时间和不超过2000字的原因')
-    if (state.leaves.some(x => x.studentId === req.user.id && ['pending', 'approved'].includes(x.status) &&
-      Date.parse(x.startsAt) < Date.parse(endsAt) && Date.parse(x.endsAt) > Date.parse(startsAt)))
-      return fail(res, '该时间段已有待批或已批准申请', 409)
+    let range
+    try { range = leaveDateRange(req.body || {}) } catch (error) { return fail(res, error.message) }
+    if (typeof reason !== 'string' || !reason.trim() || reason.length > 2000) return fail(res, '请填写不超过2000字的请假原因。')
+    if (state.leaves.some(x => x.studentId === req.user.id && ['pending', 'approved'].includes(x.status) && Date.parse(x.startsAt) < Date.parse(range.endsAt) && Date.parse(x.endsAt) > Date.parse(range.startsAt))) return fail(res, '该时间段已有待批或已批准申请', 409)
     const item = { id: crypto.randomUUID(), studentId: req.user.id, studentName: req.user.name,
       educationLevel: req.user.educationLevel, approverId,
       approverName: db.users.find(x => x.id === approverId).name,
-      startsAt: new Date(startsAt).toISOString(), endsAt: new Date(endsAt).toISOString(), reason: reason.trim(),
+      ...range, reason: reason.trim(),
       status: 'pending', version: 1, createdAt: new Date().toISOString(), decision: null }
     state.leaves.push(item)
     notice(db, approverId, '新的请假待审批', '请进入请假审批查看授权申请。')
