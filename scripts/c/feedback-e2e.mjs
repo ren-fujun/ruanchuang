@@ -23,6 +23,7 @@ const data = bTrialFixture();
 for (const u of data.users) {
   u.passwordHash = hashPassword("testing-pass-123");
   u.mustChangePassword = false;
+  delete u.demoOnly; // These are explicitly provisioned isolated trial accounts.
 }
 const dir = await mkdtemp(path.join(tmpdir(), "c-feedback-"));
 await writeFile(path.join(dir, "store.json"), JSON.stringify(data));

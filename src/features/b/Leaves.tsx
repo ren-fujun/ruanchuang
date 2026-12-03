@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, ClipboardList, Clock3 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { BCall } from './Collaboration'
 import './leaves.css'
 export const leaveStatusLabels = { pending: '待审批', approved: '已同意', rejected: '已驳回' }
@@ -39,7 +40,7 @@ function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: ()
       <button disabled={busy || !note.trim()} onClick={() => void act('rejected')}>驳回申请</button>
     </div></div>
 }
-export function LeavePanel({ role, call, historyOnly = false, leaveId }: { role: string; call: BCall; historyOnly?: boolean; leaveId?: string | null }) {
+export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHome = false, historyActions = false }: { role: string; call: BCall; historyOnly?: boolean; leaveId?: string | null; studentHome?: boolean; historyActions?: boolean }) {
   const [items, setItems] = useState<LeaveRecord[]>([]), [options, setOptions] = useState<any[]>([]),
     [level, setLevel] = useState(''), [approverId, setApprover] = useState(''),
     [startsOn, setStart] = useState(''), [endsOn, setEnd] = useState(''), [slot, setSlot] = useState('morning'), [startTime, setStartTime] = useState('08:00'), [endTime, setEndTime] = useState('12:00'), [reason, setReason] = useState(''),
@@ -66,8 +67,13 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId }: { role:
   const selectSlot = (value:string) => { setSlot(value); const times:Record<string,string[]>={morning:['08:00','12:00'],afternoon:['14:00','18:00'],all:['00:00','23:59']}; if(times[value]){setStartTime(times[value][0]);setEndTime(times[value][1])} }
   const visibleItems = leaveId ? items.filter(item => item.id === leaveId) : items
   return <div className="b-leaves">
-    <h2>{historyOnly ? '请假审批进度' : role === 'student' ? '我的请假' : '请假审批'}</h2>
-    {!historyOnly && loaded && <p className="b-leave-subtitle">{role === 'student' ? level === 'undergraduate' ? '本科生请假 · 由关联辅导员审批' : level === 'postgraduate' ? '研究生请假 · 由关联班导师审批' : '尚未配置学生类型，请联系管理员。' : '仅展示分配给你且仍在授权范围内的申请。'}</p>}
+    <header className={studentHome ? 'student-service-header' : undefined}>
+      <h2>{historyOnly ? '请假审批进度' : role === 'student' ? '我的请假' : '请假审批'}</h2>
+      {studentHome && <Link className="student-service-home" to={historyOnly?"/student/progress":"/student/home"}>{historyOnly?"返回进度总览":"返回首页"}</Link>}
+    </header>
+
+    {!historyOnly && loaded && role === 'student' && level === '' && <p className="b-leave-subtitle">尚未配置学生类型，请联系管理员。</p>}
+    {!historyOnly && loaded && role !== 'student' && <p className="b-leave-subtitle">仅展示分配给你且仍在授权范围内的申请。</p>}
     {error && <p role="alert">{error}</p>}
     {!loaded && !error && <p>正在加载…</p>}
     {!historyOnly && role === 'student' && loaded && !options.length && <p>暂无可选审批人，请联系管理员配置对应关系。</p>}

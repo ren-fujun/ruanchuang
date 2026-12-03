@@ -101,6 +101,25 @@ export function fuse(lexical, dense, limit = 6) {
   for (const ranking of [lexical, dense]) ranking.forEach((row, i) => scores.set(String(row.id), (scores.get(String(row.id)) || 0) + 1 / (60 + i + 1)))
   return [...scores].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id)
 }
+// Exact document-title requests receive a bounded priority after scope filtering.
+export function prioritizeTitles(query, candidates, ranked, limit=6) {
+  const normalize = value => String(value).replace(/（[^）]*）|\([^)]*\)/g,'').replace(/[\s，。？?、]/g,'')
+  const q=normalize(query)
+  // Broad overview requests need complementary sections, rather than six adjacent chunks.
+  if(/(?:综测|综合测评)(?:的)?(?:细则|规则)(?:是什么|有哪些|介绍|[？?。])?$/.test(String(query).split('\n')[0].trim())) {
+    const picks=[
+      candidates.find(c=>/计分构成/.test(c.title)&&/25%|70%/.test(c.excerpt)),
+      candidates.find(c=>/组织.*公示/.test(c.title)&&/初步测评/.test(c.excerpt)),
+      candidates.find(c=>/组织.*公示/.test(c.title)&&/公示期/.test(c.excerpt)),
+      candidates.find(c=>/证明材料.*重复/.test(c.title)),
+      candidates.find(c=>/适用范围/.test(c.title)&&/2023/.test(c.excerpt)),
+      candidates.find(c=>/德美劳/.test(c.title))
+    ].filter(Boolean)
+    return [...new Set([...picks.map(c=>c.id),...ranked])].slice(0,limit)
+  }
+  const direct=candidates.filter(c=>{const title=normalize(c.title);return title.length>=4 && q.includes(title)})
+  return [...new Set([...direct.map(c=>c.id),...ranked])].slice(0,limit)
+}
 export async function importCorpus({ manifest, sourceDir, fetchImpl = fetch, embedImpl = embed } = {}) {
   const chunks = loadCorpus(manifest, sourceDir)
   if (!chunks.length) throw new Error('No reviewed full-text documents. Review rag-catalog.json first.')
@@ -130,15 +149,26 @@ export async function importCorpus({ manifest, sourceDir, fetchImpl = fetch, emb
     throw error
   }
 }
-export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid' } = {}) {
+export function corpusStatus() {
+  try {
+    const snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8'))
+    const enabled = !snapshot.testOnly || (process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production')
+    const docs = new Map(snapshot.chunks.map(c => [c.documentId, c.reviewed]))
+    return { available: enabled, testOnly: Boolean(snapshot.testOnly), documents: docs.size, chunks: snapshot.chunks.length, pendingDocuments: [...docs.values()].filter(v => v === false).length }
+  } catch { return { available: false, testOnly: false, documents: 0, chunks: 0, pendingDocuments: 0 } }
+}
+export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid', includeReferences = false } = {}) {
   let snapshot
   try { snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
-  const candidates = snapshot.chunks.filter(c => permitted(c, scope))
+  if (snapshot.testOnly && (process.env.RAG_TEST_MODE !== 'true' || process.env.NODE_ENV === 'production')) return { citations: [], engine: 'unavailable', reason: 'test-corpus-disabled' }
+  const isolatedTest = snapshot.testOnly === true && process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production'
+  const candidates = snapshot.chunks.filter(c => (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))
+  const byCandidateId = new Set(candidates.map(c => c.id))
   if (!candidates.length) return { citations: [], engine: 'unavailable', reason: 'no-applicable-reviewed-documents' }
   const lexical = lexicalSearch(query, candidates), started = Date.now()
   if (mode === 'lexical') {
     const byId = new Map(candidates.map(c => [c.id, c]))
-    const citations = lexical.slice(0, 6).map(row => { const c = byId.get(row.id); return { ...c, clauseId: c.clauseId || `${c.documentId}:${c.position}` } })
+    const citations = prioritizeTitles(query,candidates,lexical.map(row=>row.id)).map(id => { const c = byId.get(id); return { ...c, clauseId: c.clauseId || `${c.documentId}:${c.position}` } })
     return { citations, engine: 'bm25-baseline', usage: null, cacheHit: false, rankedCandidates: citations.map((c,i) => ({id:c.id, clauseId:c.clauseId, rank:i+1})), stages: {embeddingMs:0,searchMs:0} }
   }
   let dense = [], engine = 'hybrid', reason = null, usage = null
@@ -166,11 +196,12 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
     const searchStart = Date.now()
     const response = await qdrant(`/collections/${snapshot.collection}/points/query`, { query: embedding.vectors[0], limit: 20,
       filter: { must: [{ key: 'chunkId', match: { any: candidates.map(c => c.id) } }] } }, 'POST', fetchImpl)
-    dense = response.result?.points || []; var searchMs = Date.now() - searchStart
-    var telemetry = { cacheHit, embeddingMs, searchMs, latencyMs: Date.now() - started }
+    // Qdrant canonicalizes 32-hex point IDs to hyphenated UUIDs.
+    dense = (response.result?.points || []).map(point => ({ ...point, id: String(point.id).replace(/-/g, '') })); var searchMs = Date.now() - searchStart
+    var telemetry = { cacheHit, embeddingMs, searchMs, denseCandidateCount: dense.filter(c => byCandidateId.has(String(c.id))).length, latencyMs: Date.now() - started }
   } catch { engine = 'bm25-degraded'; reason = 'vector-service-unavailable-or-config-changed' }
   const byId = new Map(candidates.map(c => [c.id, c]))
-  const ranked = fuse(lexical, dense.filter(c => byId.has(String(c.id)))), citations = ranked.map(id => byId.get(id))
+  const ranked = prioritizeTitles(query,candidates,fuse(lexical, dense.filter(c => byId.has(String(c.id))))), citations = ranked.map(id => byId.get(id))
   const rankedCandidates = citations.map((c, i) => ({ rank: i + 1, id: c.id, clauseId: c.clauseId || `${c.documentId}:${c.position}` }))
   const stages = { embeddingMs: telemetry?.embeddingMs || 0, searchMs: telemetry?.searchMs || 0 }
   return { citations: citations.map(c => c.clauseId ? c : { ...c, clauseId: `${c.documentId}:${c.position}` }), engine, reason, usage, cacheHit: telemetry?.cacheHit || false, stages, rankedCandidates,

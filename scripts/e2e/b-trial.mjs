@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -32,9 +33,9 @@ async function call(url, token, body, status = 200, method = 'POST') {
   const r = await fetch(base + url, { method: body === undefined ? 'GET' : method,
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(10000) })
-  const data = await r.json(); assert.equal(r.status, status, url + ': ' + JSON.stringify(data)); checks++; return data
+  const data = await r.json(); assert.equal(r.status, status, url + ': ' + JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value)); checks++; return data
 }
-const login = async account => (await call('/auth/login', null, { account, password: '123456' })).token
+const login = async account => (await call('/auth/login', null, { account, password: 'Zhixing-demo-2026!' })).token
 try {
   const end = Date.now() + 10000
   while (!logs.includes('已启动')) { if (Date.now() > end || child.exitCode !== null) throw Error(logs || '启动超时'); await new Promise(r => setTimeout(r, 100)) }
@@ -158,7 +159,7 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   await page.goto(origins.student + '/login')
   await page.getByLabel('账号', { exact: true }).fill('graduate')
-  await page.getByLabel('密码', { exact: true }).fill('123456')
+  await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await page.waitForURL('**/student/home')
   await page.getByRole('link', { name: '我的请假', exact: true }).first().click()
@@ -173,7 +174,7 @@ try {
   staff.on('pageerror', e => errors.push(e.message))
   await staff.goto(origins.mentor)
   await staff.getByLabel('账号', { exact: true }).fill('mentor')
-  await staff.getByLabel('密码', { exact: true }).fill('123456')
+  await staff.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
   await staff.getByRole('button', { name: '登录', exact: true }).click()
   await staff.getByRole('button', { name: '请假审批', exact: true }).click()
   const card = staff.locator('article').filter({ hasText: '浏览器申请研究生请假' })
@@ -206,7 +207,7 @@ try {
   for (const p of [under, cou]) p.on('pageerror', e => errors.push(e.message))
   await under.goto(origins.student + '/login')
   await under.getByLabel('账号', { exact: true }).fill('20230118')
-  await under.getByLabel('密码', { exact: true }).fill('123456')
+  await under.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
   await under.getByRole('button', { name: '登录', exact: true }).click()
   await under.waitForURL('**/student/home')
   await under.getByRole('link', { name: '我的请假', exact: true }).first().click()
@@ -217,7 +218,7 @@ try {
   await under.getByText('原因：浏览器申请本科请假', { exact: true }).waitFor()
   await cou.goto(origins.counselor + '/login')
   await cou.getByLabel('账号', { exact: true }).fill('chenyuan')
-  await cou.getByLabel('密码', { exact: true }).fill('123456')
+  await cou.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
   await cou.getByRole('button', { name: '登录', exact: true }).click()
   await cou.waitForURL('**/counselor/home')
   await cou.getByRole('group', { name: '待办筛选' }).getByRole('button', { name: '学业跟进', exact: true }).click()

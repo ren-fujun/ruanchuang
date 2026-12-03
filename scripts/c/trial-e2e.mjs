@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -29,7 +30,7 @@ data.b.cases[0].collaboration = {
   items: [{ id: "follow-1", at: campusIso(nextWeek, 900), ownerId: "mentor-demo", title: "导师联系学生", status: "planned" }],
   history: [],
 };
-await writeFile(path.join(dir, "store.json"), JSON.stringify(data));
+await writeFile(path.join(dir, "store.json"), JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value));
 async function freePort() {
   for (;;) {
     const s = netServer();
@@ -77,7 +78,7 @@ try {
     });
     await page.goto(origin + "/login");
     await page.getByLabel("账号").fill(role === "student" ? "20230118" : "chenyuan");
-    await page.getByLabel("密码").fill("123456");
+    await page.getByLabel("密码").fill('Zhixing-demo-2026!');
     await page.getByRole("button", {name: "登录", exact: true}).click();
     await page.waitForURL("**/" + role + "/home");
     pages[role] = { page, origin };
@@ -160,7 +161,7 @@ try {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       account: "logistics",
-      password: "123456",
+      password: 'Zhixing-demo-2026!',
       role: "logistics",
     }),
   });
@@ -175,7 +176,7 @@ try {
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await r.json();
-    assert.ok(r.ok, JSON.stringify(data));
+    assert.ok(r.ok, JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value));
     return data;
   }
   let repair = (await api("/repairs/" + id)).repair;

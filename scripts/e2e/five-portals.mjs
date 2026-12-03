@@ -54,7 +54,7 @@ async function call(url, token, body, method, expected = 200, origin = base) {
   assert.equal(r.status, expected, `${url}: ${data.message || '状态码不符'}`)
   return typeof data.code === 'number' ? data.data : data
 }
-const login = async account => (await call('/auth/login', null, { account, password: '123456' })).token
+const login = async account => (await call('/auth/login', null, { account, password: 'Zhixing-demo-2026!' })).token
 let failure
 try {
   await record('隔离后端启动', async () => {
@@ -83,7 +83,7 @@ try {
       assert.deepEqual(errors, [])
       const who = role === 'student' ? 'test01' : role === 'mentor' ? 'mentor' : role === 'academic' ? 'academic' : 'chenyuan'
       // 后勤仅验证代理可达，不以辅导员登录冒充后勤身份。
-      assert((await call('/auth/login', null, { account: who, password: '123456' }, null, 200, origin)).token)
+      assert((await call('/auth/login', null, { account: who, password: 'Zhixing-demo-2026!' }, null, 200, origin)).token)
       await page.close()
     })
   }
@@ -141,18 +141,18 @@ try {
       await page.goto(origins[role], { waitUntil: 'networkidle' })
       if (role === 'mentor') {
         await page.getByLabel('账号', { exact: true }).fill('mentor')
-        await page.getByLabel('密码', { exact: true }).fill('123456')
+        await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
         await page.getByRole('button', { name: '登录', exact: true }).click()
         await page.locator('.case-row').filter({ hasText: '虚构学生01' }).click()
         await page.getByText('状态：已完成', { exact: false }).waitFor()
       } else {
         if (role === 'student') {
           await page.getByLabel('账号', { exact: true }).fill('test01')
-          await page.getByLabel('密码', { exact: true }).fill('123456')
+          await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
           await page.getByRole('button', { name: '登录', exact: true }).click()
         } else {
           await page.getByLabel('账号', { exact: true }).fill('chenyuan')
-          await page.getByLabel('密码', { exact: true }).fill('123456')
+          await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
           await page.getByRole('button', { name: '登录', exact: true }).click()
         }
         await page.waitForURL(`**/${role}/home`)

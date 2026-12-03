@@ -34,7 +34,8 @@ test('vague consultation asks one useful question; student can still enter an ed
   let retrieved = false
   const service = createConsultService({ db: {}, save() {}, retrieve: async () => { retrieved = true; return { citations: [] } }, generate: async () => ({ ok: true, data: {} }) })
   const result = await service.consult({ id: 's', college: '计算机学院', grade: '2023级' }, { text: '我想问综测' })
-  assert.equal(retrieved, false)
+  // Approved behavior change: clarification must not bypass scoped retrieval.
+  assert.equal(retrieved, true)
   assert.equal(result.clarification.match(/？/g).length, 1)
   assert.doesNotMatch(result.clarification, /哪个学院|几年级/)
   assert.ok(result.actionDraft)

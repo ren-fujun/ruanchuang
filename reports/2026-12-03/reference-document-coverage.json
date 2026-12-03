@@ -1,0 +1,89 @@
+{
+  "mode": "lexical-and-access-gate-not-model-accuracy",
+  "results": [
+    {
+      "id": "T06",
+      "title": "普通高等学校学生管理规定",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T16",
+      "title": "中南大学学位授予工作实施细则（试行）",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T21",
+      "title": "中南大学推荐优秀应届本科毕业生免试攻读硕士学位研究生资格的管理办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T41",
+      "title": "中南大学本科生综合素质测评指导意见（试行）",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T45",
+      "title": "中南大学本科生学年奖学金评定办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T46",
+      "title": "中南大学学生评优实施办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T48",
+      "title": "中南大学优秀毕业生评选办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T50",
+      "title": "中南大学家庭经济困难学生认定工作实施办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "T53",
+      "title": "中南大学学生自行在外租房居住管理规定",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "soa-kaoshiguize",
+      "title": "中南大学学生考试规则",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "xxgk-shensu-5602",
+      "title": "中南大学学生申诉处理办法",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "bksy-biyezheng-4675",
+      "title": "本科生毕业证明书与学位证明书办理流程",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "bksy-chengjidan-4362",
+      "title": "本科生中英文学习成绩单、在读证明、加权平均成绩及排名证明办理流程",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    },
+    {
+      "id": "bksy-xueshengzheng-5414",
+      "title": "本科生学生证补办流程",
+      "referenceSearch": true,
+      "defaultSearchExcluded": true
+    }
+  ]
+}

@@ -7,8 +7,8 @@ export const isNetworkConsultation = (text) =>
 export function productGuidance(topic, user, stage = null) {
   if (topic === 'leave') return {
     topic, stage,
-    answer: user.educationLevel === 'undergraduate' ? '本科生请假由你选择的所属辅导员审批，请到“我的请假”提交。AI不能替老师批假。' :
-      user.educationLevel === 'postgraduate' ? '研究生请假由你选择的所属班导师审批，请到“我的请假”提交。学业导师不自动具有班导师审批权限，AI不能批假。' :
+    answer: user.educationLevel === 'undergraduate' ? '本科生请假由系统关联的辅导员审批，如有多位可选审批人请按页面选择，请到“我的请假”提交。AI不能替老师批假。' :
+      user.educationLevel === 'postgraduate' ? '研究生请假由系统关联的班导师审批，如有多位可选审批人请按页面选择，请到“我的请假”提交。学业导师不自动具有班导师审批权限，AI不能批假。' :
       '请先联系管理员配置本科生或研究生身份及审批人关系，再到“我的请假”申请。AI不能批假。',
     next: { label: '前往我的请假', path: '/student/leaves' },
   }

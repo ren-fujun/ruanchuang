@@ -1,3 +1,4 @@
+import { hashPassword } from './trial-auth.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -42,7 +43,7 @@ test('real API: single/batch assignment parity and result correction persist', {
   invalid.push({ role: 'mentor', id: 'freeze-wrong-college' })
   fixture.users.push({ ...actors[2], id: 'freeze-unrelated-c', studentIds: [] })
   invalid.push({ role: 'counselor', id: 'freeze-unrelated-c' })
-  await writeFile(file, JSON.stringify(fixture))
+  await writeFile(file, JSON.stringify(fixture, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
   // Reserve a free local port, then launch the ordinary application entrypoint.
   const { createServer } = await import('node:net')
   const reservation = createServer()

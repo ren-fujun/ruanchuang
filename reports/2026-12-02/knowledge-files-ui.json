@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "mode": "actual-http-browser-with-only-failure-response-injected",
+  "paidModelCalls": 0,
+  "checks": [
+    "actual-consultation-file-card-and-version-warning",
+    "bearer-download-original-bytes-filename-and-disabled-state",
+    "file-card-survives-real-session-reload",
+    "mobile-no-horizontal-overflow",
+    "injected-download-503-shown-with-retry"
+  ],
+  "downloadSha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f",
+  "screenshots": ".tmp\\knowledge-files-ui\\run-rafxbC"
+}

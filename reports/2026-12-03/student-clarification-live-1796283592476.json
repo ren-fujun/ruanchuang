@@ -1,0 +1,233 @@
+{
+  "mode": "bounded-real-model-synthetic-user",
+  "humanReview": "pending-engineering-review",
+  "accuracy": null,
+  "billing": "not-verified",
+  "turns": [
+    {
+      "text": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+      "result": {
+        "evidenceStatus": "supported",
+        "sessionId": "d82c44e7-c42c-4725-8857-9183756b4f3c",
+        "traceId": "4b4906b7-f839-4f07-8e56-35aa73d260f8",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。 [1]\n\n同类项目加分按最高分计算，不重复累计。 [1]",
+        "citations": [
+          {
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+            "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-general-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+            "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测加分申请材料与同一项目累计规则",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+          "materials": [
+            {
+              "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+              "citationIds": [
+                "75e1d5bc866fe0f8533e1b014ebabf0b"
+              ]
+            }
+          ],
+          "questions": [
+            "具体加分类别（如新闻稿件、新媒体、CSP等）不同，证明材料要求可能不同，请向辅导员或测评小组确认你申请类别所需的具体材料。"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综测加分申请材料与同一项目累计规则",
+        "questions": [
+          "具体加分类别（如新闻稿件、新媒体、CSP等）不同，证明材料要求可能不同，请向辅导员或测评小组确认你申请类别所需的具体材料。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1499,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-bonus-general-2024",
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-bonus-other-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-bonus-other-2024:0",
+              "csu-cse-evaluation-bonus-general-2024:0",
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:2",
+              "csu-cse-evaluation-bonus-other-2024:1"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 2,
+                "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+              },
+              {
+                "rank": 3,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "9109cb7d721156bd38be3130bea33c42",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:2"
+              },
+              {
+                "rank": 5,
+                "id": "d54ec1c0d97c00e6a8c362e97b223382",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:1"
+              },
+              {
+                "rank": 6,
+                "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+                "clauseId": "csu-cse-evaluation-demlao-2024:0"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 225,
+              "searchMs": 7
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 27,
+              "total_tokens": 27
+            }
+          },
+          "generation": {
+            "latencyMs": 1730,
+            "reason": null
+          },
+          "unrelatedClaimsRemoved": 2,
+          "rejectedClaims": 0,
+          "latencyMs": 3488
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综测加分申请材料与同一项目累计规则",
+          "facts": [
+            {
+              "text": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+              "sourceTurn": 1,
+              "id": "40de3ffdb4abf7c9"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+        "nextSteps": [],
+        "materials": [
+          {
+            "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+            "kind": "material",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料"
+              }
+            ]
+          },
+          {
+            "text": "同类项目加分按最高分计算，不重复累计。",
+            "kind": "explanation",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "同类项目加分按最高分计算，不重复累计"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "answer",
+          "question": null,
+          "key": null
+        }
+      }
+    }
+  ],
+  "usage": [
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 318,
+        "completion_tokens": 122,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2365,
+        "completion_tokens": 414,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -23,10 +24,10 @@ data.users.push({
   role: 'logistics',
   name: '其他后勤人员',
   account: 'logistics-other',
-  password: '123456',
+  password: 'Zhixing-demo-2026!',
   department: '后勤保障处',
 })
-await writeFile(dataFile, JSON.stringify(data, null, 2))
+await writeFile(dataFile, JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value, 2))
 
 async function freePort() {
   for (;;) {
@@ -90,7 +91,7 @@ async function call(pathname, token, body, method = body ? 'POST' : 'GET') {
 }
 
 async function login(account, role) {
-  return (await call('/auth/login', null, { account, password: '123456', role })).token
+  return (await call('/auth/login', null, { account, password: 'Zhixing-demo-2026!', role })).token
 }
 
 let browser

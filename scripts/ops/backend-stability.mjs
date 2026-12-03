@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
@@ -27,7 +28,7 @@ try{
  const db=seedData(), initialTickets=db.tickets.length
  db.users.push({id:'stability-c',role:'counselor',name:'虚构老师',account:'stability-c',password:'fixture-password',studentIds:Array.from({length:11},(_,i)=>`stability-s${i}`)})
  for(let i=0;i<11;i++)db.users.push({id:`stability-s${i}`,role:'student',name:'虚构学生',account:`stability-s${i}`,password:'fixture-password',counselorIds:['stability-c'],school:'中南大学',college:'计算机学院',grade:'2023'})
- await writeFile(dataFile,JSON.stringify(db));await mkdir(ragDir)
+ await writeFile(dataFile,JSON.stringify(db, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password.length < 10 ? "Zhixing-demo-2026!" : password)} : user) : value));await mkdir(ragDir)
  try{const snapshot=JSON.parse(await readFile(path.join(root,'server/data/rag/index.json'),'utf8'));snapshot.embeddingBase=modelBase;await writeFile(path.join(ragDir,'index.json'),JSON.stringify(snapshot));report.vectorFixture='existing-reviewed-corpus-copy'}catch{report.vectorFixture='not-available'}
  const reservation=createServer();await new Promise(r=>reservation.listen(0,'127.0.0.1',r));const port=reservation.address().port;await new Promise(r=>reservation.close(r));const base=`http://127.0.0.1:${port}/api`
  child=spawn(process.execPath,['server/index.js'],{cwd:root,windowsHide:true,stdio:'ignore',env:{...process.env,PORT:String(port),TRIAL_MODE:'false',B_DEMO:'false',ZHIHUI_DATA_FILE:dataFile,ZHIHUI_STORE_DIAGNOSTICS:diagnostics,DEEPSEEK_API_KEY:'fixture-only',DEEPSEEK_BASE_URL:modelBase,DEEPSEEK_MODEL:'stability-fixture',EMBEDDING_API_KEY:'fixture-only',EMBEDDING_BASE_URL:modelBase,EMBEDDING_MODEL:'text-embedding-v4',QDRANT_URL:'http://127.0.0.1:9',RAG_DATA_DIR:ragDir,LLM_TIMEOUT_MS:'150',LLM_MAX_RETRIES:'0',LLM_CIRCUIT_FAILURES:'100',LLM_CACHE_TTL_MS:'0',RAG_MAX_GENERATION_CALLS:'400'}})

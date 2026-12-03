@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "mode": "actual-http-browser-with-only-failure-response-injected",
+  "paidModelCalls": "bounded-one-consultation-see-policy-result",
+  "policyResult": {
+    "answer": "计分构成：综合素质测评采用百分制，综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。 [1]\n\n测评流程：每学年第一学期开学后3周内，先由班级测评小组组织初步测评并经班导师审核形成初稿，再以年级为单位由年级测评小组评定形成专业排名，最后经全体学生签字确认后报年级辅导员审核。 [2]\n\n材料与加分：符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算、不重复累计，综合素质总加分上限为3分。 [3]\n\n公示与复核：学院统一对测评分予以公示，公示期不得少于3个工作日；学生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。 [4]\n\n适用范围：本实施细则自2023级本科生开始施行，2022级及之前年级仍按原实施细则执行；受到警告及以上纪律处分、测评中弄虚作假的学生取消本学年综合素质测评资格。 [5]",
+    "engine": "hybrid-rag",
+    "telemetry": {
+      "understanding": {
+        "latencyMs": 861,
+        "skipped": false,
+        "reason": null
+      },
+      "retrieval": {
+        "engine": "hybrid",
+        "reason": null,
+        "candidates": 6,
+        "topFiveDocumentIds": [
+          "csu-cse-evaluation-grading-2024",
+          "csu-cse-evaluation-process-2024",
+          "csu-cse-evaluation-process-2024",
+          "csu-cse-evaluation-bonus-general-2024",
+          "csu-cse-evaluation-principles-2024"
+        ],
+        "topFiveClauseIds": [
+          "csu-cse-evaluation-grading-2024:2",
+          "csu-cse-evaluation-process-2024:4",
+          "csu-cse-evaluation-process-2024:6",
+          "csu-cse-evaluation-bonus-general-2024:0",
+          "csu-cse-evaluation-principles-2024:3"
+        ],
+        "rankedCandidates": [
+          {
+            "rank": 1,
+            "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+            "clauseId": "csu-cse-evaluation-grading-2024:2"
+          },
+          {
+            "rank": 2,
+            "id": "68e5df3834a186f9253452d9767122c3",
+            "clauseId": "csu-cse-evaluation-process-2024:4"
+          },
+          {
+            "rank": 3,
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "clauseId": "csu-cse-evaluation-process-2024:6"
+          },
+          {
+            "rank": 4,
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+          },
+          {
+            "rank": 5,
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "clauseId": "csu-cse-evaluation-principles-2024:3"
+          },
+          {
+            "rank": 6,
+            "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+            "clauseId": "csu-cse-evaluation-demlao-2024:0"
+          }
+        ],
+        "stages": {
+          "embeddingMs": 197,
+          "searchMs": 19
+        },
+        "cacheHit": false,
+        "usage": {
+          "prompt_tokens": 23,
+          "total_tokens": 23
+        }
+      },
+      "generation": {
+        "latencyMs": 3159,
+        "reason": null
+      },
+      "unrelatedClaimsRemoved": 0,
+      "rejectedClaims": 0,
+      "latencyMs": 4270
+    }
+  },
+  "checks": [
+    "old-knowledge-route-redirects-to-unified-consultation",
+    "actual-consultation-file-card-and-version-warning",
+    "bearer-download-original-bytes-filename-and-disabled-state",
+    "file-card-survives-real-session-reload-and-restored-history-is-labeled",
+    "mobile-no-horizontal-overflow",
+    "injected-download-503-shown-with-retry",
+    "same-window-life-workflow-next-action",
+    "one-prominent-original-link-at-answer-end-no-evidence-panels",
+    "same-window-real-model-hybrid-answer-with-sources"
+  ],
+  "downloadSha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f",
+  "screenshots": ".tmp\\consultation-format-ui\\run-riswOC"
+}

@@ -1,0 +1,28 @@
+{
+  "collection": "zhixing_1796203326566_3d93c5",
+  "chunks": 31,
+  "dimensions": 1024,
+  "points": 31,
+  "model": "text-embedding-v4",
+  "liveQuery": {
+    "engine": "hybrid",
+    "denseCandidateCount": 20,
+    "usage": {
+      "prompt_tokens": 9,
+      "total_tokens": 9
+    },
+    "stages": {
+      "embeddingMs": 242,
+      "searchMs": 11
+    },
+    "citationIds": [
+      "c3a8783df2d0ff57362b5c2e24a2899c",
+      "49c45452f6075f1141ce99636e2f9c53",
+      "ba549b106d1cf6520fd7b173f299d38e",
+      "75e1d5bc866fe0f8533e1b014ebabf0b",
+      "68e5df3834a186f9253452d9767122c3",
+      "4814c098080248441e01a099e5a71b5c"
+    ]
+  },
+  "billing": "not-verified"
+}

@@ -47,7 +47,7 @@ test('import reuses embeddings, failure preserves index, queries filter IDs, una
     const embedImpl = async texts => { calls++; return { vectors: texts.map(() => Array(1024).fill(.1)), usage: { total_tokens: 10 } } }
     const fetchImpl = async (url, init) => {
       if (fail && init.method === 'PUT') return { ok: false, status: 500 }
-      if (url.includes('/points/query')) { requestedFilter = JSON.parse(init.body).filter; const snap = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'))); return { ok: true, json: async () => ({ result: { points: [{ id: snap.chunks[0].id, score: .9 }, { id: 'forbidden', score: 1 }] } }) } }
+      if (url.includes('/points/query')) { requestedFilter = JSON.parse(init.body).filter; const snap = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'))); return { ok: true, json: async () => ({ result: { points: [{ id: snap.chunks[0].id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5'), score: .9 }, { id: 'forbidden', score: 1 }] } }) } }
       return { ok: true, json: async () => ({ result: true }) }
     }
     const first = await importCorpus({ manifest, sourceDir: dir, embedImpl, fetchImpl })
@@ -56,7 +56,7 @@ test('import reuses embeddings, failure preserves index, queries filter IDs, una
     const old = fs.readFileSync(path.join(dir, 'index.json'), 'utf8'); fail = true
     await assert.rejects(importCorpus({ manifest, sourceDir: dir, embedImpl, fetchImpl }))
     assert.equal(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'), old); fail = false
-    const found = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(found.engine, 'hybrid'); assert.equal(found.citations.length, 1)
+    const found = await retrieve('综测', { scope, embedImpl, fetchImpl }); assert.equal(found.engine, 'hybrid'); assert.equal(found.citations.length, 1); assert.equal(found.telemetry.denseCandidateCount, 1)
     assert.equal(requestedFilter.must[0].match.any.length, 1)
     assert.equal(found.telemetry.cacheHit, false); assert.ok(found.telemetry.rankedCandidates[0].clauseId)
     assert.equal(calls, 2); assert.equal(found.usage.total_tokens, 10)
@@ -95,3 +95,12 @@ test('real embedding adapter rejects missing credentials and invalid dimensions'
     await assert.rejects(embed(['test'], { fetchImpl: async () => ({ ok: true, json: async () => ({ data: [{ index: 0, embedding: [1] }] }) }) }), /shape/)
   } finally { if (previous === undefined) delete process.env.EMBEDDING_API_KEY; else process.env.EMBEDDING_API_KEY = previous }
 })
+
+test('direct title requests retain matching document despite fused rank',async()=>{
+ const {prioritizeTitles}=await import('./index.js')
+ const chunks=[{id:'a',title:'综测计分构成（2024版条款）'},{id:'b',title:'其他条款'}]
+ assert.deepEqual(prioritizeTitles('请说明综测计分构成',chunks,['b']),['a','b'])
+ assert.deepEqual(prioritizeTitles('其他问题',chunks,['b']),['b'])
+})
+
+test('overview retrieval includes complementary scoped sections',async()=>{const {prioritizeTitles}=await import('./index.js');const chunks=[{id:'formula',title:'综测计分构成',excerpt:'25%与70%'},{id:'process',title:'综测组织、公示',excerpt:'初步测评'},{id:'appeal',title:'综测组织、公示',excerpt:'公示期'},{id:'materials',title:'证明材料、重复',excerpt:'证明材料'}];assert.deepEqual(prioritizeTitles('综测的细则',chunks,['process']),['formula','process','appeal','materials'])})

@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import { seedData } from '../../server/seed.js'
 
 // AI 编写的固定虚构样本；不调用外部模型，不包含真实学生数据。
@@ -31,7 +32,7 @@ export function fivePortalFixture() {
       id: 'mentor-demo',
       role: 'mentor',
       account: 'mentor',
-      password: '123456',
+      passwordHash: hashPassword('Zhixing-demo-2026!'),
       name: '示例导师',
       college: template.college,
     },
@@ -39,7 +40,7 @@ export function fivePortalFixture() {
       id: 'academic-demo',
       role: 'academic',
       account: 'academic',
-      password: '123456',
+      passwordHash: hashPassword('Zhixing-demo-2026!'),
       name: '示例教务',
       college: template.college,
       academicStudentIds: scenarios.map((item) => item.id),
@@ -48,7 +49,7 @@ export function fivePortalFixture() {
       id: 'review-demo',
       role: 'counselor',
       account: 'reviewer',
-      password: '123456',
+      passwordHash: hashPassword('Zhixing-demo-2026!'),
       name: '知识审核员',
       knowledgeReviewer: true,
     },

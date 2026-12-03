@@ -1,16 +1,27 @@
-import { useRef, useState } from 'react'
+import {ConsultationAnswer} from './ConsultationAnswer'
+import {OriginalFiles} from './OriginalFiles'
+import { type DownloadableKnowledgeFile } from './ConsultationFiles'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpen, CalendarDays, ClipboardList, Droplets, HeartHandshake, MessageCircle, Plus, Send, Shield, Sparkles } from 'lucide-react'
+import { ArrowRight, CalendarDays, ClipboardList, Droplets, HeartHandshake, MessageCircle, Plus, Send, Shield, Sparkles } from 'lucide-react'
 import './assistant.css'
 import { api, request } from '../../lib/api'
 import { safeStudentPath } from './safe-student-path.mjs'
 
+type KnowledgeBase = {available:boolean;testOnly:boolean;documents:number;chunks:number;pendingDocuments:number}
 type ConsultationReply = {
-  conversationId: string
+  knowledgeBase?: KnowledgeBase
+  sessionId: string
+  studentSummary?: string
+  citations?: {id:string;title:string;excerpt:string;source:string;clauseId?:string;clauseNo?:string;reviewed?:boolean}[]
+  downloadableFiles?: DownloadableKnowledgeFile[]
+  claims?: {text:string;support:{citationId:string;quote:string}[]}[]
+  clarification?: string | null
+  conversationId?: string
   summary: string
   action: 'guidance' | 'answer' | 'handoff' | 'urgent_handoff' | 'clarify'
   answer: string
-  engine?: 'deepseek+rules' | 'local-rules'
+  engine?: string
   policyVersion?: string
   next?: { label: string; path: string } | null
   source?: {
@@ -25,7 +36,7 @@ type ConsultationReply = {
 
 const suggestedQuestions = [
   { text: '宿舍漏水怎么办？', icon: Droplets, tone: 'blue' },
-  { text: '本科生请假找谁？', icon: ClipboardList, tone: 'lilac' },
+  { text: '国家奖学金有哪些申请条件？', icon: ClipboardList, tone: 'lilac' },
   { text: '怎么预约辅导员？', icon: CalendarDays, tone: 'green' },
 ]
 
@@ -35,20 +46,37 @@ export function CampusAssistant() {
     [history, setHistory] = useState<{ text: string; reply: ConsultationReply }[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const [restored,setRestored]=useState(false)
+  const [knowledge, setKnowledge] = useState<KnowledgeBase | null>(null)
+  useEffect(()=>{let active=true;request<KnowledgeBase>('/ai/consult/knowledge').then(data=>{if(active)setKnowledge(data)}).catch(()=>{});return()=>{active=false}},[])
+  const generation = useRef(0)
+  useEffect(() => {
+    if(new URLSearchParams(window.location.search).get('new')==='1'){sessionStorage.removeItem('student-consultation-session');return}
+    const id=sessionStorage.getItem('student-consultation-session'); if(!id)return
+    let active=true;setBusy(true)
+    request<{turns:{text:string;result:ConsultationReply}[]}>(`/ai/consult/${encodeURIComponent(id)}`).then(session=>{if(!active)return;const turns=session.turns.map(t=>({text:t.text,reply:{...t.result,summary:t.result.studentSummary || t.text}}));setHistory(turns);setReply(turns.at(-1)?.reply || null);setRestored(turns.length>0)}).catch(()=>{if(active)sessionStorage.removeItem('student-consultation-session')}).finally(()=>{if(active)setBusy(false)})
+    return()=>{active=false}
+  },[])
   const questionInput = useRef<HTMLTextAreaElement>(null)
   const navigate = useNavigate()
   const nextAction = reply?.next
   const canHandoff = reply && ['handoff', 'urgent_handoff', 'clarify'].includes(reply.action)
-  const send = async () => {
+  const send = async (question=text) => {
+    if(busy || !question.trim() || history.length>=12)return
     setBusy(true)
     setError('')
     try {
-      const data = await request<ConsultationReply>('/b/assistant', {
+      const gen=++generation.current
+      const result = await request<ConsultationReply>('/ai/consult', {
         method: 'POST',
-        body: JSON.stringify({ text, conversationId: reply?.conversationId }),
+        body: JSON.stringify({ text:question, sessionId: reply?.sessionId }),
       })
+      if(gen!==generation.current)return
+      const data={...result,summary:result.studentSummary || question}
+      sessionStorage.setItem('student-consultation-session',data.sessionId)
       setReply(data)
-      setHistory(turns => [...turns, { text, reply: data }])
+      if(data.knowledgeBase)setKnowledge(data.knowledgeBase)
+      setHistory(turns => [...turns, { text:question, reply: data }]);setRestored(false)
       setText('')
     } catch (e: any) {
       setError(e.message)
@@ -58,11 +86,14 @@ export function CampusAssistant() {
   }
   return (
     <div className="page b-assistant">
-      <header className="b-assistant-intro">
+      <header className="student-service-header b-consult-page-header"><h1>AI 咨询与追问</h1><Link className="student-service-home" to="/student/home">返回首页</Link></header>
+      <section className="b-assistant-intro">
         <span className="b-assistant-intro-icon"><MessageCircle size={25} aria-hidden="true" /><Sparkles size={14} aria-hidden="true" /></span>
-        <h1>AI 咨询与追问</h1><Link className="text-button" to="/student/assistant/knowledge">查询学校资料与出处</Link>
-        <p>从宿舍报修到请假，先问问怎么处理。需要老师协助时，可核对摘要后转交。</p>
-      </header>
+
+        <div className="b-assistant-capabilities"><span><ClipboardList size={15} aria-hidden="true"/>资料解读</span><span><CalendarDays size={15} aria-hidden="true"/>办事指引</span><span><ArrowRight size={15} aria-hidden="true"/>文件获取</span></div>
+      </section>
+      {restored && <aside className="b-history-notice" role="status"><p>当前是已保存的历史回答，不会随系统更新自动改写。</p><button type="button" className="secondary-button" disabled={busy || history.length>=12} onClick={()=>void send(history.at(-1)?.text || '')}>重新回答上一条</button></aside>}
+      {knowledge?.available&&knowledge.testOnly&&<aside className="b-history-notice" role="status">测试资料库已接入 {knowledge.documents} 篇资料，其中 {knowledge.pendingDocuments} 篇尚未审核。回答可用于测试核对，办理前请确认适用版本。</aside>}
       {history.length === 0 && (
         <section className="b-assistant-suggestions" aria-label="常见问题">
           <h2>试着这样问</h2>
@@ -85,22 +116,10 @@ export function CampusAssistant() {
             <strong className="b-assistant-question">{h.text}</strong>
             <div className="b-assistant-response">
               <span className="b-assistant-response-label"><Sparkles size={14} aria-hidden="true" /> 校园助手</span>
-              <p className="b-assistant-answer">{h.reply.answer}</p>
-              {h.reply.action === 'guidance' && (
-                <small className="b-assistant-basis">
-                  依据 {h.reply.policyVersion || '系统内置校园流程'}
-                  {h.reply.engine === 'deepseek+rules' && ' · DeepSeek 辅助理解'}
-                </small>
-              )}
-              {h.reply.source && (
-                <details className="b-assistant-basis">
-                  <summary><BookOpen size={14} aria-hidden="true" /> 查看依据 · {h.reply.source.title}</summary>
-                  <div>{h.reply.source.department} · v{h.reply.source.version}</div>
-                  <div>{h.reply.source.source}</div>
-                  {h.reply.source.excerpt && <div><strong>审核条目所附文件原文</strong><p>{h.reply.source.excerpt}</p></div>}
-                  <div>有效至 {h.reply.source.validUntil}</div>
-                </details>
-              )}
+              <ConsultationAnswer text={h.reply.answer}/>
+              {h.reply.clarification && !h.reply.answer.includes(h.reply.clarification) && <p>{h.reply.clarification}</p>}
+              {h.reply.engine==='source-excerpts' && <small>以上原文供核对，具体以最新通知为准。</small>}
+              <OriginalFiles answer={h.reply.answer} citations={h.reply.citations} files={h.reply.downloadableFiles}/>
             </div>
           </section>
         ))}
@@ -159,7 +178,7 @@ export function CampusAssistant() {
           id="student-consultation"
           ref={questionInput}
           aria-label="咨询内容"
-          placeholder={history.length ? '补充情况，或问问下一步怎么办…' : '比如：我想预约辅导员，在哪里选时间？'}
+          placeholder={history.length ? '补充情况，或问问下一步怎么办…' : '输入你的问题，或选择上方常见问题。'}
           required
           readOnly={busy}
           minLength={2}
@@ -168,25 +187,28 @@ export function CampusAssistant() {
           onChange={(e) => setText(e.target.value)}
         />
         <div className="b-assistant-composer-actions">
-          <small>{text.length} / 2000</small>
-          <button className="primary-button" disabled={busy || history.length >= 6}>
+
+          <button className="primary-button" disabled={busy || history.length >= 12}>
             <Send size={15} aria-hidden="true" /> {busy ? '处理中…' : '发送'}
           </button>
         </div>
       </form>
       <p className="b-assistant-privacy"><Shield size={15} aria-hidden="true" />咨询可能使用在线模型，请勿填写姓名、学号或联系方式。</p>
-      {history.length === 6 && <p role="status">本轮已达 6 条咨询，可以新建对话。</p>}
+      {history.length >= 12 && <p role="status">本轮已达 12 条咨询，可以新建对话。</p>}
       <button
-        className="text-button"
+        className="b-new-conversation"
         disabled={busy}
         onClick={() => {
+          setRestored(false)
+          generation.current++
+          sessionStorage.removeItem('student-consultation-session')
           setReply(null)
           setHistory([])
           setText('')
           setError('')
         }}
       >
-        <Plus size={16} aria-hidden="true" /> 新建对话
+        <Plus size={21} aria-hidden="true" /> 新建对话
       </button>
     </div>
   )

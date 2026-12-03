@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -52,7 +53,7 @@ async function withTestApi(useModel, run) {
     const file = path.join(dir, 'store.json')
     const fixture = bTrialFixture()
     fixture.b.knowledge = consultationKnowledge
-    await writeFile(file, JSON.stringify(fixture))
+    await writeFile(file, JSON.stringify(fixture, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
     server = spawn(process.execPath, ['server/index.js'], {
       env: { ...process.env, PORT: String(port), ZHIHUI_DATA_FILE: file, B_DEMO: 'false',
         TRIAL_MODE: 'false', DEEPSEEK_API_KEY: useModel ? process.env.DEEPSEEK_API_KEY : '',
@@ -78,7 +79,7 @@ async function withTestApi(useModel, run) {
     const tokens = new Map()
     const studentToken = async (account = '20230118') => {
       if (!tokens.has(account)) {
-        const session = await request('/auth/login', { role: 'student', account, password: '123456' })
+        const session = await request('/auth/login', { role: 'student', account, password: 'Zhixing-demo-2026!' })
         tokens.set(account, session.token)
       }
       return tokens.get(account)

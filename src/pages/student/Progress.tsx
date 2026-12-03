@@ -102,7 +102,7 @@ export function StudentProgress() {
   if (Array.isArray(academic.data?.items) && !academic.error) {
     const ongoing = academic.data.items.filter((item) => item.status !== "completed").length;
     cards.push({
-      name: "学业帮扶", icon: GraduationCap, tone: "mint", to: "/student/academic",
+      name: "学业帮扶", icon: GraduationCap, tone: "mint", to: "/student/progress/academic",
       summary: ongoing ? `${ongoing} 项跟进中`
         : academic.data.items.length ? `${academic.data.items.length} 条帮扶记录` : "暂无帮扶记录",
     });
@@ -110,7 +110,7 @@ export function StudentProgress() {
 
   return (
     <div className="c-page student-progress">
-      <h1>我的进度</h1>
+      <header className="student-service-header"><h1>我的进度</h1></header>
       {actions.length > 0 && (
         <section className="student-progress-attention" aria-labelledby="progress-attention">
           <h2 id="progress-attention">需要你处理 <span>{pendingTotal}</span></h2>

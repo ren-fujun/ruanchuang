@@ -138,6 +138,23 @@ const SELF_SERVICE_EVIDENCE = {
   'kb-safety': [/诈骗|可疑短信|冒充|可疑链接|陌生链接|不明链接|诱导转账|索要验证码|钓鱼短信/],
 }
 
+// New entries need reviewed literal evidence groups and a matching user scope.
+// Unknown entries remain untrusted; never promote them merely because BM25 scores well.
+export function hasSelfServiceEvidence(item, text, scope = {}, at = Date.now()) {
+  const legacy = SELF_SERVICE_EVIDENCE[item.id]
+  if (legacy) return legacy.every(pattern => pattern.test(normalize(text)))
+  const evidence = item.selfServiceEvidence
+  if (evidence?.reviewed !== true || !Number.isFinite(Date.parse(evidence.reviewedAt)) || Date.parse(evidence.reviewedAt) > at || !/^https:\/\//.test(evidence.source || '')) return false
+  if (!evidence.scope?.school || evidence.scope.school !== scope.school || evidence.scope.college && evidence.scope.college !== scope.college) return false
+  if (evidence.scope.grades?.length && !evidence.scope.grades.includes(String(scope.grade || '').replace(/\D/g, ''))) return false
+  if (evidence.effectiveFrom && (!Number.isFinite(Date.parse(evidence.effectiveFrom)) || Date.parse(evidence.effectiveFrom) > at)) return false
+  if (evidence.effectiveUntil && (!Number.isFinite(Date.parse(evidence.effectiveUntil)) || Date.parse(evidence.effectiveUntil) <= at)) return false
+  const groups = evidence.requiredTermGroups
+  if (!Array.isArray(groups) || !groups.length || groups.length > 10) return false
+  const query = normalize(text)
+  return groups.every(group => Array.isArray(group) && group.length > 0 && group.length <= 20 && group.every(term => typeof term === 'string' && normalize(term).length >= 2 && term.length <= 80) && group.some(term => query.includes(normalize(term))))
+}
+
 const buildIndex = () => {
   const docs = knowledgeBase.map((item) => {
     const tf = new Map()

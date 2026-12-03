@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "baseCommit": "7ad9c72b9f01d29e05667703ecab7e4c6d377629",
+  "backendTests": 195,
+  "backendFailures": 0,
+  "httpJourneyChecks": 23,
+  "typecheck": "passed",
+  "studentBuild": "passed",
+  "secretPatternScan": {
+    "files": 186,
+    "findings": 0
+  },
+  "excluded": [
+    ".env",
+    "server/data",
+    "Qdrant volumes",
+    ".tmp",
+    ".local-fixed-demo.mjs",
+    "local demo account store"
+  ],
+  "limitations": [
+    "not a fresh real-model quality audit",
+    "vector runtime must be provisioned separately",
+    "JSON single-process storage limits remain"
+  ]
+}

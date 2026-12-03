@@ -3,12 +3,14 @@ export { departments, departmentMap } from './departments.js'
 import { dormCheckSeed } from './dormSeed.js'
 import { campusProcedures } from './campus-guidance.js'
 import { campusDate, campusIso, shiftDay } from './appointment-time.mjs'
+import { hashPassword } from './trial-auth.js'
 
 const MINUTE = 60 * 1000
 const now = () => Date.now()
 const ago = (minutes) => new Date(now() - minutes * MINUTE).toISOString()
 const plus = (isoDate, minutes) => new Date(new Date(isoDate).getTime() + minutes * MINUTE).toISOString()
 const seq = (n) => String(n).padStart(3, '0')
+const demoPasswordHash = hashPassword('Zhixing-demo-2026!')
 
 export const userProfiles = [
   {
@@ -16,7 +18,7 @@ export const userProfiles = [
     role: 'student',
     name: '林知夏',
     account: '20230118',
-    password: '123456',
+    passwordHash: demoPasswordHash,
     studentNo: '20230118',
     college: '信息工程学院',
     major: '软件工程',
@@ -33,7 +35,7 @@ export const userProfiles = [
     role: 'counselor',
     name: '陈予安',
     account: 'chenyuan',
-    password: '123456',
+    passwordHash: demoPasswordHash,
     title: '信息工程学院 · 辅导员',
     department: '学生工作办公室',
     phone: '139****8802',
@@ -49,7 +51,7 @@ export const userProfiles = [
     role: 'logistics',
     name: '周明',
     account: 'logistics',
-    password: '123456',
+    passwordHash: demoPasswordHash,
     title: '后勤保障处 · 维修调度',
     department: '后勤保障处',
     repairScopes: ['A', 'B', 'C', 'D', 'E', 'F'],
@@ -1163,7 +1165,7 @@ const seedAppointments = () => {
 export const seedData = () => ({
   version: 1,
   createdAt: new Date().toISOString(),
-  users: userProfiles,
+  users: userProfiles.map(user => ({ ...user, demoOnly: true })),
   departments,
   tickets,
   notifications,

@@ -131,12 +131,8 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
     key.current = operationId();
   }
   return <div className={"c-page c-appointments"+(student?" student-appointments":"")}>
-    <h1>{student && <CalendarDays size={27} aria-hidden="true"/>}{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>
-    {student && !historyOnly && <Link className="appointment-home-link" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link>}
-    {historyOnly && <div className="c-actions">
-      <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
-      <Link className="c-primary" to="/student/appointments">查看周课表</Link>
-    </div>}
+    <header className={student?"student-service-header":undefined}><h1>{student && <CalendarDays size={27} aria-hidden="true"/>}{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>{student&&<Link className="student-service-home" to={historyOnly?"/student/progress":"/student/home"}><ArrowLeft size={18} aria-hidden="true"/>{historyOnly?"返回进度总览":"返回首页"}</Link>}</header>
+
     {!historyOnly && <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
       <form className="c-form" onSubmit={e => {
         e.preventDefault();
@@ -225,7 +221,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
       </div>)}
       {!slotItems.length && <p>尚未开放窗口。</p>}
     </LoadState></Panel>}
-    <Panel title={student ? "申请进度与候补结果" : "预约申请与排班结果"}><LoadState resource={list}>
+    <Panel title={student ? "预约沟通记录" : "预约申请与排班结果"}><LoadState resource={list}>
       {historyOnly && action.feedback}
       {!student && <div className="c-appointment-inbox" role="group" aria-label="筛选预约对话">
         <button type="button" aria-pressed={!onlyWaiting} onClick={() => setOnlyWaiting(false)}>全部预约</button>
@@ -267,7 +263,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
           {chatOpen && <AppointmentChat id={a.id} peerName={peerName} onChange={list.refresh} />}
         </div>;
       })}
-      {!displayed.length && <p>{onlyWaiting ? "目前没有待回复的预约对话。" : "暂无申请记录。"}</p>}
+      {!displayed.length && <div className="student-record-empty"><CalendarDays size={30} aria-hidden="true"/><div><h3>{onlyWaiting ? "暂无待回复对话" : "暂无预约记录"}</h3><p>{onlyWaiting ? "收到新消息后，可在这里继续沟通。" : "提交预约后，可在这里查看安排、候补状态和沟通进度。"}</p></div></div>}
     </LoadState></Panel>
   </div>;
 }

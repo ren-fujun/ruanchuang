@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -31,7 +32,7 @@ try {
   db.users.push(
     { id: 'journey-student', role: 'student', name: '虚构试点学生', account: 'journey-student', password: 'isolated-test-password', school: '中南大学', college: '计算机学院', grade: '2023', counselorIds: ['journey-counselor'] },
     { id: 'journey-counselor', role: 'counselor', name: '虚构试点辅导员', account: 'journey-counselor', password: 'isolated-test-password', school: '中南大学', college: '计算机学院', studentIds: ['journey-student'] })
-  await writeFile(file, JSON.stringify(db))
+  await writeFile(file, JSON.stringify(db, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password.length < 10 ? "Zhixing-demo-2026!" : password)} : user) : value))
   const reservation = createServer(); reservation.listen(0, '127.0.0.1'); await once(reservation, 'listening')
   const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve)); base = `http://127.0.0.1:${port}/api`
   const env = { ...process.env, PORT: String(port), TRIAL_MODE: 'false', B_DEMO: 'false', ZHIHUI_DATA_FILE: file, LLM_MAX_RETRIES: '0', RAG_MAX_GENERATION_CALLS: '10' }

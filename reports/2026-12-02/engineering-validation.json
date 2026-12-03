@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-02",
+  "baseCommit": "0a75d39",
+  "worktree": "modified-not-pushed",
+  "backendTests": {
+    "passed": 141,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "httpJourney": 23,
+  "appointmentChecks": 198,
+  "bWorkflowChecks": 65,
+  "bTrialChecks": 131,
+  "fivePortalBuilds": "passed",
+  "feedbackBrowser": "passed",
+  "realModelDevelopmentCases": 6,
+  "offlineAiStructuralCases": 30,
+  "accuracy": null,
+  "humanReview": "pending",
+  "teammateMachine": "not-run",
+  "newCounselorAiUi": "not-verified",
+  "artifact": "engineering-candidate-not-contest-freeze"
+}

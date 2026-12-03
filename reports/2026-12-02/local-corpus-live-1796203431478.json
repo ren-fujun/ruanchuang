@@ -1,0 +1,428 @@
+{
+  "mode": "bounded-real-retrieval-and-consultation-synthetic-user",
+  "humanReview": "engineering-only",
+  "accuracy": null,
+  "retrieval": [
+    {
+      "question": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+      "expectedDocumentId": "csu-cse-evaluation-bonus-general-2024",
+      "engine": "hybrid",
+      "denseCandidateCount": 20,
+      "documentIds": [
+        "csu-cse-evaluation-bonus-general-2024",
+        "csu-cse-evaluation-no-bonus-2024",
+        "csu-cse-evaluation-bonus-other-2024",
+        "csu-cse-evaluation-bonus-other-2024",
+        "csu-cse-evaluation-bonus-other-2024",
+        "csu-cse-evaluation-no-bonus-2024"
+      ],
+      "usage": {
+        "prompt_tokens": 16,
+        "total_tokens": 16
+      }
+    },
+    {
+      "question": "英语四六级和志愿服务能直接加分吗？",
+      "expectedDocumentId": "csu-cse-evaluation-no-bonus-2024",
+      "engine": "hybrid",
+      "denseCandidateCount": 20,
+      "documentIds": [
+        "csu-cse-evaluation-no-bonus-2024",
+        "csu-cse-evaluation-no-bonus-2024",
+        "csu-cse-evaluation-no-bonus-2024",
+        "csu-cse-evaluation-no-bonus-2024",
+        "csu-cse-evaluation-bonus-general-2024",
+        "csu-cse-evaluation-bonus-other-2024"
+      ],
+      "usage": {
+        "prompt_tokens": 12,
+        "total_tokens": 12
+      }
+    }
+  ],
+  "consultation": {
+    "question": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+    "result": {
+      "evidenceStatus": "supported",
+      "sessionId": "632da37a-a696-40fd-a149-c13282810cbe",
+      "traceId": "f7253d5d-b938-48ac-96e4-2af861a1d14a",
+      "scope": {
+        "school": "中南大学",
+        "college": "计算机学院",
+        "grade": "2023"
+      },
+      "answer": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。 [1]\n\n同类项目加分按最高分计算，不重复累计；因此同一项目不能累计加分。 [1]\n\n礼仪、文艺演出加分需提供证明；新闻稿件加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核。 [2]\n\n新媒体平台宣传推广加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。 [3]\n\nCCF-CSP认证多次参加认证考试不重复加分。 [3]\n\n德美劳素质评议中，学生可提供相关证明材料作为评议参考。 [4]",
+      "citations": [
+        {
+          "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+          "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+          "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+          "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+          "scope": {
+            "school": "中南大学",
+            "college": "计算机学院",
+            "grades": [
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          "kind": "policy",
+          "reviewedAt": "2026-12-02",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "policyVersion": "2024",
+          "documentId": "csu-cse-evaluation-bonus-general-2024",
+          "position": 0,
+          "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+          "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+        },
+        {
+          "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+          "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+          "excerpt": "（四）其他加分项1.礼仪、文艺演出加分每人每次加0.03分，需提供证明。(累计不超过0.3分)\n2.新闻稿件（每篇）加分(累计不超过0.3分)\n社会网站/新闻：潇湘晨报等0.2分；\n学校网站：中南大学首页0.1分，中南大学新闻网、校报0.08分；\n其他网站：创业网、升华网、学工网、研工网0.06分；\n学院网站：中南大学计算机学院网站0.04分；\n信息宣传中心及学院组织机构宣传部成员，前3篇不加分，超过3篇每篇加分减半，计酬稿件不予加分。\n稿件第二作者加分为第一作者的50%，稿件摄影加分为稿件第一作者加分的50%，同一稿件多个网站投稿取最高分。\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+          "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+          "scope": {
+            "school": "中南大学",
+            "college": "计算机学院",
+            "grades": [
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          "kind": "policy",
+          "reviewedAt": "2026-12-02",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "policyVersion": "2024",
+          "documentId": "csu-cse-evaluation-bonus-other-2024",
+          "position": 0,
+          "clauseId": "csu-cse-evaluation-bonus-other-2024:0",
+          "digest": "ec3177d1346851b605c2790a48fba12f59482aec4923cfd66f8bb958a8c55ff1"
+        },
+        {
+          "id": "9109cb7d721156bd38be3130bea33c42",
+          "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+          "excerpt": "成员前三稿不加分。\n新媒体部工作人员，前3篇不加分，超过3篇每篇加分减半。\n新媒体平台宣传推广加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。\n4.CCF-CSP认证加分本学年内参加CCF-CSP认证，分数在150分以上可获0.5分加分，获200分以上\n可获0.6分加分，多次参加认证考试不重复加分。",
+          "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+          "scope": {
+            "school": "中南大学",
+            "college": "计算机学院",
+            "grades": [
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          "kind": "policy",
+          "reviewedAt": "2026-12-02",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "policyVersion": "2024",
+          "documentId": "csu-cse-evaluation-bonus-other-2024",
+          "position": 2,
+          "clauseId": "csu-cse-evaluation-bonus-other-2024:2",
+          "digest": "144f0026521cac867bb6d8b5f3c4f17f03dc72c80bdbe0968dd430ddc3cc432c"
+        },
+        {
+          "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+          "title": "德美劳素质分评议依据（2024版条款）",
+          "excerpt": "四、德美劳素质分测评测评小组在辅导员的指导下，以《中南大学本科生德美劳素质分评议参考说明》（附件1）为依据，评出每位学生的德美劳素质分。其中，德育素质评议每学年按期测评，美育和劳育素质评议采用课程表现与综合表现相结合的方式，学生可提供相关证明材料作为评议参考。",
+          "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+          "scope": {
+            "school": "中南大学",
+            "college": "计算机学院",
+            "grades": [
+              "2023",
+              "2024",
+              "2025"
+            ]
+          },
+          "kind": "policy",
+          "reviewedAt": "2026-12-02",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "policyVersion": "2024",
+          "documentId": "csu-cse-evaluation-demlao-2024",
+          "position": 0,
+          "clauseId": "csu-cse-evaluation-demlao-2024:0",
+          "digest": "9f97f002be21f07b3bf0e3aadcb7a4c639f41d06cb89d2afc324980187d43357"
+        }
+      ],
+      "clarification": null,
+      "actionDraft": {
+        "topic": "综测加分申请材料与同一项目累计规则",
+        "minutes": 15,
+        "durationReason": "信息不足，请自行填写预计时长",
+        "summary": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+        "materials": [
+          {
+            "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          },
+          {
+            "text": "礼仪、文艺演出加分需提供证明；新闻稿件加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ]
+          },
+          {
+            "text": "新媒体平台宣传推广加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+            "citationIds": [
+              "9109cb7d721156bd38be3130bea33c42"
+            ]
+          },
+          {
+            "text": "德美劳素质评议中，学生可提供相关证明材料作为评议参考。",
+            "citationIds": [
+              "5412d9c6e756dcf0bd9e7948b17f36a1"
+            ]
+          }
+        ],
+        "questions": [
+          "“同一项目”具体指同一活动、同一稿件还是同一类加分项？不同项目但属于同一类时是否也按最高分计算，需向辅导员或测评小组确认。",
+          "除证书原件或证明材料外，是否还需提交申请表、复印件等具体格式要求，需向学院测评小组确认。"
+        ],
+        "sourceTurn": 1
+      },
+      "engine": "hybrid-rag",
+      "action": "guidance",
+      "topic": "综测加分申请材料与同一项目累计规则",
+      "questions": [
+        "“同一项目”具体指同一活动、同一稿件还是同一类加分项？不同项目但属于同一类时是否也按最高分计算，需向辅导员或测评小组确认。",
+        "除证书原件或证明材料外，是否还需提交申请表、复印件等具体格式要求，需向学院测评小组确认。"
+      ],
+      "telemetry": {
+        "understanding": {
+          "latencyMs": 1083,
+          "skipped": false,
+          "reason": null
+        },
+        "retrieval": {
+          "engine": "hybrid",
+          "reason": null,
+          "candidates": 6,
+          "topFiveDocumentIds": [
+            "csu-cse-evaluation-bonus-other-2024",
+            "csu-cse-evaluation-bonus-general-2024",
+            "csu-cse-evaluation-principles-2024",
+            "csu-cse-evaluation-bonus-other-2024",
+            "csu-cse-evaluation-bonus-other-2024"
+          ],
+          "topFiveClauseIds": [
+            "csu-cse-evaluation-bonus-other-2024:0",
+            "csu-cse-evaluation-bonus-general-2024:0",
+            "csu-cse-evaluation-principles-2024:3",
+            "csu-cse-evaluation-bonus-other-2024:2",
+            "csu-cse-evaluation-bonus-other-2024:1"
+          ],
+          "rankedCandidates": [
+            {
+              "rank": 1,
+              "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+              "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+            },
+            {
+              "rank": 2,
+              "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+              "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+            },
+            {
+              "rank": 3,
+              "id": "bbc09b959b12165e261b65e7d90afec3",
+              "clauseId": "csu-cse-evaluation-principles-2024:3"
+            },
+            {
+              "rank": 4,
+              "id": "9109cb7d721156bd38be3130bea33c42",
+              "clauseId": "csu-cse-evaluation-bonus-other-2024:2"
+            },
+            {
+              "rank": 5,
+              "id": "d54ec1c0d97c00e6a8c362e97b223382",
+              "clauseId": "csu-cse-evaluation-bonus-other-2024:1"
+            },
+            {
+              "rank": 6,
+              "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+              "clauseId": "csu-cse-evaluation-demlao-2024:0"
+            }
+          ],
+          "stages": {
+            "embeddingMs": 155,
+            "searchMs": 7
+          },
+          "cacheHit": false,
+          "usage": {
+            "prompt_tokens": 27,
+            "total_tokens": 27
+          }
+        },
+        "generation": {
+          "latencyMs": 3404,
+          "reason": null
+        },
+        "rejectedClaims": 0,
+        "latencyMs": 4682
+      },
+      "context": {
+        "topic": "综测加分申请材料与同一项目累计规则",
+        "facts": [
+          {
+            "text": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+            "sourceTurn": 1,
+            "id": "40de3ffdb4abf7c9"
+          }
+        ],
+        "goal": "",
+        "pendingInformation": [],
+        "retiredFactIds": [],
+        "retiredStatements": [],
+        "updatedTurn": 1,
+        "activeSinceTurn": 1,
+        "corrected": false,
+        "updateMode": "supplement"
+      },
+      "studentSummary": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+      "nextSteps": [],
+      "materials": [
+        {
+          "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+          "citationIds": [
+            "75e1d5bc866fe0f8533e1b014ebabf0b"
+          ]
+        },
+        {
+          "text": "礼仪、文艺演出加分需提供证明；新闻稿件加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+          "citationIds": [
+            "c56b6f70ed2ee3ee37c462ef7b0b71af"
+          ]
+        },
+        {
+          "text": "新媒体平台宣传推广加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+          "citationIds": [
+            "9109cb7d721156bd38be3130bea33c42"
+          ]
+        },
+        {
+          "text": "德美劳素质评议中，学生可提供相关证明材料作为评议参考。",
+          "citationIds": [
+            "5412d9c6e756dcf0bd9e7948b17f36a1"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "text": "申请综合素质加分时，学生须向测评小组提供有关证书原件或证明材料。",
+          "kind": "material",
+          "citationIds": [
+            "75e1d5bc866fe0f8533e1b014ebabf0b"
+          ],
+          "support": [
+            {
+              "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+              "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料"
+            }
+          ]
+        },
+        {
+          "text": "同类项目加分按最高分计算，不重复累计；因此同一项目不能累计加分。",
+          "kind": "explanation",
+          "citationIds": [
+            "75e1d5bc866fe0f8533e1b014ebabf0b"
+          ],
+          "support": [
+            {
+              "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+              "quote": "同类项目加分按最高分计算，不重复累计"
+            }
+          ]
+        },
+        {
+          "text": "礼仪、文艺演出加分需提供证明；新闻稿件加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+          "kind": "material",
+          "citationIds": [
+            "c56b6f70ed2ee3ee37c462ef7b0b71af"
+          ],
+          "support": [
+            {
+              "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+              "quote": "礼仪、文艺演出加分每人每次加0.03分，需提供证明"
+            },
+            {
+              "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+              "quote": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核"
+            }
+          ]
+        },
+        {
+          "text": "新媒体平台宣传推广加分需学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+          "kind": "material",
+          "citationIds": [
+            "9109cb7d721156bd38be3130bea33c42"
+          ],
+          "support": [
+            {
+              "citationId": "9109cb7d721156bd38be3130bea33c42",
+              "quote": "新媒体平台宣传推广加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准"
+            }
+          ]
+        },
+        {
+          "text": "CCF-CSP认证多次参加认证考试不重复加分。",
+          "kind": "explanation",
+          "citationIds": [
+            "9109cb7d721156bd38be3130bea33c42"
+          ],
+          "support": [
+            {
+              "citationId": "9109cb7d721156bd38be3130bea33c42",
+              "quote": "多次参加认证考试不重复加分"
+            }
+          ]
+        },
+        {
+          "text": "德美劳素质评议中，学生可提供相关证明材料作为评议参考。",
+          "kind": "material",
+          "citationIds": [
+            "5412d9c6e756dcf0bd9e7948b17f36a1"
+          ],
+          "support": [
+            {
+              "citationId": "5412d9c6e756dcf0bd9e7948b17f36a1",
+              "quote": "学生可提供相关证明材料作为评议参考"
+            }
+          ]
+        }
+      ]
+    },
+    "usage": [
+      {
+        "purpose": "consult.understand",
+        "status": "succeeded",
+        "usage": {
+          "prompt_tokens": 318,
+          "completion_tokens": 122,
+          "prompt_cache_hit_tokens": 128
+        },
+        "actualAttempts": 1,
+        "estimatedCostCny": null
+      },
+      {
+        "purpose": "consult.grounded",
+        "status": "succeeded",
+        "usage": {
+          "prompt_tokens": 2292,
+          "completion_tokens": 709,
+          "prompt_cache_hit_tokens": 128
+        },
+        "actualAttempts": 1,
+        "estimatedCostCny": null
+      }
+    ]
+  },
+  "billing": "not-verified"
+}

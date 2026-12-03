@@ -66,10 +66,10 @@ async function runCheck({ id, severity, name, page, expectFailure = false }, act
 }
 
 async function loginByApi(role) {
-  const response = await fetch(`${baseUrl}/api/auth/demo`, {
+  const response = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role }),
+    body: JSON.stringify({ role, account: process.env[`ZHIHUI_${role.toUpperCase()}_ACCOUNT`] || (role === "counselor" ? "chenyuan" : "20230118"), password: process.env.ZHIHUI_DEMO_PASSWORD || "Zhixing-demo-2026!" }),
   })
   const body = await response.json()
   assert(response.status === 200 && body.code === 0, `登录失败 HTTP ${response.status}`)

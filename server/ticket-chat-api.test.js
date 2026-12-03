@@ -1,3 +1,4 @@
+import { hashPassword } from './trial-auth.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -32,7 +33,7 @@ test('real application: automatic counselor, private handoff, chat, appointments
   db.appointmentSlots = [{ id: 'slot-c', counselorId: 'chat-c', startsAt, endsAt }, { id: 'slot-c2', counselorId: 'chat-c2', startsAt, endsAt }]
   db.aiConsultations = [{ id: 'source-session', userId: 'chat-s', turns: [{ text: '原始问题', result: { topic: '综测复核', studentSummary: '待确认的描述', action: 'handoff', citations: [{ id: 'policy-cite', title: 'ONLY_SHARED_POLICY_REFERENCE', source: 'https://example.edu/policy', excerpt: 'PRIVATE_FULL_SOURCE' }] } }] }]
   db.tickets.push({ ...structuredClone(db.tickets[0]), id: 'chat-completed', studentId: 'chat-s', studentName: 'chat-s', status: 'completed', chatCounselorId: 'chat-c' })
-  await writeFile(file, JSON.stringify(db))
+  await writeFile(file, JSON.stringify(db, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
   const reservation = createServer(); reservation.listen(0, '127.0.0.1'); await once(reservation, 'listening')
   const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve))
   const base = `http://127.0.0.1:${port}/api`

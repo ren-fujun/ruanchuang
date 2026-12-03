@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "mode": "actual-http-and-browser-isolated-fictional-data",
+  "paidModelCalls": 0,
+  "checks": [
+    "week-1-2-parity-filtering-and-unknown-weeks-separated",
+    "all-handling-home-links-top-right-and-repair-entry-left"
+  ],
+  "screenshots": ".tmp\\student-handling-ui\\run-GpLWsW"
+}

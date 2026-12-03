@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 // Browser contract test: actual app/auth/appointments; consultation responses explicitly stubbed.
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
@@ -12,7 +13,7 @@ await fs.mkdir('.tmp/rag-ui', { recursive: true })
 const dir = await fs.mkdtemp(path.resolve('.tmp/rag-ui/run-'))
 const freePort = async () => { const server = createServer().listen(0, '127.0.0.1'); await once(server, 'listening'); const port = server.address().port; await new Promise(r => server.close(r)); return port }
 const port = await freePort(), webPort = await freePort(), store = path.join(dir, 'store.json')
-const fixture = bTrialFixture(); await fs.writeFile(store, JSON.stringify(fixture))
+const fixture = bTrialFixture(); await fs.writeFile(store, JSON.stringify(fixture, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
 const processes = [], errors = []; let browser, page, web
 function start(args, env) { const child = spawn(process.execPath, args, { windowsHide: true, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }); processes.push(child); return child }
 const wait = async url => { for (let i = 0; i < 120; i++) { try { const r = await fetch(url); if (r.status < 500) return } catch {} await new Promise(r => setTimeout(r, 100)) } throw new Error(`Startup failed: ${url}`) }
@@ -36,7 +37,7 @@ try {
     if (url.pathname.includes('/feedback')) return route.fulfill({ json: { ok: true } })
     return route.continue()
   })
-  const login = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: fixture.users.find(u => u.id === 'stu-lin').account, password: '123456' }) })
+  const login = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: fixture.users.find(u => u.id === 'stu-lin').account, password: 'Zhixing-demo-2026!' }) })
   assert.equal(login.status, 200); const auth = await login.json()
   await page.goto(`http://127.0.0.1:${webPort}`); await page.evaluate(token => localStorage.setItem('zhihui_token', token), auth.token)
   await page.goto(`http://127.0.0.1:${webPort}/student/assistant/knowledge`)
@@ -56,7 +57,7 @@ try {
   assert.ok(page.url().includes('consultationSessionId=stub-session'))
   assert.ok(page.url().includes('consultationTurn=1'))
   // Teacher editor contract uses explicit synthetic appointment/model responses.
-  const teacherLogin = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: fixture.users.find(u => u.id === 'cou-chen').account, password: '123456' }) })
+  const teacherLogin = await fetch(`http://127.0.0.1:${port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: fixture.users.find(u => u.id === 'cou-chen').account, password: 'Zhixing-demo-2026!' }) })
   assert.equal(teacherLogin.status, 200)
   const teacherAuth = await teacherLogin.json()
   const appointment = { id: 'synthetic-editor', version: 1, topic: '合成综测预约', studentName: '合成学生', ownerName: '合成老师', status: 'scheduled', unread: 0 }

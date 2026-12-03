@@ -91,7 +91,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
     await page.goto(`${origins[role]}/login`, { waitUntil: 'networkidle' })
     await page.getByLabel('账号', { exact: true }).fill(account)
-    await page.getByLabel('密码', { exact: true }).fill('123456')
+    await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
     await page
       .getByRole('button', {
         name: role === 'logistics' ? '进入后勤维修台' : '登录',

@@ -34,6 +34,7 @@ const ensureLoaded = () => {
 export const db = ensureLoaded()
 
 let saveTimer = null
+let quarantined = false
 let requestedRevision = 0
 let persistedRevision = 0
 const diagnosticsFile = process.env.ZHIHUI_STORE_DIAGNOSTICS
@@ -64,6 +65,7 @@ const writeSnapshot = () => {
   fs.renameSync(temp, dataFile)
 }
 export const save = () => {
+  if (quarantined) throw Object.assign(new Error('存储服务不可用'), {code: 'STORAGE_UNAVAILABLE'})
   requestedRevision++
   if (saveTimer) clearTimeout(saveTimer)
   schedulePersist(0)
@@ -82,6 +84,7 @@ const schedulePersist = (attempt) => {
 }
 
 export const saveNow = () => {
+  if (quarantined) throw Object.assign(new Error('存储服务不可用'), {code: 'STORAGE_UNAVAILABLE'})
   requestedRevision++
   if (saveTimer) {
     clearTimeout(saveTimer)
@@ -91,7 +94,7 @@ export const saveNow = () => {
 }
 
 const flushOnExit = () => {
-  if (requestedRevision <= persistedRevision) return
+  if (quarantined || requestedRevision <= persistedRevision) return
   if (saveTimer) clearTimeout(saveTimer)
   saveTimer = null
   try { persist() } catch { process.exitCode = 1; console.error('STORE_WRITE_FAILED', lastErrorCode) }
@@ -101,6 +104,16 @@ process.on('SIGTERM', () => { flushOnExit(); process.exit(process.exitCode || 0)
 process.on('SIGINT', () => { flushOnExit(); process.exit(process.exitCode || 0) })
 
 let lastErrorCode = null
-export const storageStatus = () => ({ requestedRevision, persistedRevision, lastErrorCode })
+export const storageStatus = () => ({ requestedRevision, persistedRevision, lastErrorCode, quarantined })
 
 export { dataFile }
+
+// Confirm the existing revision before acknowledging an HTTP mutation.
+// Failure quarantines memory: never serve or later flush an unconfirmed snapshot.
+export const flushPending = () => {
+  if (quarantined) throw Object.assign(new Error('存储服务不可用'), { code: 'STORAGE_UNAVAILABLE' })
+  if (requestedRevision <= persistedRevision) return
+  if (saveTimer) clearTimeout(saveTimer)
+  saveTimer = null
+  try { persist() } catch (error) { quarantined = true; diagnostic('storage_quarantined'); throw error }
+}

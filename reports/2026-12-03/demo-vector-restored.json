@@ -1,0 +1,40 @@
+{
+  "verifiedAt": "2026-12-03T07:37:23.396Z",
+  "vector": {
+    "collection": "zhixing_1796203326566_3d93c5",
+    "chunks": 31,
+    "dimensions": 1024,
+    "denseCandidateCount": 20,
+    "rebuild": false
+  },
+  "consultation": {
+    "turns": 3,
+    "engines": [
+      "hybrid-rag"
+    ],
+    "report": "student-clarification-live-1796283406279.json",
+    "humanReview": "pending",
+    "remaining": "回答仍偶有额外规则展开，尚未完成完整引用语义审核"
+  },
+  "demo": {
+    "backend": 18814,
+    "portals": [
+      5291,
+      5292,
+      5293,
+      5294,
+      5295
+    ],
+    "httpStatus": 200,
+    "baseCommit": "0a75d3975a759538be52a74a88db141b947ccd00",
+    "dirty": true,
+    "storagePending": false,
+    "storageQuarantined": false
+  },
+  "limitations": [
+    "本机检查不代表队友电脑部署通过",
+    "Docker Desktop需运行",
+    "未提交未推送",
+    "五端HTTP可用不代表全部页面业务验收"
+  ]
+}

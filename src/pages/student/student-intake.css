@@ -200,3 +200,9 @@
   .new-ticket-page .wizard-step em { font-size: 11px; }
   .new-ticket-page .wizard-step span { width: 23px; height: 23px; }
 }
+
+.intake-privacy-reminder{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;margin:10px 0 18px;border:1px solid #e6dfc9;border-radius:12px;background:#fbf7eb;color:#7c704a;font-size:12px;line-height:1.75}.intake-privacy-reminder svg{flex:none;margin-top:3px}
+
+.role-student .new-ticket-page .attachment-add{width:120px;height:112px;flex:0 0 120px;gap:9px;font-size:14px;border-radius:16px}.role-student .new-ticket-page .attachment-add>svg{width:28px;height:28px}@media(max-width:420px){.role-student .new-ticket-page .attachment-add{width:108px;height:104px;flex-basis:108px}}
+
+.role-student .new-ticket-page .wizard-intro{display:block;padding:22px 24px;margin:6px 0 24px;background:linear-gradient(125deg,#eff4e7,#fbf7ec);border:1px solid #dfe6d5;position:relative;overflow:hidden}.role-student .new-ticket-page .wizard-intro .intake-intro-icon{background:#fffdf8;color:#50724d;box-shadow:0 3px 10px #48613e0c}.role-student .new-ticket-page .wizard-intro h2{font-size:24px;color:#304f3a}.role-student .new-ticket-page .intake-intro-copy{display:block;margin:9px 0 16px;color:#74816a;font-size:14px;line-height:1.75}.intake-intro-tags{display:flex;flex-wrap:wrap;gap:8px}.intake-intro-tags span{padding:7px 12px;border:1px solid #dce5d4;border-radius:9px;background:#fffdf9ba;color:#57704e;font-size:12px}.new-ticket-page .page-header-dot{display:none}@media(max-width:420px){.role-student .new-ticket-page .wizard-intro{padding:19px}.intake-intro-tags{gap:6px}.intake-intro-tags span{padding:6px 9px}}

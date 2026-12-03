@@ -1,0 +1,579 @@
+{
+  "dataset": "reports/2026-11-29/counselor-review-cases.json",
+  "sha256": "bdda35f71c8c784d2494dfb5c301fd8ee78002499890ef77de607db70f5d3ce4",
+  "status": "pending-human-review",
+  "accuracy": null,
+  "instructions": "审核前固定用例，不根据模型输出改预期。人工计时及AI辅助计时用同一材料，区分事实、遗漏、引用与措辞修改；不把工程核对记为辅导员审核。",
+  "cases": [
+    {
+      "id": "CA-01",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-02",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-03",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-04",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-05",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-06",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-07",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-08",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-09",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-10",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-11",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-12",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-13",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-14",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-15",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-16",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-17",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-18",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-19",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-20",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-21",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-22",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-23",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-24",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-25",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-26",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-27",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-28",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-29",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    },
+    {
+      "id": "CA-30",
+      "reviewer": null,
+      "reviewerRole": null,
+      "reviewedAt": null,
+      "keyFactsMissing": null,
+      "unsupportedClaims": null,
+      "citationSupport": null,
+      "usableAfterEditing": null,
+      "edits": {
+        "factual": null,
+        "missingFacts": null,
+        "citations": null,
+        "wording": null
+      },
+      "manualSeconds": null,
+      "assistedSeconds": null,
+      "notes": null
+    }
+  ]
+}

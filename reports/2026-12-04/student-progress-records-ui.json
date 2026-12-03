@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "mode": "actual-http-and-browser-isolated-fictional-data",
+  "paidModelCalls": 0,
+  "checks": [
+    "week-1-2-parity-filtering-and-unknown-weeks-separated",
+    "progress-only-pages-right-back-navigation-no-application-links-and-distinct-ticket-filters"
+  ],
+  "screenshots": ".tmp\\student-progress-records-ui\\run-mXEF24"
+}

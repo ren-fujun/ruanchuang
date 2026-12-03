@@ -1,0 +1,344 @@
+{
+  "mode": "bounded-real-model-synthetic-user",
+  "humanReview": "pending-engineering-review",
+  "accuracy": null,
+  "billing": "not-verified",
+  "turns": [
+    {
+      "text": "综测的细则",
+      "result": {
+        "evidenceStatus": "supported",
+        "sessionId": "12091572-295f-421b-95df-b1e67373811f",
+        "traceId": "7c39cccf-68ff-43b9-99a5-0cecb0f1d1d5",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "测评流程：每学年第一学期开学后3周内，先由班级测评小组组织初步测评并经班导师审核形成初稿，再以年级为单位由年级测评小组评定形成专业排名，最后经全体学生签字确认后报年级辅导员审核。 [1]\n\n公示与复核：学院统一公示测评分，公示期不少于3个工作日；学生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时答复。 [2]\n\n材料与加分：符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算、不重复累计，综合素质总加分上限为3分。 [3]\n\n适用范围：本实施细则自2023级本科生开始施行，2022级及之前年级仍按原实施细则执行；受到警告及以上纪律处分、测评中弄虚作假等情形取消本学年综合素质测评资格。 [4]",
+        "citations": [
+          {
+            "id": "68e5df3834a186f9253452d9767122c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "各班级测评小组开展班\n级的综合测评工作。班级测评小组由班导师、班长、团支书和学生代表或全体学\n生组成。\n3.测评分以专业为单位进行排序。\n4.测评具体程序如下：\n（1）每学年第一学期开学后3周内，首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 4,
+            "clauseId": "csu-cse-evaluation-process-2024:4",
+            "digest": "d3394924d6e1e1351bad93b2526df84e704fc19178e0e307a4790704b6946df1"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+            "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-general-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+            "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综合测评细则",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "综测的细则",
+          "materials": [
+            {
+              "text": "材料与加分：符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算、不重复累计，综合素质总加分上限为3分。",
+              "citationIds": [
+                "75e1d5bc866fe0f8533e1b014ebabf0b"
+              ]
+            }
+          ],
+          "questions": [
+            "德美劳素质分具体如何评议（如德育、美育、劳育各占多少、评分档次如何划分），现有依据仅指向《中南大学本科生德美劳素质分评议参考说明》（附件1），需向老师确认该附件内容。",
+            "智育素质分和体育素质分的具体计算口径（如课程范围、成绩折算方式）在现有依据中未展开，需向老师确认。"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综合测评细则",
+        "questions": [
+          "德美劳素质分具体如何评议（如德育、美育、劳育各占多少、评分档次如何划分），现有依据仅指向《中南大学本科生德美劳素质分评议参考说明》（附件1），需向老师确认该附件内容。",
+          "智育素质分和体育素质分的具体计算口径（如课程范围、成绩折算方式）在现有依据中未展开，需向老师确认。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1001,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-grading-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-bonus-general-2024",
+              "csu-cse-evaluation-principles-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-grading-2024:2",
+              "csu-cse-evaluation-process-2024:4",
+              "csu-cse-evaluation-process-2024:6",
+              "csu-cse-evaluation-bonus-general-2024:0",
+              "csu-cse-evaluation-principles-2024:3"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+                "clauseId": "csu-cse-evaluation-grading-2024:2"
+              },
+              {
+                "rank": 2,
+                "id": "68e5df3834a186f9253452d9767122c3",
+                "clauseId": "csu-cse-evaluation-process-2024:4"
+              },
+              {
+                "rank": 3,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              },
+              {
+                "rank": 4,
+                "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+              },
+              {
+                "rank": 5,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 6,
+                "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+                "clauseId": "csu-cse-evaluation-demlao-2024:0"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 230,
+              "searchMs": 9
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 20,
+              "total_tokens": 20
+            }
+          },
+          "generation": {
+            "latencyMs": 2873,
+            "reason": null
+          },
+          "unrelatedClaimsRemoved": 1,
+          "rejectedClaims": 0,
+          "latencyMs": 4141
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综合测评细则",
+          "facts": [
+            {
+              "text": "综测的细则",
+              "sourceTurn": 1,
+              "id": "db2b91b7a812f361"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测的细则",
+        "nextSteps": [
+          {
+            "text": "测评流程：每学年第一学期开学后3周内，先由班级测评小组组织初步测评并经班导师审核形成初稿，再以年级为单位由年级测评小组评定形成专业排名，最后经全体学生签字确认后报年级辅导员审核。",
+            "citationIds": [
+              "68e5df3834a186f9253452d9767122c3"
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "text": "材料与加分：符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算、不重复累计，综合素质总加分上限为3分。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "text": "测评流程：每学年第一学期开学后3周内，先由班级测评小组组织初步测评并经班导师审核形成初稿，再以年级为单位由年级测评小组评定形成专业排名，最后经全体学生签字确认后报年级辅导员审核。",
+            "kind": "step",
+            "citationIds": [
+              "68e5df3834a186f9253452d9767122c3"
+            ],
+            "support": [
+              {
+                "citationId": "68e5df3834a186f9253452d9767122c3",
+                "quote": "每学年第一学期开学后3周内，首先由班级测评小组组织本班级进行\n初步测评，经班导师审核后形成评定初稿；其次以年级为单位由年级测评小组评\n定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核"
+              }
+            ]
+          },
+          {
+            "text": "公示与复核：学院统一公示测评分，公示期不少于3个工作日；学生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时答复。",
+            "kind": "explanation",
+            "citationIds": [
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              }
+            ]
+          },
+          {
+            "text": "材料与加分：符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算、不重复累计，综合素质总加分上限为3分。",
+            "kind": "material",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。"
+              }
+            ]
+          },
+          {
+            "text": "适用范围：本实施细则自2023级本科生开始施行，2022级及之前年级仍按原实施细则执行；受到警告及以上纪律处分、测评中弄虚作假等情形取消本学年综合素质测评资格。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。"
+              },
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "answer",
+          "question": null,
+          "key": null
+        }
+      }
+    }
+  ],
+  "usage": [
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 308,
+        "completion_tokens": 80,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2339,
+        "completion_tokens": 952,
+        "prompt_cache_hit_tokens": 0
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    }
+  ]
+}

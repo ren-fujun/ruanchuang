@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-02",
+  "registeredOriginalFiles": 3,
+  "reviewStatus": "pending-official-verification",
+  "sourceBytesMatch": true,
+  "backendTests": 146,
+  "typecheck": "passed",
+  "isolatedHttpJourney": 23,
+  "integratedAuthenticatedConsultAndDownload": "passed",
+  "frontendDownloadButton": "implemented-browser-verified",
+  "paidModelCallsForThisChange": 0,
+  "pushed": false,
+  "browserReport": "reports/2026-12-02/knowledge-files-ui.json"
+}

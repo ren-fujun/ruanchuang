@@ -1,3 +1,4 @@
+import {normalizeRepairImages,publicRepairImages} from './repair-images.js'
 import crypto from 'node:crypto'
 import express from 'express'
 import { HYGIENE_CHANNEL, isHygieneOutsideQueue } from './campus-guidance.js'
@@ -41,6 +42,7 @@ const decorateRepair = (repair) => {
   const now = Date.now()
   return {
     ...repair,
+    images: publicRepairImages(repair.images),
     statusLabel: REPAIR_STATUS_LABELS[repair.status] || repair.status,
     minutesUntilClaim: repair.claimDueAt
       ? Math.max(0, Math.ceil((new Date(repair.claimDueAt).getTime() - Date.now()) / 60_000))
@@ -153,6 +155,14 @@ export function mountRepairRoutes(
     res.json({ items: repairs })
   })
 
+  router.get('/:id/images/:imageId',(req,res)=>{
+    const repair=db.repairs.find(item=>item.id===req.params.id)
+    if(!repair)return res.status(404).json({message:'报修事项不存在。'})
+    if(!canViewRepair(req.user,repair))return res.status(403).json({message:'无权查看该报修图片。'})
+    const image=repair.images?.find(image=>image.id===req.params.imageId)
+    if(!image)return res.status(404).json({message:'图片不存在。'})
+    res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Type':image.type});return res.send(Buffer.from(image.base64,'base64'))
+  })
   router.get('/:id', (req, res) => {
     const repair = db.repairs.find((item) => item.id === req.params.id)
     if (!repair) return res.status(404).json({ message: '没有找到该报修事项。' })
@@ -201,6 +211,8 @@ export function mountRepairRoutes(
       if (req.body?.buildingId && !structuredLocation) {
         return res.status(400).json({ message: '报修地点不在当前校区可办理范围内。' })
       }
+      if(req.body?.requireCampusInLocation===true && !structuredLocation && (typeof req.body.location!=='string'||!req.body.location.includes('校区')))return res.status(400).json({message:'请在报修地点中填写校区及具体位置。'})
+      const images=normalizeRepairImages(req.body?.images)
       const repair = createRepair({
         repairs: db.repairs,
         student: req.user,
@@ -212,6 +224,7 @@ export function mountRepairRoutes(
         requestId: requestIdOf(req.body),
         claimMinutes,
       })
+      repair.images=images
       if (structuredLocation) {
         repair.buildingId = structuredLocation.buildingId
         repair.buildingName = structuredLocation.buildingName

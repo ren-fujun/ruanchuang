@@ -1,0 +1,276 @@
+{
+  "mode": "bounded-real-model-synthetic-user",
+  "humanReview": "pending-engineering-review",
+  "accuracy": null,
+  "billing": "not-verified",
+  "turns": [
+    {
+      "text": "综测计分构成",
+      "result": {
+        "evidenceStatus": "partial",
+        "sessionId": "571cac5c-9f42-407b-a9a9-51b23dd0012d",
+        "traceId": "abb9e13a-aa7d-4114-959c-16b51a62b106",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "综合素质测评采用百分制。 [1]\n\n计分构成为：综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。 [2]\n\n该实施细则自2023级本科生开始施行，2023级适用本计分构成。 [3]\n\n以上仅回答有依据的部分，其他条件仍需老师确认。",
+        "citations": [
+          {
+            "id": "49c45452f6075f1141ce99636e2f9c53",
+            "title": "综测计分构成（2024版条款）",
+            "excerpt": "三、测评内容及计分方法\n1.测评内容围绕德、智、体、美、劳五个方面。\n2.综合素质测评采用百分制。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-grading-2024",
+            "position": 1,
+            "clauseId": "csu-cse-evaluation-grading-2024:1",
+            "digest": "5f227654177d24d025b50d9d0af27435992f84117854f5b454d5d24b60834ebd"
+          },
+          {
+            "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+            "title": "综测计分构成（2024版条款）",
+            "excerpt": "三、测评内容及计分方法\n1.测评内容围绕德、智、体、美、劳五个方面。\n2.综合素质测评采用百分制。\n3.综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成\n绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-grading-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-grading-2024:2",
+            "digest": "30f448ef57d8c7b44821a5b7464c133d00540c8d8c80b1dc7bc921f386dc27b8"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综合测评计分构成",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "综测计分构成",
+          "materials": [],
+          "questions": [],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综合测评计分构成",
+        "questions": [],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1660,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-grading-2024",
+              "csu-cse-evaluation-grading-2024",
+              "csu-cse-evaluation-grading-2024",
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-grading-2024:0",
+              "csu-cse-evaluation-grading-2024:1",
+              "csu-cse-evaluation-grading-2024:2",
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:0"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "ba549b106d1cf6520fd7b173f299d38e",
+                "clauseId": "csu-cse-evaluation-grading-2024:0"
+              },
+              {
+                "rank": 2,
+                "id": "49c45452f6075f1141ce99636e2f9c53",
+                "clauseId": "csu-cse-evaluation-grading-2024:1"
+              },
+              {
+                "rank": 3,
+                "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+                "clauseId": "csu-cse-evaluation-grading-2024:2"
+              },
+              {
+                "rank": 4,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 5,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 6,
+                "id": "2f84caffc73e13f247942abf8cfa245c",
+                "clauseId": "csu-cse-evaluation-process-2024:3"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 695,
+              "searchMs": 7
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 24,
+              "total_tokens": 24
+            }
+          },
+          "generation": {
+            "latencyMs": 2085,
+            "reason": null
+          },
+          "unrelatedClaimsRemoved": 0,
+          "rejectedClaims": 1,
+          "latencyMs": 4475
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综合测评计分构成",
+          "facts": [
+            {
+              "text": "综测计分构成",
+              "sourceTurn": 1,
+              "id": "ea53ce68c5c27987"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测计分构成",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "综合素质测评采用百分制。",
+            "kind": "explanation",
+            "citationIds": [
+              "49c45452f6075f1141ce99636e2f9c53"
+            ],
+            "support": [
+              {
+                "citationId": "49c45452f6075f1141ce99636e2f9c53",
+                "quote": "综合素质测评采用百分制。"
+              }
+            ]
+          },
+          {
+            "text": "计分构成为：综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。",
+            "kind": "explanation",
+            "citationIds": [
+              "c3a8783df2d0ff57362b5c2e24a2899c"
+            ],
+            "support": [
+              {
+                "citationId": "c3a8783df2d0ff57362b5c2e24a2899c",
+                "quote": "综合素质测评分=德美劳素质分×25%+智育素质分（不含体育课程成\n绩）×70%+体育素质分（含体育课程成绩）×5%+综合素质加减分。"
+              }
+            ]
+          },
+          {
+            "text": "该实施细则自2023级本科生开始施行，2023级适用本计分构成。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "answer",
+          "question": null,
+          "key": null
+        }
+      }
+    }
+  ],
+  "usage": [
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 309,
+        "completion_tokens": 84,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2147,
+        "completion_tokens": 448,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    }
+  ]
+}

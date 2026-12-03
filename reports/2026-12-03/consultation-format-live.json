@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "mode": "actual-http-browser-with-only-failure-response-injected",
+  "paidModelCalls": "bounded-one-consultation-see-policy-result",
+  "policyResult": {
+    "answer": "综测总分构成为：德美劳素质分×25%＋智育素质分（不含体育课程成绩）×70%＋体育素质分（含体育课程成绩）×5%＋综合素质加减分。 [1]\n\n智育素质分（不含体育课成绩）由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。 [2]\n\n体育素质分由测评小组在辅导员指导下，以体育课程成绩为基本分，综合体测及课外体育锻炼情况评出。 [2]\n\n该实施细则自2023级本科生开始施行，2023级适用本版计分办法。 [3]\n\n以上仅回答有依据的部分，其他条件仍需老师确认。",
+    "engine": "hybrid-rag",
+    "telemetry": {
+      "understanding": {
+        "latencyMs": 908,
+        "skipped": false,
+        "reason": null
+      },
+      "retrieval": {
+        "engine": "hybrid",
+        "reason": null,
+        "candidates": 6,
+        "topFiveDocumentIds": [
+          "csu-cse-evaluation-grading-2024",
+          "csu-cse-evaluation-grading-2024",
+          "csu-cse-evaluation-grading-2024",
+          "csu-cse-evaluation-principles-2024",
+          "csu-cse-evaluation-academic-sports-2024"
+        ],
+        "topFiveClauseIds": [
+          "csu-cse-evaluation-grading-2024:0",
+          "csu-cse-evaluation-grading-2024:1",
+          "csu-cse-evaluation-grading-2024:2",
+          "csu-cse-evaluation-principles-2024:3",
+          "csu-cse-evaluation-academic-sports-2024:0"
+        ],
+        "rankedCandidates": [
+          {
+            "rank": 1,
+            "id": "ba549b106d1cf6520fd7b173f299d38e",
+            "clauseId": "csu-cse-evaluation-grading-2024:0"
+          },
+          {
+            "rank": 2,
+            "id": "49c45452f6075f1141ce99636e2f9c53",
+            "clauseId": "csu-cse-evaluation-grading-2024:1"
+          },
+          {
+            "rank": 3,
+            "id": "c3a8783df2d0ff57362b5c2e24a2899c",
+            "clauseId": "csu-cse-evaluation-grading-2024:2"
+          },
+          {
+            "rank": 4,
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "clauseId": "csu-cse-evaluation-principles-2024:3"
+          },
+          {
+            "rank": 5,
+            "id": "c6cf811b04342a2a3fdac2853673efb8",
+            "clauseId": "csu-cse-evaluation-academic-sports-2024:0"
+          },
+          {
+            "rank": 6,
+            "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+          }
+        ],
+        "stages": {
+          "embeddingMs": 327,
+          "searchMs": 12
+        },
+        "cacheHit": false,
+        "usage": {
+          "prompt_tokens": 25,
+          "total_tokens": 25
+        }
+      },
+      "generation": {
+        "latencyMs": 3020,
+        "reason": null
+      },
+      "unrelatedClaimsRemoved": 0,
+      "rejectedClaims": 1,
+      "latencyMs": 4302
+    }
+  },
+  "checks": [
+    "old-knowledge-route-redirects-to-unified-consultation",
+    "actual-consultation-file-card-and-version-warning",
+    "bearer-download-original-bytes-filename-and-disabled-state",
+    "file-card-survives-real-session-reload",
+    "mobile-no-horizontal-overflow",
+    "injected-download-503-shown-with-retry",
+    "same-window-life-workflow-next-action",
+    "one-prominent-original-link-at-answer-end-no-evidence-panels",
+    "same-window-real-model-hybrid-answer-with-sources"
+  ],
+  "downloadSha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f",
+  "screenshots": ".tmp\\consultation-format-ui\\run-HPXBGx"
+}

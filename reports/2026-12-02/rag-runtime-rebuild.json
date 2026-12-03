@@ -1,0 +1,9 @@
+{
+  "collection": "zhixing_1796203326566_3d93c5",
+  "chunks": 31,
+  "dimensions": 1024,
+  "points": 31,
+  "model": "text-embedding-v4",
+  "liveQuery": "not-run",
+  "billing": "not-verified"
+}

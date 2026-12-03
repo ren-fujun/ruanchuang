@@ -1,0 +1,1248 @@
+{
+  "mode": "bounded-real-model-synthetic-user",
+  "humanReview": "pending-engineering-review",
+  "accuracy": null,
+  "billing": "not-verified",
+  "turns": [
+    {
+      "text": "我的综测加分没算进去",
+      "result": {
+        "evidenceStatus": "supported",
+        "sessionId": "e01bedbb-1376-4164-8e50-f2e265e58517",
+        "traceId": "63ea083a-9cf2-46f0-bd1d-86a6b734444f",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "对综合素质测评结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。 [1][2]\n\n年级测评小组负责核查、修正测评数据。 [3][2]\n\n符合加分条件的学生须向测评小组提供有关证书原件或证明材料。 [4]\n\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。 [5]\n\n2024版实施细则自2023级本科生开始施行，2023级适用该细则。 [6]\n\n没有计入的是哪一类加分？",
+        "citations": [
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）\n（2）开学后4周内，学院学生工作办公室对学生综合素质测评分进行审核、\n认定，交由各测评小组复审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-process-2024:5",
+            "digest": "3a950d4579a1d9e3e894ad154e34dd4cc1af4fc87c1809742be5b40039b3f57d"
+          },
+          {
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+            "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-general-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+            "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+          },
+          {
+            "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+            "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+            "excerpt": "（四）其他加分项1.礼仪、文艺演出加分每人每次加0.03分，需提供证明。(累计不超过0.3分)\n2.新闻稿件（每篇）加分(累计不超过0.3分)\n社会网站/新闻：潇湘晨报等0.2分；\n学校网站：中南大学首页0.1分，中南大学新闻网、校报0.08分；\n其他网站：创业网、升华网、学工网、研工网0.06分；\n学院网站：中南大学计算机学院网站0.04分；\n信息宣传中心及学院组织机构宣传部成员，前3篇不加分，超过3篇每篇加分减半，计酬稿件不予加分。\n稿件第二作者加分为第一作者的50%，稿件摄影加分为稿件第一作者加分的50%，同一稿件多个网站投稿取最高分。\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-other-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:0",
+            "digest": "ec3177d1346851b605c2790a48fba12f59482aec4923cfd66f8bb958a8c55ff1"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": "没有计入的是哪一类加分？",
+        "actionDraft": {
+          "topic": "综测加分未计入",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "我的综测加分没算进去",
+          "materials": [
+            {
+              "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+              "citationIds": [
+                "75e1d5bc866fe0f8533e1b014ebabf0b"
+              ]
+            },
+            {
+              "text": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+              "citationIds": [
+                "c56b6f70ed2ee3ee37c462ef7b0b71af"
+              ]
+            }
+          ],
+          "questions": [
+            "未计入的是哪一类加分项（如礼仪、新闻稿件、CSP认证等），以便确认对应的审核主体和证明材料要求？",
+            "是否已向年级测评小组或学院学生工作办公室提出异议、目前处于公示期还是公示结束后？"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "grounded-bm25-degraded",
+        "action": "guidance",
+        "topic": "综测加分未计入",
+        "questions": [
+          "未计入的是哪一类加分项（如礼仪、新闻稿件、CSP认证等），以便确认对应的审核主体和证明材料要求？",
+          "是否已向年级测评小组或学院学生工作办公室提出异议、目前处于公示期还是公示结束后？"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1576,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "bm25-degraded",
+            "reason": "vector-service-unavailable-or-config-changed",
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-bonus-general-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:0",
+              "csu-cse-evaluation-process-2024:5",
+              "csu-cse-evaluation-process-2024:7",
+              "csu-cse-evaluation-bonus-general-2024:0"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 2,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 3,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              },
+              {
+                "rank": 4,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 5,
+                "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+              },
+              {
+                "rank": 6,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 0,
+              "searchMs": 0
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 25,
+              "total_tokens": 25
+            }
+          },
+          "generation": {
+            "latencyMs": 2488,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 4346
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综测加分未计入",
+          "facts": [
+            {
+              "text": "我的综测加分没算进去",
+              "sourceTurn": 1,
+              "id": "d55cf22486a0c760"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "我的综测加分没算进去",
+        "nextSteps": [
+          {
+            "text": "对综合素质测评结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ]
+          },
+          {
+            "text": "年级测评小组负责核查、修正测评数据。",
+            "citationIds": [
+              "a28676d2601132749a65c16b2568e0c3",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          },
+          {
+            "text": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "text": "对综合素质测评结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复。",
+            "kind": "step",
+            "citationIds": [
+              "f2cd9d6643abf999282ce2a74b4dd6fb",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              },
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复"
+              }
+            ]
+          },
+          {
+            "text": "年级测评小组负责核查、修正测评数据。",
+            "kind": "step",
+            "citationIds": [
+              "a28676d2601132749a65c16b2568e0c3",
+              "5a942b3799fc033d62fd3acf3c53aec5"
+            ],
+            "support": [
+              {
+                "citationId": "a28676d2601132749a65c16b2568e0c3",
+                "quote": "年级测评小组负责核查、修正"
+              },
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "年级测评小组负责核查、修正"
+              }
+            ]
+          },
+          {
+            "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "kind": "material",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料"
+              }
+            ]
+          },
+          {
+            "text": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "kind": "material",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ],
+            "support": [
+              {
+                "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "quote": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核"
+              }
+            ]
+          },
+          {
+            "text": "2024版实施细则自2023级本科生开始施行，2023级适用该细则。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "partial-answer",
+          "question": "没有计入的是哪一类加分？",
+          "key": "bonusType"
+        }
+      }
+    },
+    {
+      "text": "不知道具体是哪一类",
+      "result": {
+        "evidenceStatus": "supported",
+        "sessionId": "e01bedbb-1376-4164-8e50-f2e265e58517",
+        "traceId": "57f77423-9b94-4af3-b9fc-27151c8e25d0",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "对综测结果有异议的，由学院学生工作办公室在公示期内组织复核并及时答复；公示期不得少于3个工作日。 [1][2]\n\n年级测评小组负责核查、修正测评分，数据验算须使用excel表格公式进行计算、检查。 [3]\n\n符合加分条件的学生须向测评小组提供有关证书原件或证明材料。 [4]\n\n新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。 [5]\n\n2024版实施细则自2023级本科生开始施行，2023级适用该版本。 [6]",
+        "citations": [
+          {
+            "id": "5a942b3799fc033d62fd3acf3c53aec5",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 6,
+            "clauseId": "csu-cse-evaluation-process-2024:6",
+            "digest": "ad21e20bb6490c88c848675e4f33fa3d929029d633a4f95d2308478409e78407"
+          },
+          {
+            "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "处理，视为数据作废；\n（3）公示。学院统一对测评分予以公示，公示期不得少于3个工作日。学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；\n（4）测评分应在学院存档1年以上备查。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 7,
+            "clauseId": "csu-cse-evaluation-process-2024:7",
+            "digest": "274fea6ae26e6dc7e955e89c819912c21d610020e68465854e644e4f0e201719"
+          },
+          {
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "title": "计算机学院综测组织、公示与复核（2024版条款）",
+            "excerpt": "定，形成专业排名；最后经全体学生签字确认后报年级辅导员审核；（班级测评\n小组在评议过程中可以参考上届班级干部意见；年级测评小组由各年级辅导员、\n年级干部组成。）\n（2）开学后4周内，学院学生工作办公室对学生综合素质测评分进行审核、\n认定，交由各测评小组复审，年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查，不得复制粘贴以及改变电子表格格式，\n如发现未按要求处理，视为数据作废；",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-27",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-process-2024",
+            "position": 5,
+            "clauseId": "csu-cse-evaluation-process-2024:5",
+            "digest": "3a950d4579a1d9e3e894ad154e34dd4cc1af4fc87c1809742be5b40039b3f57d"
+          },
+          {
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+            "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-general-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+            "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+          },
+          {
+            "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+            "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+            "excerpt": "（四）其他加分项1.礼仪、文艺演出加分每人每次加0.03分，需提供证明。(累计不超过0.3分)\n2.新闻稿件（每篇）加分(累计不超过0.3分)\n社会网站/新闻：潇湘晨报等0.2分；\n学校网站：中南大学首页0.1分，中南大学新闻网、校报0.08分；\n其他网站：创业网、升华网、学工网、研工网0.06分；\n学院网站：中南大学计算机学院网站0.04分；\n信息宣传中心及学院组织机构宣传部成员，前3篇不加分，超过3篇每篇加分减半，计酬稿件不予加分。\n稿件第二作者加分为第一作者的50%，稿件摄影加分为稿件第一作者加分的50%，同一稿件多个网站投稿取最高分。\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-other-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:0",
+            "digest": "ec3177d1346851b605c2790a48fba12f59482aec4923cfd66f8bb958a8c55ff1"
+          },
+          {
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "title": "综测适用范围与基本原则（2024版条款）",
+            "excerpt": "要依据。\n3.受到警告及以上纪律处分的、测评过程中如有弄虚作假行为的学生及因渎\n职或不作为而造成安全责任事故的相关负责主要学生干部取消本学年综合素质\n测评资格。\n4.本实施细则自2023级本科生开始施行，2022级及之前年级的本科生仍\n按《中南大学本科生综合素质测评指导意见》（中大学字（2014）56号）指导\n下的《中南大学计算机学院本科生综合素质测评实施细则》执行。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-11-29",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-principles-2024",
+            "position": 3,
+            "clauseId": "csu-cse-evaluation-principles-2024:3",
+            "digest": "0e159a6e4555c3f3fb82db82df8670aabbdf88778d642a189b79a5a8c95149a0"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测加分未计入",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "我的综测加分没算进去；不知道具体是哪一类",
+          "materials": [
+            {
+              "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+              "citationIds": [
+                "75e1d5bc866fe0f8533e1b014ebabf0b"
+              ]
+            },
+            {
+              "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+              "citationIds": [
+                "c56b6f70ed2ee3ee37c462ef7b0b71af"
+              ]
+            }
+          ],
+          "questions": [
+            "该未计入的加分具体属于哪一类（如礼仪/文艺演出、新闻稿件、CSP认证、突出贡献、先进典型、学生干部社会工作等）？",
+            "是否仍在综测结果公示期内（公示期不少于3个工作日）？",
+            "是否已向班级/年级测评小组提交证书原件或证明材料？"
+          ],
+          "sourceTurn": 2
+        },
+        "engine": "grounded-bm25-degraded",
+        "action": "guidance",
+        "topic": "综测加分未计入",
+        "questions": [
+          "该未计入的加分具体属于哪一类（如礼仪/文艺演出、新闻稿件、CSP认证、突出贡献、先进典型、学生干部社会工作等）？",
+          "是否仍在综测结果公示期内（公示期不少于3个工作日）？",
+          "是否已向班级/年级测评小组提交证书原件或证明材料？"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1349,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "bm25-degraded",
+            "reason": "vector-service-unavailable-or-config-changed",
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:0",
+              "csu-cse-evaluation-process-2024:6",
+              "csu-cse-evaluation-process-2024:5",
+              "csu-cse-evaluation-process-2024:7"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 2,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 3,
+                "id": "5a942b3799fc033d62fd3acf3c53aec5",
+                "clauseId": "csu-cse-evaluation-process-2024:6"
+              },
+              {
+                "rank": 4,
+                "id": "a28676d2601132749a65c16b2568e0c3",
+                "clauseId": "csu-cse-evaluation-process-2024:5"
+              },
+              {
+                "rank": 5,
+                "id": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "clauseId": "csu-cse-evaluation-process-2024:7"
+              },
+              {
+                "rank": 6,
+                "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 0,
+              "searchMs": 0
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 33,
+              "total_tokens": 33
+            }
+          },
+          "generation": {
+            "latencyMs": 3195,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 4791
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综测加分未计入",
+          "facts": [
+            {
+              "text": "我的综测加分没算进去",
+              "sourceTurn": 1,
+              "id": "d55cf22486a0c760"
+            },
+            {
+              "text": "不知道具体是哪一类",
+              "sourceTurn": 2,
+              "id": "36387c2c6990d082"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 2,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "我的综测加分没算进去；不知道具体是哪一类",
+        "nextSteps": [
+          {
+            "text": "对综测结果有异议的，由学院学生工作办公室在公示期内组织复核并及时答复；公示期不得少于3个工作日。",
+            "citationIds": [
+              "5a942b3799fc033d62fd3acf3c53aec5",
+              "f2cd9d6643abf999282ce2a74b4dd6fb"
+            ]
+          },
+          {
+            "text": "年级测评小组负责核查、修正测评分，数据验算须使用excel表格公式进行计算、检查。",
+            "citationIds": [
+              "a28676d2601132749a65c16b2568e0c3"
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          },
+          {
+            "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "text": "对综测结果有异议的，由学院学生工作办公室在公示期内组织复核并及时答复；公示期不得少于3个工作日。",
+            "kind": "step",
+            "citationIds": [
+              "5a942b3799fc033d62fd3acf3c53aec5",
+              "f2cd9d6643abf999282ce2a74b4dd6fb"
+            ],
+            "support": [
+              {
+                "citationId": "5a942b3799fc033d62fd3acf3c53aec5",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；"
+              },
+              {
+                "citationId": "f2cd9d6643abf999282ce2a74b4dd6fb",
+                "quote": "学\n生对结果有异议的，由学院学生工作办公室在1周内组织复核并及时予以答复；"
+              }
+            ]
+          },
+          {
+            "text": "年级测评小组负责核查、修正测评分，数据验算须使用excel表格公式进行计算、检查。",
+            "kind": "step",
+            "citationIds": [
+              "a28676d2601132749a65c16b2568e0c3"
+            ],
+            "support": [
+              {
+                "citationId": "a28676d2601132749a65c16b2568e0c3",
+                "quote": "年级测评小组负责核查、修正。所有数据验算必须\n使用excel表格的公式进行计算、检查"
+              }
+            ]
+          },
+          {
+            "text": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "kind": "material",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料"
+              }
+            ]
+          },
+          {
+            "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "kind": "material",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ],
+            "support": [
+              {
+                "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "quote": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。"
+              }
+            ]
+          },
+          {
+            "text": "2024版实施细则自2023级本科生开始施行，2023级适用该版本。",
+            "kind": "explanation",
+            "citationIds": [
+              "bbc09b959b12165e261b65e7d90afec3"
+            ],
+            "support": [
+              {
+                "citationId": "bbc09b959b12165e261b65e7d90afec3",
+                "quote": "本实施细则自2023级本科生开始施行"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "cannot-provide",
+          "question": null,
+          "key": "bonusType"
+        }
+      }
+    },
+    {
+      "text": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+      "result": {
+        "evidenceStatus": "supported",
+        "sessionId": "e01bedbb-1376-4164-8e50-f2e265e58517",
+        "traceId": "b7dce1d4-40b7-46b2-9488-efc287e63f35",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "申请综测加分时，符合加分条件的学生须向测评小组提供有关证书原件或证明材料。 [1]\n\n新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。 [2]\n\n新媒体平台宣传推广类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。 [3]\n\n礼仪、文艺演出加分需提供证明。 [2]\n\n同一项目不能重复累计：同类项目加分按最高分计算，不重复累计。 [1]\n\n具体到新闻稿件，同一稿件多个网站投稿取最高分；CSP认证多次参加考试不重复加分。 [2][4]",
+        "citations": [
+          {
+            "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+            "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+            "excerpt": "七、综合素质加减分综合素质加分项由突出贡献加分、先进典型加分和学生干部社会工作加分构成。符合加分条件的学生须向测评小组提供有关证书原件或证明材料，同类项目加分按最高分计算，不重复累计。综合素质总加分上限为3分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-general-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-general-2024:0",
+            "digest": "1416aaad850989b1a69e5252e2ac3ba6638066158990707b4e91b0ce782c9696"
+          },
+          {
+            "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+            "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+            "excerpt": "（四）其他加分项1.礼仪、文艺演出加分每人每次加0.03分，需提供证明。(累计不超过0.3分)\n2.新闻稿件（每篇）加分(累计不超过0.3分)\n社会网站/新闻：潇湘晨报等0.2分；\n学校网站：中南大学首页0.1分，中南大学新闻网、校报0.08分；\n其他网站：创业网、升华网、学工网、研工网0.06分；\n学院网站：中南大学计算机学院网站0.04分；\n信息宣传中心及学院组织机构宣传部成员，前3篇不加分，超过3篇每篇加分减半，计酬稿件不予加分。\n稿件第二作者加分为第一作者的50%，稿件摄影加分为稿件第一作者加分的50%，同一稿件多个网站投稿取最高分。\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-other-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:0",
+            "digest": "ec3177d1346851b605c2790a48fba12f59482aec4923cfd66f8bb958a8c55ff1"
+          },
+          {
+            "id": "d54ec1c0d97c00e6a8c362e97b223382",
+            "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+            "excerpt": "第一作者的50%，稿件摄影加分为稿件第一作者加分的50%，同一稿件多个网站投稿取最高分。\n新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。\n3.新媒体平台宣传推广（每篇）加分(累计不超过0.3分)\n学院相关正能量的原创宣传推广文案每篇加0.05分（阅读量300以上），转发（非原创）的宣传推广文案达到加分条件的减半加分。对发布在学院公众号上并署名的海报、视频制作者，每张海报加0.02分，每个视频加0.05分，信息宣传中心及学院组织机构宣传部成员前三稿不加分。\n新媒体部工作人员，前3篇不加分，超过3篇每篇加分减半。\n新媒体平台宣传推广加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-other-2024",
+            "position": 1,
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:1",
+            "digest": "5456457a458167472d26c3da93ed089f0a9c1b2b57e418946b9c089535643631"
+          },
+          {
+            "id": "9109cb7d721156bd38be3130bea33c42",
+            "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+            "excerpt": "成员前三稿不加分。\n新媒体部工作人员，前3篇不加分，超过3篇每篇加分减半。\n新媒体平台宣传推广加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。\n4.CCF-CSP认证加分本学年内参加CCF-CSP认证，分数在150分以上可获0.5分加分，获200分以上\n可获0.6分加分，多次参加认证考试不重复加分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-bonus-other-2024",
+            "position": 2,
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:2",
+            "digest": "144f0026521cac867bb6d8b5f3c4f17f03dc72c80bdbe0968dd430ddc3cc432c"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综测加分申请材料与累计规则",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "我的综测加分没算进去；不知道具体是哪一类；综测加分申请需要什么证明材料，同一项目能累计吗？",
+          "materials": [
+            {
+              "text": "申请综测加分时，符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+              "citationIds": [
+                "75e1d5bc866fe0f8533e1b014ebabf0b"
+              ]
+            },
+            {
+              "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+              "citationIds": [
+                "c56b6f70ed2ee3ee37c462ef7b0b71af"
+              ]
+            },
+            {
+              "text": "新媒体平台宣传推广类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+              "citationIds": [
+                "d54ec1c0d97c00e6a8c362e97b223382"
+              ]
+            },
+            {
+              "text": "礼仪、文艺演出加分需提供证明。",
+              "citationIds": [
+                "c56b6f70ed2ee3ee37c462ef7b0b71af"
+              ]
+            }
+          ],
+          "questions": [
+            "“同一项目”是否指同一活动/同一稿件/同一认证等具体情形，需由学院测评小组按项目类别认定；如你的项目跨类别或存在特殊情形，建议向辅导员或测评小组确认。"
+          ],
+          "sourceTurn": 3
+        },
+        "engine": "grounded-bm25-degraded",
+        "action": "guidance",
+        "topic": "综测加分申请材料与累计规则",
+        "questions": [
+          "“同一项目”是否指同一活动/同一稿件/同一认证等具体情形，需由学院测评小组按项目类别认定；如你的项目跨类别或存在特殊情形，建议向辅导员或测评小组确认。"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 933,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "bm25-degraded",
+            "reason": "vector-service-unavailable-or-config-changed",
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-bonus-general-2024",
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-demlao-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-bonus-other-2024:0",
+              "csu-cse-evaluation-bonus-general-2024:0",
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:1",
+              "csu-cse-evaluation-demlao-2024:0"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 2,
+                "id": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "clauseId": "csu-cse-evaluation-bonus-general-2024:0"
+              },
+              {
+                "rank": 3,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 4,
+                "id": "d54ec1c0d97c00e6a8c362e97b223382",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:1"
+              },
+              {
+                "rank": 5,
+                "id": "5412d9c6e756dcf0bd9e7948b17f36a1",
+                "clauseId": "csu-cse-evaluation-demlao-2024:0"
+              },
+              {
+                "rank": 6,
+                "id": "9109cb7d721156bd38be3130bea33c42",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:2"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 0,
+              "searchMs": 0
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 27,
+              "total_tokens": 27
+            }
+          },
+          "generation": {
+            "latencyMs": 2914,
+            "reason": null
+          },
+          "rejectedClaims": 0,
+          "latencyMs": 4218
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综测加分申请材料与累计规则",
+          "facts": [
+            {
+              "text": "我的综测加分没算进去",
+              "sourceTurn": 1,
+              "id": "d55cf22486a0c760"
+            },
+            {
+              "text": "不知道具体是哪一类",
+              "sourceTurn": 2,
+              "id": "36387c2c6990d082"
+            },
+            {
+              "text": "综测加分申请需要什么证明材料，同一项目能累计吗？",
+              "sourceTurn": 3,
+              "id": "b6844d80266f9951"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 3,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "我的综测加分没算进去；不知道具体是哪一类；综测加分申请需要什么证明材料，同一项目能累计吗？",
+        "nextSteps": [],
+        "materials": [
+          {
+            "text": "申请综测加分时，符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ]
+          },
+          {
+            "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ]
+          },
+          {
+            "text": "新媒体平台宣传推广类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+            "citationIds": [
+              "d54ec1c0d97c00e6a8c362e97b223382"
+            ]
+          },
+          {
+            "text": "礼仪、文艺演出加分需提供证明。",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ]
+          }
+        ],
+        "claims": [
+          {
+            "text": "申请综测加分时，符合加分条件的学生须向测评小组提供有关证书原件或证明材料。",
+            "kind": "material",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "符合加分条件的学生须向测评小组提供有关证书原件或证明材料"
+              }
+            ]
+          },
+          {
+            "text": "新闻稿件类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。",
+            "kind": "material",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ],
+            "support": [
+              {
+                "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "quote": "新闻稿件加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核。"
+              }
+            ]
+          },
+          {
+            "text": "新媒体平台宣传推广类加分需由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。",
+            "kind": "material",
+            "citationIds": [
+              "d54ec1c0d97c00e6a8c362e97b223382"
+            ],
+            "support": [
+              {
+                "citationId": "d54ec1c0d97c00e6a8c362e97b223382",
+                "quote": "新媒体平台宣传推广加分由学生提供有关证书原件或证明材料，最终由信息宣传中心审核批准。"
+              }
+            ]
+          },
+          {
+            "text": "礼仪、文艺演出加分需提供证明。",
+            "kind": "material",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af"
+            ],
+            "support": [
+              {
+                "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "quote": "礼仪、文艺演出加分每人每次加0.03分，需提供证明。"
+              }
+            ]
+          },
+          {
+            "text": "同一项目不能重复累计：同类项目加分按最高分计算，不重复累计。",
+            "kind": "explanation",
+            "citationIds": [
+              "75e1d5bc866fe0f8533e1b014ebabf0b"
+            ],
+            "support": [
+              {
+                "citationId": "75e1d5bc866fe0f8533e1b014ebabf0b",
+                "quote": "同类项目加分按最高分计算，不重复累计。"
+              }
+            ]
+          },
+          {
+            "text": "具体到新闻稿件，同一稿件多个网站投稿取最高分；CSP认证多次参加考试不重复加分。",
+            "kind": "explanation",
+            "citationIds": [
+              "c56b6f70ed2ee3ee37c462ef7b0b71af",
+              "9109cb7d721156bd38be3130bea33c42"
+            ],
+            "support": [
+              {
+                "citationId": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "quote": "同一稿件多个网站投稿取最高分。"
+              },
+              {
+                "citationId": "9109cb7d721156bd38be3130bea33c42",
+                "quote": "多次参加认证考试不重复加分。"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "answer",
+          "question": null,
+          "key": null
+        }
+      }
+    }
+  ],
+  "usage": [
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 100,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2205,
+        "completion_tokens": 672,
+        "prompt_cache_hit_tokens": 0
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 377,
+        "completion_tokens": 152,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2213,
+        "completion_tokens": 710,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 431,
+        "completion_tokens": 130,
+        "prompt_cache_hit_tokens": 256
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2317,
+        "completion_tokens": 725,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    }
+  ]
+}

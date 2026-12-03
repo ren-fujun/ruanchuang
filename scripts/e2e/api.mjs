@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 const base = `${process.env.E2E_BASE_URL || 'http://127.0.0.1:8787'}/api`
 
@@ -17,11 +18,11 @@ async function call(path, { token, method = 'GET', body } = {}) {
 
 const student = await call('/auth/login', {
   method: 'POST',
-  body: { account: '20230118', password: '123456', role: 'student' },
+  body: { account: '20230118', password: 'Zhixing-demo-2026!', role: 'student' },
 })
 const counselor = await call('/auth/login', {
   method: 'POST',
-  body: { account: 'chenyuan', password: '123456', role: 'counselor' },
+  body: { account: 'chenyuan', password: 'Zhixing-demo-2026!', role: 'counselor' },
 })
 
 const pre = await call('/ai/precheck', {
@@ -102,8 +103,8 @@ const privateText = '内部备注隔离验收-' + Date.now()
 await call('/tickets/' + id + '/note', { token: counselor.token, method: 'POST', body: { text: privateText } })
 for (const path of ['/tickets/' + id, '/tickets', '/student/home']) {
   const data = await call(path, { token: student.token })
-  assert(!JSON.stringify(data).includes(privateText), '学生响应不应包含内部备注: ' + path)
-  assert(!JSON.stringify(data).includes('请今日上门处理并检查柜体。'), '学生响应不应包含督办备注: ' + path)
+  assert(!JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value).includes(privateText), '学生响应不应包含内部备注: ' + path)
+  assert(!JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value).includes('请今日上门处理并检查柜体。'), '学生响应不应包含督办备注: ' + path)
 }
 assert(JSON.stringify(await call('/tickets/' + id, { token: counselor.token })).includes(privateText))
 const unauth = await fetch(base + '/tickets')

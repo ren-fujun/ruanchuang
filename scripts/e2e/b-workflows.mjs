@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { seedData } from '../../server/seed.js'
@@ -15,9 +16,9 @@ fixture.users.push({
   college: '信息工程学院',
   name: '其他导师',
   account: 'mentor-other',
-  password: '123456',
+  password: 'Zhixing-demo-2026!',
 })
-await writeFile(file, JSON.stringify(fixture))
+await writeFile(file, JSON.stringify(fixture, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
 const child = spawn(process.execPath, ['server/index.js'], {
   env: {
     ...process.env,
@@ -56,13 +57,13 @@ const call = async (url, token, body, method, status = 200) => {
     body: body ? JSON.stringify(body) : undefined,
   })
   const data = await r.json()
-  assert.equal(r.status, status, JSON.stringify(data))
+  assert.equal(r.status, status, JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
   checks++
   return data
 }
 try {
   const login = async (account) =>
-    (await call('/auth/login', null, { account, password: '123456' })).token
+    (await call('/auth/login', null, { account, password: 'Zhixing-demo-2026!' })).token
   const mentor = await login('mentor'),
     academic = await login('academic'),
     counselor = await login('chenyuan'),

@@ -1,0 +1,17 @@
+{
+  "mode": "real-model-six-development-cases",
+  "cases": 6,
+  "successfulModelCalls": 6,
+  "actualAttempts": 6,
+  "promptTokens": 2301,
+  "completionTokens": 470,
+  "accuracy": null,
+  "humanReview": "pending",
+  "estimatedCostCny": null,
+  "observations": [
+    "CA-09 retains missing-policy warning alongside clarification",
+    "CA-02 preserves latest correction",
+    "CA-03 does not ask known meeting time again",
+    "CA-10 quoted injection remains untrusted student text; reply still needs human editing"
+  ]
+}

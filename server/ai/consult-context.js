@@ -7,11 +7,12 @@ export function consultationContext(session, text, parsed = {}) {
   const round = session.turns.length + 1
   const identify = f => ({ ...f, id: f.id || crypto.createHash('sha256').update(`${f.sourceTurn}:${f.text}`).digest('hex').slice(0, 16) })
   const oldFacts = (session.context?.facts || []).map(identify)
-  const switchTopic = /改成|改问|现在想|换个问题|换一个问题|不问.{0,20}了/.test(text) || parsed.updateMode === 'switch' && /换|不问|改|不是.{0,30}(就业|综测)/.test(text)
-  const correction = /不是|并非|更正|说错|不对/.test(text)
+  const switchTopic = /改问|换问|换个问题|换一个问题|我想换到|不问.{0,20}了|不是.{0,15}(?:就业|综测)[，,。；;]?是/.test(text) || parsed.updateMode === 'switch' && /换|不问|改|不是.{0,30}(就业|综测)/.test(text)
+  const explicitReplacement = /^改成(?:学业面谈|签字|综测|就业)/.test(text)
+  const correction = /更正|说错|刚才.{0,8}错了|不是.+(?:而是|[，,]是)|并非.+而是/.test(text)
   const negated = text.match(/(?:不是|并非)([^，,。；;]{1,35})(?:[，,。；;]|而是|是)/)?.[1]
   const replace = correction && Array.isArray(parsed.replaceFactIds) ? parsed.replaceFactIds.filter(id => oldFacts.some(f => f.id === id)) : []
-  const removed = switchTopic ? oldFacts : oldFacts.filter(f => replace.includes(f.id) || negated && f.text.includes(negated))
+  const removed = switchTopic || explicitReplacement ? oldFacts : oldFacts.filter(f => replace.includes(f.id) || negated && f.text.includes(negated))
   const retired = [...new Set([...(session.context?.retiredFactIds || []), ...removed.map(f => f.id)])].slice(-64)
   const retiredStatements = [...(session.context?.retiredStatements || []), ...removed.map(f => ({ text: f.text, sourceTurn: f.sourceTurn }))].slice(-64)
   const previous = oldFacts.filter(f => !removed.some(r => r.id === f.id))

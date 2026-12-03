@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-02",
+  "reviewType": "engineering-source-comparison-not-counselor-review",
+  "activatedSections": [
+    {
+      "id": "csu-cse-evaluation-demlao-2024",
+      "file": "rag-evaluation-demlao-2024.md",
+      "characters": 130,
+      "officialNormalizedMatch": true
+    },
+    {
+      "id": "csu-cse-evaluation-academic-sports-2024",
+      "file": "rag-evaluation-academic-sports-2024.md",
+      "characters": 153,
+      "officialNormalizedMatch": true
+    },
+    {
+      "id": "csu-cse-evaluation-bonus-general-2024",
+      "file": "rag-evaluation-bonus-general-2024.md",
+      "characters": 105,
+      "officialNormalizedMatch": true
+    },
+    {
+      "id": "csu-cse-evaluation-bonus-other-2024",
+      "file": "rag-evaluation-bonus-other-2024.md",
+      "characters": 623,
+      "officialNormalizedMatch": true
+    },
+    {
+      "id": "csu-cse-evaluation-no-bonus-2024",
+      "file": "rag-evaluation-no-bonus-2024.md",
+      "characters": 148,
+      "officialNormalizedMatch": true
+    }
+  ],
+  "pendingForms": 3,
+  "excluded": {
+    "links": "107 service/document URLs are discovery leads, not policy full text; not bulk-indexed.",
+    "career": "Unverified salary/statistical/current-market assertions; existing pending entry remains disabled.",
+    "xls": "No available bundled XLS reader; not enabled.",
+    "xlsx": "Mixed cohort sheets and stale year header; no raw rows/formulas indexed."
+  },
+  "sourceInventory": [
+    {
+      "file": "中南大学计算机科学与技术专业就业方向与发.docx",
+      "sha256": "141a5f7b2bec39ef30cced2f197e254b40cf998b2e6ec410e802805a120f708f"
+    },
+    {
+      "file": "办事官方文件链接汇总.docx",
+      "sha256": "e963666728a6f00888bf1df0edebd46a43b7475a1513fdc4a7018be6640bbddf"
+    },
+    {
+      "file": "附件1：中南大学计算机学院本科生综合测评实施细则（试行）（2024）-适用于2023级及以后.pdf",
+      "sha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3"
+    },
+    {
+      "file": "附件2：2023、2024、2025级学生综合素质评价智育素质分、体育素质基础分（课程成绩）计算【参考样表】.xls",
+      "sha256": "3d1952039b1de14888a2ddb86966b6683701207d98d2e60623e893b7db3f64dd"
+    },
+    {
+      "file": "附件3：计算机学院综测德育（德美劳）素质分申请表.docx",
+      "sha256": "9e63d8b8e7c588ad2a84e82920c9216cbca64943a077b794f531050579464707"
+    },
+    {
+      "file": "附件4：计算机学院综测加减分申请表 (1).docx",
+      "sha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f"
+    },
+    {
+      "file": "附件5：计算机学院综测体育素质分申请表.docx",
+      "sha256": "770bf2f5a30ff06db60d1f380365007cb6d6320f152efa2f15b7fe99cdc0915f"
+    },
+    {
+      "file": "附件6：计算机学院（班级）2025-2026学年综合测评一览表.xlsx",
+      "sha256": "a005dc06f25d95c504ab2f2d91264955ede355317d2ead2fe8f0da7aedf6ee02"
+    }
+  ],
+  "validation": {
+    "backendTests": 142,
+    "typecheck": "passed",
+    "isolatedHttpChecks": 23,
+    "liveRetrievalCases": 2,
+    "liveConsultationCases": 1,
+    "humanQualityReview": "pending"
+  },
+  "index": {
+    "collection": "zhixing_1796203326566_3d93c5",
+    "dimensions": 1024,
+    "chunks": 31,
+    "reused": 21,
+    "newEmbeddings": 10,
+    "embeddingTokens": 1143,
+    "cost": null
+  }
+}

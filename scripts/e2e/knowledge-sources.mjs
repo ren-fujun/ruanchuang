@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtemp, writeFile } from 'node:fs/promises'
@@ -24,10 +25,10 @@ try {
   const api = async (route, body, token) => {
     const response=await fetch(`http://127.0.0.1:${port}/api${route}`,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:JSON.stringify(body)})
     const data=await response.json()
-    assert.equal(response.status,200,JSON.stringify(data))
+    assert.equal(response.status,200,JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
     return data
   }
-  const login=await api('/auth/login',{account:'20230118',password:'123456'})
+  const login=await api('/auth/login',{account:'20230118',password:'Zhixing-demo-2026!'})
   const cases=[
     ['2023级计算机学院综测总分公式怎么算','csu-evaluation-policy-02','70%'],
     ['综测加减分申请表需要什么证明材料','csu-evaluation-form-adjust','证明材料'],

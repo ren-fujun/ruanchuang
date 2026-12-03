@@ -117,7 +117,7 @@ try {
     try {
       await page.goto(origin)
       await page.getByLabel('账号', { exact: true }).fill('20230118')
-      await page.getByLabel('密码', { exact: true }).fill('123456')
+      await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
       await page.getByRole('button', { name: '登录', exact: true }).tap()
       await page.getByRole('heading', { name: /校园里的大小事/ }).waitFor()
       const viewport = await page.locator('meta[name="viewport"]').getAttribute('content')
@@ -164,7 +164,7 @@ try {
       counselor.setDefaultTimeout(8000)
       await counselor.goto(counselorOrigin)
       await counselor.getByLabel('账号', { exact: true }).fill('chenyuan')
-      await counselor.getByLabel('密码', { exact: true }).fill('123456')
+      await counselor.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
       await counselor.getByRole('button', { name: '登录', exact: true }).tap()
       await counselor.getByRole('heading', { name: '工作概览', exact: true }).waitFor()
       const counselorViewport = await counselor.locator('meta[name="viewport"]').getAttribute('content')

@@ -1,0 +1,393 @@
+{
+  "mode": "bounded-live-reference-connection",
+  "accuracy": null,
+  "results": [
+    {
+      "query": "学生证丢了怎么补办",
+      "expected": "bksy-xueshengzheng-5414",
+      "engine": "hybrid",
+      "documents": [
+        "bksy-xueshengzheng-5414",
+        "bksy-biyezheng-4675",
+        "xxgk-shensu-5602",
+        "bksy-chengjidan-4362",
+        "T06",
+        "T06"
+      ],
+      "denseCandidateCount": 20,
+      "usage": {
+        "prompt_tokens": 7,
+        "total_tokens": 7
+      }
+    },
+    {
+      "query": "在读证明和成绩单怎么办理",
+      "expected": "bksy-chengjidan-4362",
+      "engine": "hybrid",
+      "documents": [
+        "bksy-chengjidan-4362",
+        "bksy-biyezheng-4675",
+        "T06",
+        "T21",
+        "T06",
+        "T16"
+      ],
+      "denseCandidateCount": 20,
+      "usage": {
+        "prompt_tokens": 8,
+        "total_tokens": 8
+      }
+    },
+    {
+      "query": "综测计分构成",
+      "expected": "csu-cse-evaluation-grading-2024",
+      "engine": "hybrid",
+      "documents": [
+        "csu-cse-evaluation-grading-2024",
+        "csu-cse-evaluation-grading-2024",
+        "csu-cse-evaluation-grading-2024",
+        "csu-cse-evaluation-bonus-general-2024",
+        "T41",
+        "csu-cse-evaluation-process-2024"
+      ],
+      "denseCandidateCount": 20,
+      "usage": {
+        "prompt_tokens": 6,
+        "total_tokens": 6
+      }
+    }
+  ],
+  "consultation": {
+    "knowledgeBase": {
+      "available": true,
+      "testOnly": false,
+      "documents": 23,
+      "chunks": 244,
+      "pendingDocuments": 14
+    },
+    "evidenceStatus": "partial",
+    "sessionId": "3d2a2897-b9ca-4a49-b864-877dbf9b54b6",
+    "traceId": "fa0e1486-ecc7-4ce7-ba8c-986f192f6c0f",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grade": "2023"
+    },
+    "answer": "本回答使用了待核实参考资料，其现行版本及具体适用条件尚未确认，请以学校最新通知和原文件为准。\n\n补办入口：中南大学在籍在校学生可通过本科教务管理系统〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请补办。 [1]\n\n申请时间：每月1-10日（假期除外）可在线提交补办申请。 [1]\n\n审核与缴费：学院教务老师及本科生院负责老师每月10-20日（假期除外）审核申请，本科生院完成审核后学生可进行线上缴费。 [1]\n\n制证与领取：每月底本科生院制证，并将领证学生名单告知学院教务老师，由教务老师通知学生于工作时间到二办435B领取。 [1]",
+    "citations": [
+      {
+        "id": "8219f4902369ff545cf0b43d5d480d23",
+        "title": "本科生学生证补办流程",
+        "excerpt": "在籍在校学生每月1-10日（假期除外）可通过中南大学本科教务管理系统中〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请办理；\n二、审核及缴费：\n学院教务老师及本科生院负责老师每月10-20日（假期除外）对学生补办申请进行审核，本科生院完成审核后学生可进行线上缴费；\n三、制证及领取：\n每月底本科生院进行本月申请补办的学生证制证工作，并将领证学生名单告知学院教务老师，由教务老师通知学生于工作时间到二办435B领取。",
+        "source": "https://bksy.csu.edu.cn/info/1270/5414.htm",
+        "scope": {
+          "school": "中南大学",
+          "college": null,
+          "grades": []
+        },
+        "kind": "reference",
+        "reviewed": false,
+        "reviewedBy": "",
+        "reviewedAt": null,
+        "effectiveFrom": null,
+        "effectiveUntil": null,
+        "policyVersion": "未标明版本",
+        "documentId": "bksy-xueshengzheng-5414",
+        "position": 0,
+        "clauseId": "bksy-xueshengzheng-5414#preamble",
+        "clauseNo": "前言",
+        "headingPath": [],
+        "parentClauseId": "bksy-xueshengzheng-5414#preamble",
+        "digest": "118fb5d4f537f4db1ac51cdae0666e19d077227c02c117da6763d2499b8e1fbb",
+        "testOnly": false,
+        "sourceKind": "reference",
+        "referenceOnly": true,
+        "verificationStatus": "pending-reference"
+      }
+    ],
+    "clarification": null,
+    "actionDraft": {
+      "topic": "学生证补办",
+      "minutes": 15,
+      "durationReason": "信息不足，请自行填写预计时长",
+      "summary": "学生证丢了怎么补办？",
+      "materials": [],
+      "questions": [
+        "上述补办流程资料为待核实参考（未标明版本、未经审核），请向学院教务老师确认2023级当前是否仍按此流程及时间办理。"
+      ],
+      "sourceTurn": 1
+    },
+    "engine": "hybrid-rag",
+    "action": "guidance",
+    "topic": "学生证补办",
+    "questions": [
+      "上述补办流程资料为待核实参考（未标明版本、未经审核），请向学院教务老师确认2023级当前是否仍按此流程及时间办理。"
+    ],
+    "telemetry": {
+      "understanding": {
+        "latencyMs": 899,
+        "skipped": false,
+        "reason": null
+      },
+      "retrieval": {
+        "engine": "hybrid",
+        "reason": null,
+        "candidates": 6,
+        "topFiveDocumentIds": [
+          "bksy-xueshengzheng-5414",
+          "bksy-biyezheng-4675",
+          "csu-cse-evaluation-principles-2024",
+          "csu-cse-evaluation-bonus-other-2024",
+          "xxgk-shensu-5602"
+        ],
+        "topFiveClauseIds": [
+          "bksy-xueshengzheng-5414#preamble",
+          "bksy-biyezheng-4675#preamble",
+          "csu-cse-evaluation-principles-2024:3",
+          "csu-cse-evaluation-bonus-other-2024:0",
+          "xxgk-shensu-5602#art-1"
+        ],
+        "rankedCandidates": [
+          {
+            "rank": 1,
+            "id": "8219f4902369ff545cf0b43d5d480d23",
+            "clauseId": "bksy-xueshengzheng-5414#preamble"
+          },
+          {
+            "rank": 2,
+            "id": "34d771202b3cfe98cb4ad80ba2f5e5e4",
+            "clauseId": "bksy-biyezheng-4675#preamble"
+          },
+          {
+            "rank": 3,
+            "id": "bbc09b959b12165e261b65e7d90afec3",
+            "clauseId": "csu-cse-evaluation-principles-2024:3"
+          },
+          {
+            "rank": 4,
+            "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+            "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+          },
+          {
+            "rank": 5,
+            "id": "69880ceb8a99ad35d6b1d7930c977dbf",
+            "clauseId": "xxgk-shensu-5602#art-1"
+          },
+          {
+            "rank": 6,
+            "id": "a28676d2601132749a65c16b2568e0c3",
+            "clauseId": "csu-cse-evaluation-process-2024:5"
+          }
+        ],
+        "stages": {
+          "embeddingMs": 254,
+          "searchMs": 7
+        },
+        "cacheHit": false,
+        "usage": {
+          "prompt_tokens": 27,
+          "total_tokens": 27
+        }
+      },
+      "generation": {
+        "latencyMs": 2640,
+        "reason": null
+      },
+      "unrelatedClaimsRemoved": 0,
+      "rejectedClaims": 0,
+      "latencyMs": 4590
+    },
+    "downloadableFiles": [],
+    "context": {
+      "topic": "学生证补办",
+      "facts": [
+        {
+          "text": "学生证丢了怎么补办？",
+          "sourceTurn": 1,
+          "id": "e16aefeb030e7b52"
+        }
+      ],
+      "goal": "",
+      "pendingInformation": [],
+      "retiredFactIds": [],
+      "retiredStatements": [],
+      "updatedTurn": 1,
+      "activeSinceTurn": 1,
+      "corrected": false,
+      "updateMode": "supplement"
+    },
+    "studentSummary": "学生证丢了怎么补办？",
+    "nextSteps": [
+      {
+        "text": "补办入口：中南大学在籍在校学生可通过本科教务管理系统〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请补办。",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ]
+      },
+      {
+        "text": "审核与缴费：学院教务老师及本科生院负责老师每月10-20日（假期除外）审核申请，本科生院完成审核后学生可进行线上缴费。",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ]
+      },
+      {
+        "text": "制证与领取：每月底本科生院制证，并将领证学生名单告知学院教务老师，由教务老师通知学生于工作时间到二办435B领取。",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ]
+      }
+    ],
+    "materials": [],
+    "claims": [
+      {
+        "text": "补办入口：中南大学在籍在校学生可通过本科教务管理系统〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请补办。",
+        "kind": "step",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ],
+        "support": [
+          {
+            "citationId": "8219f4902369ff545cf0b43d5d480d23",
+            "quote": "在籍在校学生每月1-10日（假期除外）可通过中南大学本科教务管理系统中〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请办理"
+          }
+        ]
+      },
+      {
+        "text": "申请时间：每月1-10日（假期除外）可在线提交补办申请。",
+        "kind": "explanation",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ],
+        "support": [
+          {
+            "citationId": "8219f4902369ff545cf0b43d5d480d23",
+            "quote": "在籍在校学生每月1-10日（假期除外）可通过中南大学本科教务管理系统中〔我的学籍〕-〔学生个人信息管理〕-〔学生证补办〕模块在线申请办理"
+          }
+        ]
+      },
+      {
+        "text": "审核与缴费：学院教务老师及本科生院负责老师每月10-20日（假期除外）审核申请，本科生院完成审核后学生可进行线上缴费。",
+        "kind": "step",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ],
+        "support": [
+          {
+            "citationId": "8219f4902369ff545cf0b43d5d480d23",
+            "quote": "学院教务老师及本科生院负责老师每月10-20日（假期除外）对学生补办申请进行审核，本科生院完成审核后学生可进行线上缴费"
+          }
+        ]
+      },
+      {
+        "text": "制证与领取：每月底本科生院制证，并将领证学生名单告知学院教务老师，由教务老师通知学生于工作时间到二办435B领取。",
+        "kind": "step",
+        "citationIds": [
+          "8219f4902369ff545cf0b43d5d480d23"
+        ],
+        "support": [
+          {
+            "citationId": "8219f4902369ff545cf0b43d5d480d23",
+            "quote": "每月底本科生院进行本月申请补办的学生证制证工作，并将领证学生名单告知学院教务老师，由教务老师通知学生于工作时间到二办435B领取"
+          }
+        ]
+      }
+    ],
+    "clarificationDecision": {
+      "kind": "answer",
+      "question": null,
+      "key": null
+    },
+    "referenceWarning": "本回答使用了待核实参考资料，其现行版本及具体适用条件尚未确认，请以学校最新通知和原文件为准。"
+  },
+  "usage": [
+    {
+      "traceId": "fa0e1486-ecc7-4ce7-ba8c-986f192f6c0f",
+      "purpose": "consult.understand",
+      "at": "2026-12-03T09:01:03.661Z",
+      "status": "succeeded",
+      "actorId": "synthetic-reference-review",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "actualAttempts": 1,
+      "cached": false,
+      "attemptRecords": [
+        {
+          "number": 1,
+          "dispatched": true,
+          "status": "succeeded",
+          "model": "deepseek-flash",
+          "usage": {
+            "prompt_tokens": 311,
+            "completion_tokens": 91,
+            "prompt_cache_hit_tokens": 128
+          },
+          "reason": null
+        }
+      ],
+      "usageComplete": true,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 91,
+        "prompt_cache_hit_tokens": 128
+      },
+      "lastResponseUsage": {
+        "prompt_tokens": 311,
+        "completion_tokens": 91,
+        "prompt_cache_hit_tokens": 128
+      },
+      "latencyMs": 899,
+      "pricingReason": "incomplete-attempt-usage-or-model-specific-pricing",
+      "priceSource": null,
+      "priceModel": null
+    },
+    {
+      "traceId": "fa0e1486-ecc7-4ce7-ba8c-986f192f6c0f",
+      "purpose": "consult.grounded",
+      "at": "2026-12-03T09:01:05.606Z",
+      "status": "succeeded",
+      "actorId": "synthetic-reference-review",
+      "estimatedCostCny": null,
+      "pricingStatus": "missing-rates-or-usage",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "actualAttempts": 1,
+      "cached": false,
+      "attemptRecords": [
+        {
+          "number": 1,
+          "dispatched": true,
+          "status": "succeeded",
+          "model": "deepseek-flash",
+          "usage": {
+            "prompt_tokens": 3090,
+            "completion_tokens": 584,
+            "prompt_cache_hit_tokens": 0
+          },
+          "reason": null
+        }
+      ],
+      "usageComplete": true,
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 3090,
+        "completion_tokens": 584,
+        "prompt_cache_hit_tokens": 0
+      },
+      "lastResponseUsage": {
+        "prompt_tokens": 3090,
+        "completion_tokens": 584,
+        "prompt_cache_hit_tokens": 0
+      },
+      "latencyMs": 2639,
+      "pricingReason": "incomplete-attempt-usage-or-model-specific-pricing",
+      "priceSource": null,
+      "priceModel": null
+    }
+  ],
+  "review": "reference-only-not-policy-validity-review"
+}

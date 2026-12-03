@@ -75,9 +75,9 @@ async function requestJson(baseUrl, path, options = {}) {
 }
 
 async function login(baseUrl, role) {
-  const response = await requestJson(baseUrl, "/api/auth/demo", {
+  const response = await requestJson(baseUrl, "/api/auth/login", {
     method: "POST",
-    body: { role },
+    body: { role, account: process.env[`ZHIHUI_${role.toUpperCase()}_ACCOUNT`] || (role === "counselor" ? "chenyuan" : "20230118"), password: process.env.ZHIHUI_DEMO_PASSWORD || "Zhixing-demo-2026!" },
   });
   const data = unwrapEnvelope(response, `${role} 登录`);
   assert(typeof data.token === "string" && data.token.length > 0, `${role} 登录: data.token 不能为空`);
@@ -173,7 +173,7 @@ async function main() {
       };
     });
 
-    student = await run("学生登录 POST /api/auth/demo", async () => {
+    student = await run("学生登录 POST /api/auth/login", async () => {
       const result = await login(baseUrl, "student");
       return {
         status: 200,
@@ -184,7 +184,7 @@ async function main() {
       };
     });
 
-    counselor = await run("辅导员登录 POST /api/auth/demo", async () => {
+    counselor = await run("辅导员登录 POST /api/auth/login", async () => {
       const result = await login(baseUrl, "counselor");
       return {
         status: 200,

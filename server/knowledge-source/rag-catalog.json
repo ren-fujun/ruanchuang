@@ -129,5 +129,207 @@
       "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
     },
     "note": "仅审核本节；不替代当年通知、不判断个人资格。2026级暂未发布。"
+  },
+  {
+    "id": "csu-cse-evaluation-demlao-2024",
+    "title": "德美劳素质分评议依据（2024版条款）",
+    "file": "rag-evaluation-demlao-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-12-02",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Engineering verification: normalized local user-supplied PDF section matches public official 2024 HTML. Not counselor review.",
+      "localFileSha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3",
+      "normalizedTextSha256": "f55f5df4e8b19327428dcd9bf895b64d0926c81ad9c11e230e4629e1e643d3a1",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅本节工程核对通过；个人认定及当年办理要求由老师确认；2026级具体适用性未扩展。"
+  },
+  {
+    "id": "csu-cse-evaluation-academic-sports-2024",
+    "title": "智育分与体育分的评议依据（2024版条款）",
+    "file": "rag-evaluation-academic-sports-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-12-02",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Engineering verification: normalized local user-supplied PDF section matches public official 2024 HTML. Not counselor review.",
+      "localFileSha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3",
+      "normalizedTextSha256": "30933ddaee5a2974bdb3e8ce5b547fd2b76867290b7c2fb375ddf0dca42af684",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅本节工程核对通过；个人认定及当年办理要求由老师确认；2026级具体适用性未扩展。"
+  },
+  {
+    "id": "csu-cse-evaluation-bonus-general-2024",
+    "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+    "file": "rag-evaluation-bonus-general-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-12-02",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Engineering verification: normalized local user-supplied PDF section matches public official 2024 HTML. Not counselor review.",
+      "localFileSha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3",
+      "normalizedTextSha256": "8aadecdeb5f298e5c023437835ac0759a4e3f03603b22a14f4c530900b5c726a",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅本节工程核对通过；个人认定及当年办理要求由老师确认；2026级具体适用性未扩展。"
+  },
+  {
+    "id": "csu-cse-evaluation-bonus-other-2024",
+    "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+    "file": "rag-evaluation-bonus-other-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-12-02",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Engineering verification: normalized local user-supplied PDF section matches public official 2024 HTML. Not counselor review.",
+      "localFileSha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3",
+      "normalizedTextSha256": "a0393e1e90a982256111a8ae25e81f2cf90dd085bcfa9ae8f1986be8955a4674",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅本节工程核对通过；个人认定及当年办理要求由老师确认；2026级具体适用性未扩展。"
+  },
+  {
+    "id": "csu-cse-evaluation-no-bonus-2024",
+    "title": "四六级、志愿服务等不直接加分事项（2024版条款）",
+    "file": "rag-evaluation-no-bonus-2024.md",
+    "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+    "kind": "policy",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": true,
+    "reviewedAt": "2026-12-02",
+    "policyVersion": "2024",
+    "verification": {
+      "method": "Engineering verification: normalized local user-supplied PDF section matches public official 2024 HTML. Not counselor review.",
+      "localFileSha256": "eab63f3a7fdfa62b66793e014541aa693dd9d4e022f17a310294391e4e8afbc3",
+      "normalizedTextSha256": "9c5f32c28dd8d4176f0f14b4cd4e12a79c0e650cef1bca9b0303b27a3366bfd8",
+      "relatedSource": "https://cse.csu.edu.cn/info/1040/11465.htm"
+    },
+    "note": "仅本节工程核对通过；个人认定及当年办理要求由老师确认；2026级具体适用性未扩展。"
+  },
+  {
+    "id": "csu-cse-demlao-form-2026-pending",
+    "title": "附件3：计算机学院综测德育（德美劳）素质分申请表",
+    "file": "pending-demlao-form-2026.md",
+    "source": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "kind": "reference",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": false,
+    "reviewedAt": null,
+    "policyVersion": "2025-2026模板",
+    "verification": {
+      "localFileSha256": "9e63d8b8e7c588ad2a84e82920c9216cbca64943a077b794f531050579464707",
+      "method": "Official attachment title matches; local blank-template instructions read; official binary comparison blocked by captcha."
+    },
+    "note": "待人工核验官网下载原件；不启用检索，不将空白字段当成已确认办理要求。"
+  },
+  {
+    "id": "csu-cse-bonus-form-2026-pending",
+    "title": "附件4：计算机学院综测加减分申请表 (1)",
+    "file": "pending-bonus-form-2026.md",
+    "source": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "kind": "reference",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": false,
+    "reviewedAt": null,
+    "policyVersion": "2025-2026模板",
+    "verification": {
+      "localFileSha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f",
+      "method": "Official attachment title matches; local blank-template instructions read; official binary comparison blocked by captcha."
+    },
+    "note": "待人工核验官网下载原件；不启用检索，不将空白字段当成已确认办理要求。"
+  },
+  {
+    "id": "csu-cse-sports-form-2026-pending",
+    "title": "附件5：计算机学院综测体育素质分申请表",
+    "file": "pending-sports-form-2026.md",
+    "source": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "kind": "reference",
+    "scope": {
+      "school": "中南大学",
+      "college": "计算机学院",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "reviewed": false,
+    "reviewedAt": null,
+    "policyVersion": "2025-2026模板",
+    "verification": {
+      "localFileSha256": "770bf2f5a30ff06db60d1f380365007cb6d6320f152efa2f15b7fe99cdc0915f",
+      "method": "Official attachment title matches; local blank-template instructions read; official binary comparison blocked by captcha."
+    },
+    "note": "待人工核验官网下载原件；不启用检索，不将空白字段当成已确认办理要求。"
   }
 ]

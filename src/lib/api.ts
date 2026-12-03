@@ -61,6 +61,38 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return (isEnvelope ? payload.data : payload) as T
 }
 
+/** Download registered DOCX bytes with the same login boundary as JSON requests. */
+export async function downloadKnowledgeFile(id: string, fileName: string): Promise<void> {
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new ApiError('文件编号无效。', 400)
+  const token = getToken()
+  const response = await fetch(`${API_BASE}/knowledge-files/${encodeURIComponent(id)}/download`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  })
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    if (response.status === 401) window.dispatchEvent(new CustomEvent('zhihui:auth-expired'))
+    throw new ApiError(error?.message || error?.msg || '文件下载失败，请稍后重试。', response.status)
+  }
+  if (!response.headers.get('content-type')?.includes('application/vnd.openxmlformats-officedocument.wordprocessingml.document')) {
+    throw new ApiError('文件格式异常，请联系老师确认。', 502)
+  }
+  const blob = await response.blob()
+  if (!blob.size) throw new ApiError('文件内容为空，请稍后重试。', 502)
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  try {
+    link.href = url
+    link.download = fileName.replaceAll('/', '_').replaceAll(String.fromCharCode(92), '_').replaceAll(String.fromCharCode(13), '_').replaceAll(String.fromCharCode(10), '_')
+    document.body.appendChild(link)
+    link.click()
+  } finally {
+    link.remove()
+    // Let the browser start the download before releasing its object URL.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+}
+
 const post = <T>(path: string, body?: unknown) =>
   request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
 const patch = <T>(path: string, body?: unknown) =>

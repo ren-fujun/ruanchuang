@@ -73,7 +73,7 @@ try {
     await page.getByLabel("账号", { exact: true }).fill(
       role === "student" ? "20230118" : "chenyuan",
     );
-    await page.getByLabel("密码", { exact: true }).fill("123456");
+    await page.getByLabel("密码", { exact: true }).fill('Zhixing-demo-2026!');
     await page.getByRole("button", { name: "登录", exact: true }).click();
     await page.waitForURL("**/" + role + "/home");
     await page.locator(".c-metrics").waitFor();

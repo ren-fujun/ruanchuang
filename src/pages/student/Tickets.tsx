@@ -27,18 +27,12 @@ export function StudentTickets() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const initial = searchParams.get('filter') || 'active'
-  const [filter, setFilter] = useState(filters.some((item) => item.key === initial) ? initial : 'active')
+  const filter = filters.some((item) => item.key === initial) ? initial : 'active'
   const { data, loading, error, reload } = useApi<{ tickets: Ticket[]; counts: Record<string, number> }>(
     `/tickets?status=${statusQuery[filter]}`,
   )
 
-  useEffect(() => {
-    const next = searchParams.get('filter')
-    if (next && filters.some((item) => item.key === next) && next !== filter) setFilter(next)
-  }, [searchParams])
-
-  const changeFilter = (next: string) => {
-    setFilter(next)
+const changeFilter = (next: string) => {
     setSearchParams(next === 'active' ? {} : { filter: next }, { replace: true })
   }
 
@@ -47,17 +41,10 @@ export function StudentTickets() {
 
   return (
     <div className="page tickets-page student-tickets-page student-request-list">
-      <PageHeader title="我的诉求" />
-      <p><Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link></p>
+      <header className="student-service-header"><PageHeader title="我的诉求" /><Link className="student-service-home" to="/student/progress">返回进度总览</Link></header>
 
-      <div className="tickets-summary-line">
-        <strong>{counts?.all ?? '—'}</strong>
-        <span>条诉求</span>
-        <i />
-        <span>{counts?.active ?? 0} 条正在推进</span>
-        <i />
-        <span>{counts?.completed ?? 0} 条已收尾</span>
-      </div>
+
+
 
       <div className="filter-bar" role="group" aria-label="按办理状态筛选">
         {filters.map((item) => (

@@ -87,4 +87,4 @@ function StudentAcademic() {
  <StudentSchedule/>
  <LearningAgenda/><StudentAcademicProgress/></div>
 }
-export function Academic({role}:{role:PortalRole}) { return role==='student'?<StudentAcademic/>:<StaffAcademic role={role}/> }
+export function Academic({role,historyOnly=false}:{role:PortalRole;historyOnly?:boolean}) { if(role==='student'&&historyOnly)return <div className="c-page student-academic"><header className="student-service-header"><h1><TrendingUp size={27} aria-hidden="true"/>学业帮扶进度</h1><Link className="student-service-home" to="/student/progress"><ArrowLeft size={18} aria-hidden="true"/>返回进度总览</Link></header><StudentAcademicProgress progressOnly/></div>;return role==='student'?<StudentAcademic/>:<StaffAcademic role={role}/> }

@@ -1,3 +1,4 @@
+import { hashPassword } from '../trial-auth.js'
 import express from 'express'
 import crypto from 'node:crypto'
 import { scanRisk } from '../ai/riskAgent.js'
@@ -5,7 +6,7 @@ import { mountLeaves } from './leaves.js'
 import { mountCollaboration, caseView, canCounselorViewCase } from './collaboration.js'
 import { operation } from './operations.js'
 import { workflowGuidance } from './policy.js'
-import { consultationFocus, requestsHuman, immediateDanger } from './consultation.js'
+import { consultationFocus, requestsHuman, immediateDanger, specificClarification } from './consultation.js'
 import { makeKnowledgeDrafts } from './knowledge-import.js'
 import { answerFromReviewedKnowledge } from './knowledge-answer.js'
 import { officialKnowledge } from './official-knowledge.js'
@@ -27,7 +28,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
         id: 'mentor-demo',
         role: 'mentor',
         account: 'mentor',
-        password: '123456',
+        passwordHash: hashPassword('Zhixing-demo-2026!'),
         name: '示例导师',
         college: '信息工程学院',
       },
@@ -35,7 +36,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
         id: 'academic-demo',
         role: 'academic',
         account: 'academic',
-        password: '123456',
+        passwordHash: hashPassword('Zhixing-demo-2026!'),
         name: '示例教务',
         college: '信息工程学院',
         academicStudentIds: ['stu-lin'],
@@ -44,7 +45,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
         id: 'review-demo',
         role: 'counselor',
         account: 'reviewer',
-        password: '123456',
+        passwordHash: hashPassword('Zhixing-demo-2026!'),
         name: '知识审核员',
         knowledgeReviewer: true,
       },
@@ -447,10 +448,10 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
       }
     } else if (c.turns.length < 2) {
       result.action = 'clarify'
-      result.answer =
-        c.turns.length === 0
+      result.answer = specificClarification(text) ||
+        (c.turns.length === 0
           ? '请补充发生地点，以及希望解决的具体问题。'
-          : '请补充发生时间，以及已经尝试过的处理方式。'
+          : '请补充发生时间，以及已经尝试过的处理方式。')
     }
     if (!wantsHuman && risk.level === 'low' && ['guidance', 'handoff', 'clarify'].includes(result.action)) {
       const interpreted = await assistantModelGuidance(text, priorTopic, guidance, req.user, modelFor?.(req))

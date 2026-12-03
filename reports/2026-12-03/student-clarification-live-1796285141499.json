@@ -1,0 +1,242 @@
+{
+  "mode": "bounded-real-model-synthetic-user",
+  "humanReview": "pending-engineering-review",
+  "accuracy": null,
+  "billing": "not-verified",
+  "turns": [
+    {
+      "text": "综测计分构成",
+      "result": {
+        "evidenceStatus": "partial",
+        "sessionId": "c513d739-1af1-4d2b-8ae5-a0bc153c1290",
+        "traceId": "d6b6617a-51d0-4be8-bca4-abeb19761a27",
+        "scope": {
+          "school": "中南大学",
+          "college": "计算机学院",
+          "grade": "2023"
+        },
+        "answer": "现有证据只明确了智育素质分和体育素质分的测评依据，未给出综合测评完整的计分构成或各分项权重。 [1]\n\n智育素质分不含体育课成绩，由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。 [1]\n\n体育素质分由测评小组在辅导员指导下，以《中南大学本科生体育素质分评议参考说明》（附件2）为依据，以体育课程成绩为基本分，综合体测及课外体育锻炼情况评出。 [1]\n\n以上仅回答有依据的部分，其他条件仍需老师确认。",
+        "citations": [
+          {
+            "id": "c6cf811b04342a2a3fdac2853673efb8",
+            "title": "智育分与体育分的评议依据（2024版条款）",
+            "excerpt": "五、智育素质分测评智育素质分（不含体育课成绩）由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。\n六、体育素质分测评测评小组在辅导员的指导下，以《中南大学本科生体育素质分评议参考说明》\n（附件 2）为依据，以体育课程成绩为基本分，综合体测及课外体育锻炼情况，\n评出每位学生的体育素质分。",
+            "source": "https://cse.csu.edu.cn/info/1040/9697.htm",
+            "scope": {
+              "school": "中南大学",
+              "college": "计算机学院",
+              "grades": [
+                "2023",
+                "2024",
+                "2025"
+              ]
+            },
+            "kind": "policy",
+            "reviewedAt": "2026-12-02",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "policyVersion": "2024",
+            "documentId": "csu-cse-evaluation-academic-sports-2024",
+            "position": 0,
+            "clauseId": "csu-cse-evaluation-academic-sports-2024:0",
+            "digest": "c2e68dfecd428b93edaef9d9b9fba9f6d118edc9468d6652f960c260f5cd6976"
+          }
+        ],
+        "clarification": null,
+        "actionDraft": {
+          "topic": "综合测评计分构成",
+          "minutes": 15,
+          "durationReason": "信息不足，请自行填写预计时长",
+          "summary": "综测计分构成",
+          "materials": [],
+          "questions": [
+            "2023级综合测评的完整计分构成（各分项及权重）是否有单独文件或附件？",
+            "《中南大学本科生体育素质分评议参考说明》（附件2）的具体内容在哪里可以获取？"
+          ],
+          "sourceTurn": 1
+        },
+        "engine": "hybrid-rag",
+        "action": "guidance",
+        "topic": "综合测评计分构成",
+        "questions": [
+          "2023级综合测评的完整计分构成（各分项及权重）是否有单独文件或附件？",
+          "《中南大学本科生体育素质分评议参考说明》（附件2）的具体内容在哪里可以获取？"
+        ],
+        "telemetry": {
+          "understanding": {
+            "latencyMs": 1859,
+            "skipped": false,
+            "reason": null
+          },
+          "retrieval": {
+            "engine": "hybrid",
+            "reason": null,
+            "candidates": 6,
+            "topFiveDocumentIds": [
+              "csu-cse-evaluation-principles-2024",
+              "csu-cse-evaluation-bonus-other-2024",
+              "csu-cse-evaluation-academic-sports-2024",
+              "csu-cse-evaluation-process-2024",
+              "csu-cse-evaluation-process-2024"
+            ],
+            "topFiveClauseIds": [
+              "csu-cse-evaluation-principles-2024:3",
+              "csu-cse-evaluation-bonus-other-2024:0",
+              "csu-cse-evaluation-academic-sports-2024:0",
+              "csu-cse-evaluation-process-2024:3",
+              "csu-cse-evaluation-process-2024:1"
+            ],
+            "rankedCandidates": [
+              {
+                "rank": 1,
+                "id": "bbc09b959b12165e261b65e7d90afec3",
+                "clauseId": "csu-cse-evaluation-principles-2024:3"
+              },
+              {
+                "rank": 2,
+                "id": "c56b6f70ed2ee3ee37c462ef7b0b71af",
+                "clauseId": "csu-cse-evaluation-bonus-other-2024:0"
+              },
+              {
+                "rank": 3,
+                "id": "c6cf811b04342a2a3fdac2853673efb8",
+                "clauseId": "csu-cse-evaluation-academic-sports-2024:0"
+              },
+              {
+                "rank": 4,
+                "id": "2f84caffc73e13f247942abf8cfa245c",
+                "clauseId": "csu-cse-evaluation-process-2024:3"
+              },
+              {
+                "rank": 5,
+                "id": "1a54005094195ff14b7f4b865d1830ac",
+                "clauseId": "csu-cse-evaluation-process-2024:1"
+              },
+              {
+                "rank": 6,
+                "id": "68e5df3834a186f9253452d9767122c3",
+                "clauseId": "csu-cse-evaluation-process-2024:4"
+              }
+            ],
+            "stages": {
+              "embeddingMs": 846,
+              "searchMs": 11
+            },
+            "cacheHit": false,
+            "usage": {
+              "prompt_tokens": 18,
+              "total_tokens": 18
+            }
+          },
+          "generation": {
+            "latencyMs": 3142,
+            "reason": null
+          },
+          "unrelatedClaimsRemoved": 0,
+          "rejectedClaims": 0,
+          "latencyMs": 5893
+        },
+        "downloadableFiles": [],
+        "context": {
+          "topic": "综合测评计分构成",
+          "facts": [
+            {
+              "text": "综测计分构成",
+              "sourceTurn": 1,
+              "id": "ea53ce68c5c27987"
+            }
+          ],
+          "goal": "",
+          "pendingInformation": [],
+          "retiredFactIds": [],
+          "retiredStatements": [],
+          "updatedTurn": 1,
+          "activeSinceTurn": 1,
+          "corrected": false,
+          "updateMode": "supplement"
+        },
+        "studentSummary": "综测计分构成",
+        "nextSteps": [],
+        "materials": [],
+        "claims": [
+          {
+            "text": "现有证据只明确了智育素质分和体育素质分的测评依据，未给出综合测评完整的计分构成或各分项权重。",
+            "kind": "explanation",
+            "citationIds": [
+              "c6cf811b04342a2a3fdac2853673efb8"
+            ],
+            "support": [
+              {
+                "citationId": "c6cf811b04342a2a3fdac2853673efb8",
+                "quote": "五、智育素质分测评智育素质分（不含体育课成绩）由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。"
+              },
+              {
+                "citationId": "c6cf811b04342a2a3fdac2853673efb8",
+                "quote": "六、体育素质分测评测评小组在辅导员的指导下，以《中南大学本科生体育素质分评议参考说明》"
+              }
+            ]
+          },
+          {
+            "text": "智育素质分不含体育课成绩，由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。",
+            "kind": "explanation",
+            "citationIds": [
+              "c6cf811b04342a2a3fdac2853673efb8"
+            ],
+            "support": [
+              {
+                "citationId": "c6cf811b04342a2a3fdac2853673efb8",
+                "quote": "五、智育素质分测评智育素质分（不含体育课成绩）由本科生院教务管理系统自动生成，成绩以本科生院（教务办）通知时间为准。"
+              }
+            ]
+          },
+          {
+            "text": "体育素质分由测评小组在辅导员指导下，以《中南大学本科生体育素质分评议参考说明》（附件2）为依据，以体育课程成绩为基本分，综合体测及课外体育锻炼情况评出。",
+            "kind": "explanation",
+            "citationIds": [
+              "c6cf811b04342a2a3fdac2853673efb8"
+            ],
+            "support": [
+              {
+                "citationId": "c6cf811b04342a2a3fdac2853673efb8",
+                "quote": "六、体育素质分测评测评小组在辅导员的指导下，以《中南大学本科生体育素质分评议参考说明》"
+              },
+              {
+                "citationId": "c6cf811b04342a2a3fdac2853673efb8",
+                "quote": "（附件 2）为依据，以体育课程成绩为基本分，综合体测及课外体育锻炼情况，"
+              }
+            ]
+          }
+        ],
+        "clarificationDecision": {
+          "kind": "answer",
+          "question": null,
+          "key": null
+        }
+      }
+    }
+  ],
+  "usage": [
+    {
+      "purpose": "consult.understand",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 309,
+        "completion_tokens": 84,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    },
+    {
+      "purpose": "consult.grounded",
+      "status": "succeeded",
+      "usage": {
+        "prompt_tokens": 2346,
+        "completion_tokens": 591,
+        "prompt_cache_hit_tokens": 128
+      },
+      "actualAttempts": 1,
+      "estimatedCostCny": null
+    }
+  ]
+}

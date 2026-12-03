@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -23,13 +24,13 @@ const dir = await mkdtemp(path.join(os.tmpdir(), 'repair-e2e-'))
 const dataFile = path.join(dir, 'store.json')
 const data = seedData()
 data.users.push(
-  { id:'student-no-campus', role:'student', name:'校区未配置', account:'no-campus', password:'123456' },
+  { id:'student-no-campus', role:'student', name:'校区未配置', account:'no-campus', password:'Zhixing-demo-2026!' },
   {
     id: 'logistics-other',
     role: 'logistics',
     name: '其他后勤人员',
     account: 'logistics-other',
-    password: '123456',
+    password: 'Zhixing-demo-2026!',
     department: '后勤保障处',
     repairScopes: ['A', 'B', 'C', 'D', 'E', 'F'],
   },
@@ -38,12 +39,12 @@ data.users.push(
     role: 'logistics',
     name: '校外校区后勤',
     account: 'logistics-outside',
-    password: '123456',
+    password: 'Zhixing-demo-2026!',
     department: '后勤保障处',
     repairScopes: ['Z'],
   },
 )
-await writeFile(dataFile, JSON.stringify(data, null, 2))
+await writeFile(dataFile, JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value, 2))
 
 async function freePort() {
   for (;;) {
@@ -124,7 +125,7 @@ async function login(account, role) {
   return (
     await call('/auth/login', null, {
       account,
-      password: '123456',
+      password: 'Zhixing-demo-2026!',
       role,
     })
   ).token

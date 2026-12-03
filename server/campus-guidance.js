@@ -17,14 +17,14 @@ export const campusProcedures = {
     keywords: ['宿舍漏水', '寝室漏水', '漏水', '渗水', '跑水', '水龙头', '水管破裂', '水管破了', '水管裂了', '天花板滴水', '爆管', '墙渗水'],
     steps: ['远离积水附近的插座和电器，移走安全范围内的物品。漏水持续扩大时，立即找本楼宿管值班室。',
       '打开学生端「报修」，选「水电」，填写楼栋、房间、漏水位置和开始时间，提交给后勤。',
-      '在「报修进度」查看接单。普通报修提交 4 小时仍未接单，可带单号联系宿管值班室。4 小时是跟进建议，实际响应以回执和学校通知为准。'],
+      '在「报修进度」查看接单；长时间没有进展时，可带单号联系宿管值班室询问。实际响应以回执和学校通知为准。'],
     next: repairNext,
   },
   repair: {
     id: 'kb-dorm', title: '宿舍和校园设施报修流程', category: '宿舍生活', departmentId: 'logistics',
     keywords: ['报修', '维修', '维修进度', ...repairIssueKeywords],
     steps: ['学生端进入「报修」，选故障类型，写清楼栋、房间、故障现象和发生时间。',
-      '提交后由后勤处理，在「报修进度」查看受理状态。普通报修 4 小时仍无接单记录，可带单号向楼栋值班室询问。',
+      '提交后由后勤处理，在「报修进度」查看受理状态。长时间没有进展时，可带单号向楼栋值班室询问。',
       '维修结果回填后可确认；现场仍有问题时，原单可提出一次异议。'],
     next: repairNext,
   },
@@ -50,14 +50,14 @@ export function procedureGuidance(topic, stage) {
   if (topic !== 'hours' && stage === 'waiting') {
     return {
       topic, stage,
-      answer: '如果已提交报修，打开「报修进度」查看受理状态。普通报修提交 4 小时仍未接单，可带单号联系楼栋宿管值班室询问；漏水持续扩大时立即联系值班室。4 小时是跟进建议，实际响应以回执和学校通知为准。',
+      answer: '如果已提交报修，打开「报修进度」查看受理状态。长时间没有进展时，可带单号联系楼栋宿管值班室询问；漏水持续扩大时立即联系值班室。实际响应以回执和学校通知为准。',
       next: progressNext,
     }
   }
   if (topic !== 'hours' && stage === 'unresolved') {
     return {
       topic, stage,
-      answer: '先打开「报修进度」查看原单。\n1. 还没报过：从报修页提交，写明故障及现场变化。\n2. 已报但无人接单：普通报修超过 4 小时，可带单号联系楼栋宿管值班室；漏水持续扩大时立即联系值班室。\n3. 后勤已回填结果但问题仍在：打开原单，选择「提出一次异议」，补充未解决的位置与现状。无需重复报单。',
+      answer: '先打开「报修进度」查看原单。\n1. 还没报过：从报修页提交，写明故障及现场变化。\n2. 已报但无人接单：可带单号联系楼栋宿管值班室询问；漏水持续扩大时立即联系值班室。\n3. 后勤已回填结果但问题仍在：打开原单，选择「提出一次异议」，补充未解决的位置与现状。无需重复报单。',
       next: progressNext,
     }
   }
@@ -81,6 +81,9 @@ export function campusProcedure(text, priorTopic, priorStage) {
     (short && [...knownTopics, 'hygiene'].includes(priorTopic) ? priorTopic : null) ||
     (stage && repairContext ? priorTopic : null)
   if (topic === 'hygiene') return { topic, answer: HYGIENE_CHANNEL, next: null }
+  if (['leak', 'repair'].includes(topic) && /多久|多长时间|什么时候|几点|今天.*(?:修好|修完)|(?:能|会|肯定|保证).{0,6}(?:修好|修完)/.test(text)) {
+    return { topic, stage: stage || 'waiting', answer: '目前无法确认具体上门或修复时间，也不能保证今天修好。如果已经提交报修，可到「报修进度」查看受理情况；需要了解安排时，可联系楼栋值班室或受理人员。紧急危险请先远离现场并立即联系现场应急人员。', next: progressNext }
+  }
   const inheritedStage = short && topic === priorTopic ? priorStage : null
   return topic ? procedureGuidance(topic, stage || inheritedStage || 'new') : null
 }

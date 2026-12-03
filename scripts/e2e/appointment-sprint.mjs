@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -10,22 +11,22 @@ await mkdir('.tmp/appointment-sprint', { recursive: true })
 const dir = await mkdtemp(path.resolve('.tmp/appointment-sprint/run-'))
 const file = path.join(dir, 'store.json'), fixture = bTrialFixture()
 const counselor = fixture.users.find(u => u.id === 'cou-chen')
-const students = Array.from({length:20}, (_,i)=>({id:`sprint-${i}`,account:`sprint-${i}`,password:'123456',name:`虚构同学${i}`,role:'student',college:'模拟学院A',educationLevel:'undergraduate',counselorIds:[counselor.id]}))
+const students = Array.from({length:20}, (_,i)=>({id:`sprint-${i}`,account:`sprint-${i}`,password: 'Zhixing-demo-2026!',name:`虚构同学${i}`,role:'student',college:'模拟学院A',educationLevel:'undergraduate',counselorIds:[counselor.id]}))
 counselor.studentIds.push(...students.map(s=>s.id))
-fixture.users.push(...students,{id:'sprint-other',account:'sprint-other',password:'123456',name:'模拟学院B老师',college:'模拟学院B',role:'counselor',studentIds:[]})
+fixture.users.push(...students,{id:'sprint-other',account:'sprint-other',password: 'Zhixing-demo-2026!',name:'模拟学院B老师',college:'模拟学院B',role:'counselor',studentIds:[]})
 const progressTicket = { id: 'sprint-progress-ticket', title: '虚构校园诉求', studentId: students[0].id, studentName: students[0].name }
 if (process.argv.includes('--ui')) {
   students[0].campus = 'A'
   fixture.tickets.push({ ...fixture.tickets.find(ticket => ticket.status === 'awaiting_confirm'), ...progressTicket })
 }
-await writeFile(file,JSON.stringify(fixture))
+await writeFile(file,JSON.stringify(fixture, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password.length < 10 ? "Zhixing-demo-2026!" : password)} : user) : value))
 const probe=createServer().listen(0,'127.0.0.1');await once(probe,'listening');const port=probe.address().port;await new Promise(r=>probe.close(r))
 const base=`http://127.0.0.1:${port}/api`;let child,logs='',checks=0
 async function freePort(){const s=createServer().listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;await new Promise(r=>s.close(r));return p}
 async function start(){logs='';child=spawn(process.execPath,['server/index.js'],{windowsHide:true,env:{...process.env,PORT:String(port),ZHIHUI_DATA_FILE:file,B_DEMO:'false',DEEPSEEK_API_KEY:'',APPOINTMENT_ADVICE_LLM:'false'},stdio:['ignore','pipe','pipe']});child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);const until=Date.now()+15000;while(!logs.includes('已启动')){if(child.exitCode!==null||Date.now()>until)throw Error(logs||'启动超时');await new Promise(r=>setTimeout(r,50))}}
 async function stop(){if(child&&child.exitCode===null){const p=once(child,'exit');child.kill();await p}}
 const call=async(url,token,body,expected=200,method)=>{const r=await fetch(base+url,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(10000)});const text=await r.text();assert.equal(r.status,expected,`${url}: ${text}`);checks++;return r.headers.get('content-type')?.includes('application/json')?JSON.parse(text):text}
-const login=async(account)=>(await call('/auth/login',null,{account,password:'123456'})).token
+const login=async(account)=>(await call('/auth/login',null,{account,password: 'Zhixing-demo-2026!'})).token
 let report
 try{
   await start();let teacher=await login('chenyuan'),other=await login('sprint-other');const tokens=await Promise.all(students.map(s=>login(s.account)))

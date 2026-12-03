@@ -1,0 +1,77 @@
+[
+  {
+    "id": "cse-demlao-form-2025-2026",
+    "storageFile": "demlao-form.docx",
+    "title": "计算机学院综测德育（德美劳）素质分申请表",
+    "topics": [
+      "德美劳",
+      "德育"
+    ],
+    "fileName": "计算机学院综测德育（德美劳）素质分申请表.docx",
+    "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "bytes": 13849,
+    "sha256": "9e63d8b8e7c588ad2a84e82920c9216cbca64943a077b794f531050579464707",
+    "school": "中南大学",
+    "college": "计算机学院",
+    "grades": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "academicYear": "2025-2026",
+    "reviewStatus": "pending-official-verification",
+    "notice": "本地提供的空白模板，对应2025—2026学年资料目录；官网原件尚待核验，不代表当前学年最新版。使用前请向辅导员确认。",
+    "sourceUrl": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "provenance": "user-supplied-local-blank-template"
+  },
+  {
+    "id": "cse-bonus-form-2025-2026",
+    "storageFile": "bonus-form.docx",
+    "title": "计算机学院综合素质加减分申请表（个人）",
+    "topics": [
+      "加减分",
+      "加分",
+      "减分"
+    ],
+    "fileName": "计算机学院综合素质加减分申请表（个人）.docx",
+    "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "bytes": 15291,
+    "sha256": "52c83b3d4a172c7ab47163f1fa75dbb4f9e1504905c6d1b6cc73079b86c32a0f",
+    "school": "中南大学",
+    "college": "计算机学院",
+    "grades": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "academicYear": "2025-2026",
+    "reviewStatus": "pending-official-verification",
+    "notice": "本地提供的空白模板，对应2025—2026学年资料目录；官网原件尚待核验，不代表当前学年最新版。使用前请向辅导员确认。",
+    "sourceUrl": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "provenance": "user-supplied-local-blank-template"
+  },
+  {
+    "id": "cse-sports-form-2025-2026",
+    "storageFile": "sports-form.docx",
+    "title": "计算机学院综测体育素质分申请表",
+    "topics": [
+      "体育"
+    ],
+    "fileName": "计算机学院综测体育素质分申请表.docx",
+    "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "bytes": 13785,
+    "sha256": "770bf2f5a30ff06db60d1f380365007cb6d6320f152efa2f15b7fe99cdc0915f",
+    "school": "中南大学",
+    "college": "计算机学院",
+    "grades": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "academicYear": "2025-2026",
+    "reviewStatus": "pending-official-verification",
+    "notice": "本地提供的空白模板，对应2025—2026学年资料目录；官网原件尚待核验，不代表当前学年最新版。使用前请向辅导员确认。",
+    "sourceUrl": "https://cse.csu.edu.cn/info/1040/11465.htm",
+    "provenance": "user-supplied-local-blank-template"
+  }
+]

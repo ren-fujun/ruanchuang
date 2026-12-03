@@ -24,6 +24,7 @@ try {
   assert.equal((await call('/api/auth/demo',{role:'student'})).status,403)
   assert.equal((await call('/api/me',null,'old-session')).status,401)
   assert.equal((await call('/api/auth/login',{account:'20230118',password:'123456'})).status,401)
+  assert.equal((await call('/api/auth/login',{account:'20230118',password:'Zhixing-demo-2026!'})).status,401)
   assert.equal((await call('/api/auth/login',{account:'disabled-user',password:'testing-pass-123'})).status,401)
   const ok=await call('/api/auth/login',{account:'trial-user',password:'testing-pass-123'})
   assert.equal(ok.status,200);assert.equal(ok.body.user.passwordHash,undefined)

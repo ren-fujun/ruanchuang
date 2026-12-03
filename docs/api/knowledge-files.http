@@ -1,0 +1,21 @@
+@baseUrl = http://127.0.0.1:18814
+@token = replace-with-local-login-token
+
+### Registered templates applicable to the current account
+GET {{baseUrl}}/api/knowledge-files
+Authorization: Bearer {{token}}
+
+### Search registered forms
+GET {{baseUrl}}/api/knowledge-files?q=综测加分申请表
+Authorization: Bearer {{token}}
+
+### Original file bytes (not a JSON response)
+GET {{baseUrl}}/api/knowledge-files/cse-bonus-form-2025-2026/download
+Authorization: Bearer {{token}}
+
+### File-only consultation: no generation or vector dependency
+POST {{baseUrl}}/api/ai/consult
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"text":"请给我综测加分申请表"}

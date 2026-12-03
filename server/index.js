@@ -4,6 +4,7 @@ import { mountB } from './b/routes.js'
 import { mountAppointments } from './appointments.js'
 import { createNotificationAlerts } from './notification-alerts.js'
 import { mountConsult } from './ai/consult.js'
+import { mountKnowledgeFiles } from './knowledge-files.js'
 import { retrieve } from './ai/rag/index.js'
 import { mountCounselorAssist } from './ai/counselor-assist.js'
 import express from 'express'
@@ -11,7 +12,9 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { db, save } from './store.js'
+import { db, save, storageStatus, flushPending } from './store.js'
+import { runtimeVersion } from './runtime-version.js'
+import { storageGuard } from './storage-guard.js'
 import { departmentMap, knowledgeBase } from './seed.js'
 import { llmEnabled, getLlmStatus, resetLlm, simulateLlmFault, currentLlmFault } from './llm.js'
 import { createDormRecord, dormConstants, getDormOverview } from './dorm.js'
@@ -55,6 +58,7 @@ try {
 } catch {
   // .env is optional; environment variables still work.
 }
+const version = runtimeVersion(rootDir)
 const PORT = Number(process.env.PORT || 8787)
 const trialMode = process.env.TRIAL_MODE === 'true'
 const loginLimiter = createLoginLimiter()
@@ -68,6 +72,8 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204)
   next()
 })
+
+app.use(storageGuard({ storageStatus, flushPending }))
 
 const nowIso = () => new Date().toISOString()
 const dateKey = (value) => {
@@ -192,9 +198,10 @@ const getAuth = (req) => {
   const token = header.slice(7)
   const session = db.sessions.find((item) => item.token === token)
   if (!session) return null
-  if (trialMode && (session.trial !== true || !Number.isFinite(Date.parse(session.expiresAt)) || Date.parse(session.expiresAt) <= Date.now())) return null
+  if (!Number.isFinite(Date.parse(session.expiresAt)) || Date.parse(session.expiresAt) <= Date.now()) return null
+  if (trialMode && session.trial !== true) return null
   const user = db.users.find((item) => item.id === session.userId)
-  if (!user || user.disabled || (user.expiresAt && (!Number.isFinite(Date.parse(user.expiresAt)) || Date.parse(user.expiresAt) <= Date.now()))) return null
+  if (!user || (trialMode && user.demoOnly === true) || user.disabled || (user.expiresAt && (!Number.isFinite(Date.parse(user.expiresAt)) || Date.parse(user.expiresAt) <= Date.now()))) return null
   return user
 }
 
@@ -357,39 +364,33 @@ const isOnTime = (ticket) => {
 }
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: '智汇中枢 API', time: nowIso() })
+  const storage = storageStatus()
+  res.json({ ok: !storage.lastErrorCode, service: '智汇中枢 API', time: nowIso(), version, storage: { ...storage, pending: storage.requestedRevision > storage.persistedRevision } })
 })
 
 app.post('/api/auth/login', (req, res) => {
   const { account = '', password = '', role } = req.body || {}
   const normalized = String(account).trim()
   const limitKey = req.ip || 'unknown'
-  if (trialMode && !loginLimiter.allowed(limitKey)) return res.status(429).json({ message:'登录尝试过多，请稍后再试。' })
+  if (!loginLimiter.allowed(limitKey)) return res.status(429).json({ message:'登录尝试过多，请稍后再试。' })
   const candidate = db.users.find(item => item.account === normalized && (!role || item.role === role))
-  const validAccount = candidate && !candidate.disabled && (!candidate.expiresAt || (Number.isFinite(Date.parse(candidate.expiresAt)) && Date.parse(candidate.expiresAt) > Date.now()))
-  const user = validAccount && (trialMode ? verifyPassword(String(password), candidate.passwordHash) : candidate.password === String(password)) ? candidate : null
+  const validAccount = candidate && !(trialMode && candidate.demoOnly === true) && !candidate.disabled && (!candidate.expiresAt || (Number.isFinite(Date.parse(candidate.expiresAt)) && Date.parse(candidate.expiresAt) > Date.now()))
+  const user = validAccount && verifyPassword(String(password), candidate.passwordHash) ? candidate : null
   if (!user) {
-    if (trialMode) loginLimiter.fail(limitKey)
-    return res.status(401).json({ message: trialMode ? '账号或密码不正确。' : '账号或密码不正确，请使用下方演示账号。' })
+    loginLimiter.fail(limitKey)
+    return res.status(401).json({ message: '账号或密码不正确。' })
   }
-  if (trialMode) loginLimiter.clear(limitKey)
+  loginLimiter.clear(limitKey)
   const token = crypto.randomUUID()
   db.sessions = db.sessions.filter((session) => session.userId !== user.id).slice(-40)
-  db.sessions.push({ token, userId: user.id, at: nowIso(), ...(trialMode ? { trial:true, expiresAt:new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString() } : {}) })
+  db.sessions.push({ token, userId: user.id, at: nowIso(), expiresAt:new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(), ...(trialMode ? { trial:true } : {}) })
   save()
   res.json({ token, user: publicUser(user) })
 })
 
 app.post('/api/auth/demo', (req, res) => {
   if (trialMode) return res.status(403).json({ message:'试用模式不支持演示直登。' })
-  const role = req.body?.role === 'counselor' ? 'counselor' : 'student'
-  const user = db.users.find((item) => item.role === role)
-  if (!user) return res.status(404).json({ message: '演示账号暂未配置。' })
-  const token = crypto.randomUUID()
-  db.sessions = db.sessions.filter((session) => session.userId !== user.id).slice(-40)
-  db.sessions.push({ token, userId: user.id, at: nowIso() })
-  save()
-  res.json({ token, user: publicUser(user) })
+  return res.status(404).json({ message: '该服务未启用。' })
 })
 
 app.post('/api/auth/logout', requireAuth, (req, res) => {
@@ -1706,9 +1707,10 @@ app.post('/api/academic/batches/:id/dispatch', requireAuth, requireRole('academi
 })
 
 mountStudentLearning(app, { db, save, requireAuth })
-mountTimetable(app, { db, save, requireAuth })
 
+mountTimetable(app, { db, save, requireAuth })
 mountB(app, { db, save, requireAuth, modelFor: trackedFor })
+mountKnowledgeFiles(app, { requireAuth })
 mountConsult(app, { db, save, requireAuth, retrieve })
 mountTicketChat(app, { db, save, requireAuth })
 mountCounselorAssist(app, { db, save, requireAuth, retrieve })

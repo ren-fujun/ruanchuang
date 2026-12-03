@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { ChangeEvent } from 'react'
 import {
   ArrowLeft,
@@ -230,12 +230,10 @@ export function NewTicket() {
     <div className="page new-ticket-page">
       <PageHeader
         title={step === 3 ? '提交完成' : '发起诉求'}
-        back={step !== 3}
+        back={false}
         right={
           step < 3 ? (
-            <button className="text-button subtle" onClick={() => navigate(-1)}>
-              取消
-            </button>
+            <Link className="student-service-home" to="/student/home">返回首页</Link>
           ) : undefined
         }
       />
@@ -263,8 +261,8 @@ export function NewTicket() {
         <div className="wizard-body enter-up">
           <section className="wizard-intro">
             <span className="intake-intro-icon"><PencilLine size={23} aria-hidden="true" /></span>
-            <h2>发生了什么？</h2>
-            <p>说说发生的事情，AI 会先整理成一份草稿。</p>
+            <h2>诉求内容</h2><p className="intake-intro-copy">把问题和需要的帮助说清楚。</p><div className="intake-intro-tags"><span>问题现状</span><span>影响范围</span><span>期望帮助</span></div>
+
             {hint && (
               <div className="hint-banner">
                 <Sparkles size={14} />
@@ -276,7 +274,7 @@ export function NewTicket() {
           <section className="form-block">
             <div className="form-label-row">
               <h2 id="intake-category-label">选择类型</h2>
-              <span>不确定时可跳过</span>
+
             </div>
             <div className="category-grid" role="group" aria-labelledby="intake-category-label">
               {categoryOptions.map(({ name, icon: Icon, tone }) => (
@@ -297,9 +295,10 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <label htmlFor="intake-description">具体说说</label>
-              <span>请勿填写个人敏感信息</span>
+              <label htmlFor="intake-description">详细说明</label>
+
             </div>
+            <aside className="intake-privacy-reminder" role="note"><Shield size={16} aria-hidden="true"/><span>温馨提醒：请勿填写身份证号、银行卡号等敏感信息。</span></aside>
             <div className={`composer ${text ? 'has-text' : ''}`}>
               <textarea
                 id="intake-description"
@@ -309,7 +308,7 @@ export function NewTicket() {
                   setText(event.target.value)
                   setError('')
                 }}
-                placeholder="比如：宿舍热水已经一周不稳定，晚上十点后基本只有温水，隔壁宿舍也有同样情况…"
+                placeholder="请说明问题现状、影响及希望获得的帮助。"
               />
               <div className="composer-tools">
                 <button
@@ -320,14 +319,14 @@ export function NewTicket() {
                   {recognizing ? <span className="voice-bars"><i /><i /><i /><i /></span> : <Mic size={16} />}
                   {recognizing ? '正在聆听…' : '语音描述'}
                 </button>
-                <span className="char-count">{text.length} / 800</span>
+
               </div>
             </div>
           </section>
 
           <section className="form-block">
             <div className="form-label-row">
-              <label htmlFor="intake-location">发生在哪里？</label>
+              <label htmlFor="intake-location">事发地点</label>
               <span>选填</span>
             </div>
             <div className="input-wrap">
@@ -361,7 +360,7 @@ export function NewTicket() {
 
           <section className="form-block">
             <div className="form-label-row">
-              <h2 id="intake-urgency-label">有多着急？</h2>
+              <h2 id="intake-urgency-label">紧急程度</h2>
             </div>
             <div className="urgency-selector" role="group" aria-labelledby="intake-urgency-label">
               {urgencyOptions.map((item) => (
@@ -382,7 +381,7 @@ export function NewTicket() {
               <span>标记为高危，请辅导员尽快查看</span>
             </label>
             {studentFlaggedHighRisk && <p className="student-high-risk-help" role="status">
-              如涉及眼前的人身危险，请立即联系现场人员或当地紧急救助，不要等待平台回复。
+              如有人身危险，请立即求助，不要等待平台回复。
             </p>}
           </section>
 
@@ -425,17 +424,14 @@ export function NewTicket() {
 
           {error && <div className="form-error">{error}</div>}
 
-          <div className="wizard-trust">
-            <Shield size={14} />
-            仅相关老师与经办部门可见
-          </div>
+
 
           <div className="wizard-actions">
             <button className="primary-button" type="button" disabled={submitting}
               onClick={studentFlaggedHighRisk ? () => void submitTicket() : startAnalysis}>
               {studentFlaggedHighRisk ? (submitting ? '正在提交…' : '提交高危诉求') : <><Sparkles size={17} />让 AI 先看看</>}
             </button>
-            {!studentFlaggedHighRisk && <span className="wizard-ai-note">提交前，AI 只做预检与整理</span>}
+
           </div>
         </div>
       )}

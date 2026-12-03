@@ -1,3 +1,4 @@
+import { hashPassword } from '../../server/trial-auth.js'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -13,7 +14,7 @@ const dir=await mkdtemp(path.join(os.tmpdir(),'academic-live-'))
 const data=seedData()
 data.users.push({id:'academic-test',role:'academic',name:'测试教务',account:'academic-test',password:'test-password',college:'信息工程学院',academicStudentIds:['stu-lin']},{id:'mentor-test',role:'mentor',name:'测试导师',account:'mentor-test',password:'test-password',college:'信息工程学院'})
 data.users.push({id:'mentor-other-test',role:'mentor',name:'另一虚构导师',account:'mentor-other-test',password:'test-password',college:'信息工程学院'})
-const file=path.join(dir,'data.json');await writeFile(file,JSON.stringify(data))
+const file=path.join(dir,'data.json');await writeFile(file,JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password.length < 10 ? "Zhixing-demo-2026!" : password)} : user) : value))
 async function port(){const server=createNetServer();server.listen(0,'127.0.0.1');await once(server,'listening');const value=server.address().port;await new Promise(r=>server.close(r));return value}
 const apiPort=await port(),api=`http://127.0.0.1:${apiPort}`
 const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(apiPort),ZHIHUI_DATA_FILE:file,DEEPSEEK_API_KEY:''},stdio:'ignore',windowsHide:true})

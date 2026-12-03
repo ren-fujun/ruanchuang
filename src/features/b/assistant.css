@@ -240,3 +240,53 @@
 
 .b-assistant-privacy svg { flex: none; margin-top: 2px; }
 .b-assistant-error { margin: 8px 0 0; padding: 10px; border-radius: 10px; background: #f8e6e0; color: #823e33; }
+
+/* Registered file cards stay within the existing consultation answer. */
+.b-assistant .card > .b-assistant-files { display: grid; gap: 12px; margin-block: 14px; }
+.b-assistant-files h2 { margin: 0; font-size: 16px; }
+.b-assistant-file { min-width: 0; padding: 14px; border: 1px solid #dcded4; border-radius: 12px; background: #fafbf7; }
+.b-assistant-file h3 { margin: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.b-assistant .b-assistant-file-meta, .b-assistant .b-assistant-file-notice, .b-assistant .b-assistant-file-status { margin-block: 8px; font-size: 12px; }
+.b-assistant-file-meta { color: #625f55; }
+.b-assistant-file-review { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff0cd; color: #6e4c12; font-size: 12px; }
+.b-assistant-file-notice { color: #5e5545; }
+.b-assistant-file .secondary-button { min-height: 44px; }
+.b-assistant-file .secondary-button:disabled { opacity: .6; cursor: wait; }
+.b-assistant-file-status { color: #36583f; }
+
+/* Consultation prose stays readable without exposing retrieval metadata. */
+.b-consult-answer { color: #343b35; font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+.b-consult-answer p { margin: 12px 0 0; white-space: pre-line; }
+.b-consult-answer .b-consult-lead { margin-top: 3px; color: #253b2e; font-weight: 600; }
+.b-consult-answer h3 { font-size: 15px; margin: 16px 0 6px; color: #294732; }
+.b-consult-steps { padding-left: 24px; margin: 12px 0; }
+.b-consult-steps li { padding-left: 4px; margin: 8px 0; }
+.b-original-footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e3e9df; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.b-original-action { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 11px 20px; border: 1px solid #38614a; border-radius: 12px; background: #315b43; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; box-shadow: 0 3px 9px #315b431a; }
+.b-original-action:hover { background: #244a34; color: #fff; }
+.b-original-action:focus-visible { outline: 3px solid #a9c99e; outline-offset: 3px; }
+.b-original-action:disabled { opacity: .65; cursor: wait; }
+.b-original-notice { margin: 0; font-size: 12px; line-height: 1.65; color: #77674d; }
+.b-original-options { width: 100%; display: grid; gap: 12px; }
+.b-original-options > a { display: flex; gap: 6px; color: #315b43; }
+
+.b-consult-section { margin-top: 17px; }
+.b-consult-section h3 { margin: 0 0 5px; padding-left: 9px; border-left: 3px solid #84a58a; }
+.b-consult-section p { margin-top: 0; }
+
+.b-history-notice { margin: 14px 0; padding: 12px 15px; border-radius: 12px; background: #eef3ea; color: #40573f; font-size: 13px; }
+.b-history-notice p { margin: 0 0 9px; }
+
+.b-consult-answer sup { margin-left: 3px; color: #446d4c; font-size: 11px; white-space: nowrap; }
+.b-citation-details { width: 100%; font-size: 13px; }
+.b-citation-details summary { cursor: pointer; color: #315b43; }
+.b-citation-details section { margin-top: 12px; }
+.b-citation-details blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #b8cab3; white-space: pre-line; overflow-wrap: anywhere; }
+
+.role-student .b-assistant-intro{position:relative;overflow:hidden;padding:24px;background:linear-gradient(125deg,#eee9f7,#f7f4eb);border:1px solid #e5deed}.b-assistant-capabilities{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.b-assistant-capabilities>span{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:10px;border:1px solid #e0d9e6;background:#fffdf9b8;color:#645776;font-size:12px;font-weight:600}.role-student .b-assistant .b-new-conversation{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:14px;padding:12px 22px;border:1px solid #315b43;border-radius:13px;background:#315b43;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px #315b4319}.role-student .b-assistant .b-new-conversation:hover{background:#244a34}.b-new-conversation:disabled{opacity:.55;cursor:wait}.b-assistant-composer-actions{justify-content:flex-end}@media(max-width:420px){.role-student .b-assistant-intro{padding:20px}.b-assistant-capabilities{gap:6px}.b-assistant-capabilities>span{padding:7px 9px}.role-student .b-assistant .b-new-conversation{width:100%}}
+
+.role-student .b-assistant .b-assistant-composer textarea#student-consultation{min-height:190px;height:190px;padding:16px 18px;line-height:1.8;resize:vertical;box-sizing:border-box}@media(max-width:420px){.role-student .b-assistant .b-assistant-composer textarea#student-consultation{min-height:165px;height:165px;padding:14px 15px}}
+
+.b-assistant-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}.b-assistant-title-row h1{margin:0;min-width:0}.b-assistant-title-row .student-service-home{font-size:13px;padding:10px 13px;background:#fffdf9c9}.role-student .b-assistant-intro .b-assistant-tagline{margin:0 0 5px;font-size:15px;line-height:1.6;color:#5d546b}.b-assistant-file-hint{display:block;font-size:12px;color:#8a8091;line-height:1.6}@media(max-width:420px){.b-assistant-title-row{gap:8px}.b-assistant-title-row h1{font-size:24px}.b-assistant-title-row .student-service-home{font-size:12px;padding:9px 10px}}
+
+.role-student .b-assistant .b-consult-page-header{margin-bottom:18px}.b-consult-page-header h1{font-size:28px}.role-student .b-assistant-intro{display:flex;align-items:center;gap:16px;padding:18px 20px}.b-assistant-intro .b-assistant-intro-icon{flex:none;margin:0}.b-assistant-intro .b-assistant-capabilities{margin-top:0}@media(max-width:420px){.b-consult-page-header h1{font-size:24px}.role-student .b-assistant-intro{gap:12px;padding:16px}.b-assistant-intro .b-assistant-capabilities{gap:6px}}

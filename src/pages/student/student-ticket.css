@@ -270,3 +270,7 @@
   .student-ticket-row > .student-ticket-icon { width: 36px; height: 36px; }
   .role-student .student-request-list .student-ticket-row .ticket-card { padding-left: 57px; }
 }
+
+.student-request-list .filter-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;background:#edf2e8;border:1px solid #dce5d5;border-radius:16px;margin:8px 0 22px}.student-request-list .filter-bar button{min-height:46px;justify-content:center;border:1px solid transparent;border-radius:11px;background:transparent;color:#68765e;font-weight:600;box-shadow:none}.student-request-list .filter-bar button.active,.student-request-list .filter-bar button[aria-pressed=true]{background:#315b43;border-color:#315b43;color:#fff;box-shadow:0 3px 8px #315b4322}.student-request-list .filter-bar button:focus-visible{outline:3px solid #a3c593;outline-offset:2px}@media(max-width:420px){.student-request-list .filter-bar{gap:4px;padding:6px}.student-request-list .filter-bar button{padding:9px 5px;font-size:13px}}
+
+.role-student .student-request-list.student-tickets-page .filter-bar button[aria-pressed="true"]{background:#315b43;color:#fff;border-color:#315b43;box-shadow:0 3px 8px #315b4322}.role-student .student-request-list.student-tickets-page .filter-bar button[aria-pressed="false"]{background:transparent;color:#68765e;border-color:transparent;box-shadow:none}

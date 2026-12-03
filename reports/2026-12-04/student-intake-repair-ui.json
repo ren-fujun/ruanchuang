@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "mode": "actual-http-browser-isolated-fictional-repair",
+  "paidModelCalls": 0,
+  "checks": [
+    "concise-ticket-copy-and-privacy-reminder",
+    "real-image-submit-protected-display-and-reload"
+  ],
+  "screenshots": ".tmp\\student-intake-repair-ui\\run-F0JSTw"
+}

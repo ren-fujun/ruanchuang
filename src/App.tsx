@@ -1,3 +1,4 @@
+import './features/c/student-handling.css'
 import { RepairList, RepairCreate, RepairDetail } from "./features/c/Repairs";
 import { KnowledgeCorrections } from "./features/c/Knowledge";
 import { portalRole } from "./features/c/config";
@@ -101,6 +102,7 @@ export default function App() {
         >
           <Route path="/student/home" element={<StudentHome />} />
           <Route path="/student/progress" element={<StudentProgress />} />
+          <Route path="/student/progress/academic" element={<Academic role="student" historyOnly />} />
           <Route path="/student/progress/leaves" element={<LeavePage historyOnly />} />
           <Route path="/student/progress/appointments" element={<Appointments role="student" historyOnly />} />
           <Route path="/student/tickets" element={<StudentTickets />} />
@@ -118,7 +120,7 @@ export default function App() {
             element={<RepairDetail role="student" />}
           />
           <Route path="/student/assistant" element={<CampusAssistant />} />
-          <Route path="/student/assistant/knowledge" element={<StudentAssistant />} />
+          <Route path="/student/assistant/knowledge" element={<Navigate to="/student/assistant" replace />} />
           <Route path="/student/leaves" element={<LeavePage />} />
           <Route
             path="/student/academic"

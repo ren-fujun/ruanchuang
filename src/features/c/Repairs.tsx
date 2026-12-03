@@ -3,6 +3,7 @@ import { ArrowLeft, Plus, Wrench, Search, SlidersHorizontal } from "lucide-react
 import "./student-repairs.css";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
+import { RepairImageGallery } from "./RepairImageGallery";
 import { LoadState, Panel, useAction, useCData } from "./ui";
 import type { PortalRole } from "./config";
 
@@ -12,6 +13,7 @@ export interface Repair {
   repairType: string;
   location: string;
   description: string;
+  images?: {id:string;name:string;type:string;bytes:number}[];
   status: string;
   statusLabel: string;
   studentName: string;
@@ -66,13 +68,8 @@ export function RepairList({ role }: { role: PortalRole }) {
     ) || [];
   return (
     <div className={"c-page" + (role === "student" ? " student-repairs" : "")}>
-      <h1>{role === "student" && <Wrench size={28} aria-hidden="true"/>}{role === "student" ? "我的报修" : "报修监督"}</h1>
-      {role === "student" && (
-        <div className="c-actions">
-          <Link className="repair-home-link" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link>
-          <Link className="repair-create-link" to="/student/repairs/new"><Plus size={18} aria-hidden="true"/>提交报修</Link>
-        </div>
-      )}
+      <header className={role === "student" ? "student-service-header" : undefined}><h1>{role === "student" && <Wrench size={28} aria-hidden="true"/>}{role === "student" ? "我的报修" : "报修监督"}</h1>{role === "student" && <Link className="student-service-home" to="/student/progress"><ArrowLeft size={18} aria-hidden="true"/>返回进度总览</Link>}</header>
+
       <Panel title="报修事项">
         {(role!=="student" || (resource.data?.items.length ?? 0)>0) && <div className="c-actions repair-filters">
           <label>
@@ -174,6 +171,13 @@ export function RepairList({ role }: { role: PortalRole }) {
   );
 }
 export function RepairCreate() {
+  const [images,setImages]=useState<{name:string;type:string;dataUrl:string}[]>([]),[imageError,setImageError]=useState(''),[imageBusy,setImageBusy]=useState(false)
+  const imageInput=useRef<HTMLInputElement>(null)
+  async function chooseImages(files:FileList|null){if(!files)return;setImageError('');const selected=Array.from(files);if(images.length+selected.length>3){setImageError('最多上传3张图片。');if(imageInput.current)imageInput.current.value='';return}
+    if(selected.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>1024*1024||!f.size)){setImageError('请选择1MB以内的JPG、PNG或WebP图片。');if(imageInput.current)imageInput.current.value='';return}
+    setImageBusy(true);try{const next=await Promise.all(selected.map(file=>new Promise<{name:string;type:string;dataUrl:string}>((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('读取图片失败，请重试。'));reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:String(reader.result)});reader.readAsDataURL(file)})));setImages(current=>[...current,...next]);key.current=crypto.randomUUID()}catch(e){setImageError(e instanceof Error?e.message:'读取图片失败。')}finally{setImageBusy(false);if(imageInput.current)imageInput.current.value=''}
+  }
+
   const meta = useCData<{
     repairTypes: string[];
     campus: string;
@@ -203,8 +207,8 @@ export function RepairCreate() {
     }
   }, [campus, meta.data?.locations]);
   return (
-    <div className="c-page">
-      <h1>提交报修</h1>
+    <div className="c-page student-repairs student-repair-create">
+      <header className="student-service-header"><h1>提交报修</h1><Link className="student-service-home" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link></header>
       <Panel title="故障信息">
         <LoadState resource={meta}>
           <form
@@ -216,6 +220,8 @@ export function RepairCreate() {
                   repairType: type,
                   ...(structured ? { campus, buildingId, room } : { location: location.trim() }),
                   description,
+                  images,
+                  requireCampusInLocation: !structured,
                   requestId: key.current,
                 })) as { repair: Repair };
                 if (!result.repair?.id) throw Error("服务响应缺少报修编号");
@@ -223,7 +229,7 @@ export function RepairCreate() {
               }, "报修已提交");
             }}
           >
-            <p>提交后将进入后勤待分配队列，预计 {meta.data?.claimMinutes || 30} 分钟内有人接单。</p>
+
             <label>
               报修类型
               <select
@@ -293,11 +299,13 @@ export function RepairCreate() {
               </select>
             </label>
             </> : <label>
-              报修地点{meta.data?.campus ? `（${meta.data.campus}）` : ""}
+              报修地点
               <input
                 required
                 maxLength={120}
-                placeholder="填写楼栋、房间或公共区域"
+                placeholder="填写校区、楼栋、房间或公共区域"
+                pattern=".*校区.*"
+                title="请在地点中填写校区和具体位置"
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
@@ -317,11 +325,12 @@ export function RepairCreate() {
                 }}
               />
             </label>
+            <fieldset className="repair-photo-field"><legend>现场图片（选填）</legend><p>最多3张，单张不超过1MB，支持JPG、PNG、WebP。</p><input ref={imageInput} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="选择报修图片" disabled={action.busy||imageBusy} onChange={e=>void chooseImages(e.target.files)}/><div className="repair-photo-grid">{images.map((image,i)=><figure key={i}><img src={image.dataUrl} alt={image.name}/><figcaption>{image.name}</figcaption><button type="button" aria-label={'移除图片：'+image.name} disabled={action.busy||imageBusy} onClick={()=>{setImages(current=>current.filter((_,n)=>n!==i));key.current=crypto.randomUUID()}}>移除</button></figure>)}</div><button type="button" className="repair-photo-upload" disabled={images.length>=3||imageBusy||action.busy} onClick={()=>imageInput.current?.click()}>{imageBusy?'正在读取…':'上传图片'}</button>{imageError&&<p role="alert">{imageError}</p>}</fieldset>
             {action.feedback}
             <button
               className="c-primary"
               disabled={
-                action.busy ||
+                action.busy || imageBusy ||
                 !type ||
                 (structured ? !campus || !buildingId || !room : !location.trim()) ||
                 !description.trim()
@@ -391,6 +400,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
                 </p>
               )}
               <p>{r.description}</p>
+              <RepairImageGallery repairId={r.id} images={r.images}/>
               <p>
                 提交时间：{when(r.createdAt)} · 后勤：
                 {r.claimantName || "待后勤分配"}

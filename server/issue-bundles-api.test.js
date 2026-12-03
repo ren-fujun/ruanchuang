@@ -1,3 +1,4 @@
+import { hashPassword } from './trial-auth.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -15,9 +16,9 @@ bundleSecond.description = '用于验证同包工单可独立确认及重办'
 data.tickets.push(bundleSecond)
 data.users.find(user => user.role === 'counselor').studentIds = [...new Set(data.tickets.map(ticket => ticket.studentId))]
 data.users.find(user => user.role === 'counselor').logisticsRecipientId = 'test-logistics'
-data.users.push({id:'test-logistics',role:'logistics',name:'后勤测试',account:'log-test',password:'test'}, {id:'test-other',role:'logistics',name:'其他后勤',account:'other-test',password:'test'}, {id:'test-unscoped',role:'counselor',name:'未分配辅导员',account:'no-scope',password:'test'}, {id:'test-limited',role:'counselor',name:'另一位辅导员',account:'limited',password:'test',studentIds:['stu-xu']})
-data.users.push({id:'test-academic',role:'academic',name:'教务测试',account:'academic-test',password:'test',college:'信息工程学院',academicStudentIds:['stu-lin']}, {id:'test-mentor',role:'mentor',name:'导师测试',account:'mentor-test',password:'test',college:'信息工程学院'})
-await writeFile(path.join(dir, 'data.json'), JSON.stringify(data))
+data.users.push({id:'test-logistics',role:'logistics',name:'后勤测试',account:'log-test',password: 'Zhixing-demo-2026!'}, {id:'test-other',role:'logistics',name:'其他后勤',account:'other-test',password: 'Zhixing-demo-2026!'}, {id:'test-unscoped',role:'counselor',name:'未分配辅导员',account:'no-scope',password: 'Zhixing-demo-2026!'}, {id:'test-limited',role:'counselor',name:'另一位辅导员',account:'limited',password: 'Zhixing-demo-2026!',studentIds:['stu-xu']})
+data.users.push({id:'test-academic',role:'academic',name:'教务测试',account:'academic-test',password: 'Zhixing-demo-2026!',college:'信息工程学院',academicStudentIds:['stu-lin']}, {id:'test-mentor',role:'mentor',name:'导师测试',account:'mentor-test',password: 'Zhixing-demo-2026!',college:'信息工程学院'})
+await writeFile(path.join(dir, 'data.json'), JSON.stringify(data, (key, value) => key === "users" && Array.isArray(value) ? value.map(({password, ...user}) => password ? {...user, passwordHash: hashPassword(password)} : user) : value))
 const port = 20000 + Math.floor(Math.random()*20000)
 const base = `http://127.0.0.1:${port}`
 const child = spawn(process.execPath, ['server/index.js'], { env: {...process.env, PORT:String(port), ZHIHUI_DATA_FILE:path.join(dir,'data.json')}, stdio:'inherit' })
@@ -30,10 +31,10 @@ try {
  for(let i=0;i<100;i++) { try { if((await fetch(base+'/api/health')).ok) {ready=true;break} } catch {} await new Promise(r=>setTimeout(r,100)) }
  if (!ready) throw new Error('API did not start')
  await test('counselor creates draft; student and duplicate requests are rejected', async () => {
-  const counselor=(await request('/api/auth/demo',null,{role:'counselor'})).body.token
-  const student=(await request('/api/auth/demo',null,{role:'student'})).body.token
-  const unscoped=(await request('/api/auth/login',null,{account:'no-scope',password:'test'})).body.token
-  const limited=(await request('/api/auth/login',null,{account:'limited',password:'test'})).body.token
+  const counselor=(await request('/api/auth/login',null,{account:'chenyuan',password:'Zhixing-demo-2026!'})).body.token
+  const student=(await request('/api/auth/login',null,{account:'20230118',password:'Zhixing-demo-2026!'})).body.token
+  const unscoped=(await request('/api/auth/login',null,{account:'no-scope',password: 'Zhixing-demo-2026!'})).body.token
+  const limited=(await request('/api/auth/login',null,{account:'limited',password: 'Zhixing-demo-2026!'})).body.token
   assert.equal((await request('/api/academic/cases/mine',student)).status,200)
   assert.equal((await request('/api/academic/cases/mine',counselor)).status,403)
   const tickets=(await request('/api/tickets',counselor)).body.tickets
@@ -79,8 +80,8 @@ try {
   assert.equal((await request(`/api/issue-bundles/${b}/send`,counselor,send)).status,200)
   assert.equal((await request(`/api/issue-bundles/${b}/urge`,counselor,{version:1,reason:'请处理',requestId:'urge-old'})).status,409)
   assert.equal((await request(`/api/issue-bundles/${b}/dispatch`,counselor,{recipientId:'test-logistics'})).status,400)
-  const log=(await request('/api/auth/login',null,{account:'log-test',password:'test'})).body.token
-  const other=(await request('/api/auth/login',null,{account:'other-test',password:'test'})).body.token
+  const log=(await request('/api/auth/login',null,{account:'log-test',password: 'Zhixing-demo-2026!'})).body.token
+  const other=(await request('/api/auth/login',null,{account:'other-test',password: 'Zhixing-demo-2026!'})).body.token
   const outside=tickets.find(ticket => ticket.id !== id && ticket.id !== 'ZXTESTBUNDLE002')
   assert.ok(outside)
   assert.equal((await request(`/api/logistics/work-orders/${b}/${outside.id}`,log,{action:'accept'})).status,404)
@@ -117,8 +118,8 @@ try {
   assert.equal((await request(`/api/tickets/${secondId}/reopen`,student,{...secondReopen,requestId:'bundle-second-reopen-again'})).status,409)
   assert.equal((await request(`/api/tickets/${id}`,student)).body.ticket.status,'completed')
   assert.equal((await request(`/api/tickets/${secondId}`,student)).body.ticket.status,'pending_review')
-  const academic=(await request('/api/auth/login',null,{account:'academic-test',password:'test'})).body.token
-  const mentor=(await request('/api/auth/login',null,{account:'mentor-test',password:'test'})).body.token
+  const academic=(await request('/api/auth/login',null,{account:'academic-test',password: 'Zhixing-demo-2026!'})).body.token
+  const mentor=(await request('/api/auth/login',null,{account:'mentor-test',password: 'Zhixing-demo-2026!'})).body.token
   const rows=[{studentId:'stu-lin',mentorId:'test-mentor',counselorId:'cou-chen',course:'测试数学'}]
   const csv='studentId,course,mentorId,counselorId\nstu-lin,测试数学,test-mentor,cou-chen'
   assert.equal((await request('/api/academic/batches/preview',student,{csv})).status,403)
