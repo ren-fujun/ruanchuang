@@ -38,7 +38,8 @@
   padding: 10px 13px;
   border: 1px solid var(--ticket-line);
   border-radius: 14px;
-  background: #f4efe6;
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-card);
   color: var(--ticket-muted);
   font-size: 12px;
 }
@@ -56,7 +57,7 @@
   padding: 4px;
   border: 1px solid var(--ticket-line);
   border-radius: 14px;
-  background: #f0ebe3;
+  background: var(--campus-brand-soft);
 }
 
 .role-student .student-request-list .filter-bar button {
@@ -73,7 +74,7 @@
 .role-student .student-request-list .filter-bar button.active {
   background: var(--ticket-card-surface);
   color: var(--ticket-ink);
-  box-shadow: 0 2px 6px #51432a16;
+  box-shadow: var(--shadow-card);
 }
 
 .role-student .student-request-list .filter-bar button i {
@@ -96,16 +97,16 @@
 .role-student .student-request-list .student-ticket-row .ticket-card {
   padding: 12px 12px 12px 67px;
   border-color: var(--ticket-line);
-  border-radius: 19px;
+  border-radius: var(--campus-radius);
   background: var(--ticket-card-surface);
   color: var(--ticket-ink);
-  box-shadow: 0 3px 12px #5a462709;
+  box-shadow: var(--campus-shadow);
 }
 
 .role-student .student-request-list .student-ticket-row .ticket-card:hover {
   transform: none;
-  border-color: #c6cfc0;
-  box-shadow: 0 5px 15px #5a462714;
+  border-color: var(--campus-border);
+  box-shadow: var(--campus-hover-shadow);
 }
 
 .role-student .student-request-list .student-ticket-row .ticket-card:focus-visible,
@@ -152,11 +153,11 @@
 .role-student .student-request-detail .detail-status-hero {
   margin: 12px 16px 0;
   padding: 10px 15px 16px;
-  border: 1px solid #dce3d7;
-  border-radius: 22px;
-  background: linear-gradient(125deg, #f3f5ec, #e3ebde);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: linear-gradient(125deg, var(--paper-2), var(--campus-brand-wash));
   color: var(--ticket-ink);
-  box-shadow: 0 5px 15px #4c595013;
+  box-shadow: var(--campus-shadow);
 }
 
 .role-student .student-request-detail .detail-status-hero[data-risk='high'] {
@@ -220,12 +221,12 @@
   border: 1px solid var(--ticket-line);
   border-radius: 19px;
   background: var(--ticket-card-surface);
-  box-shadow: 0 3px 12px #5a462709;
+  box-shadow: var(--campus-shadow);
 }
 
 .role-student .student-request-detail .detail-ai-card .ai-badge.dark {
-  background: #ede5f4;
-  color: #624e79;
+  background: var(--campus-brand-soft);
+  color: var(--campus-brand-deep);
 }
 
 .role-student .student-request-detail .card-head h2 { color: var(--ticket-ink); font-size: 17px; }
@@ -255,8 +256,8 @@
 
 .role-student .student-request-detail .detail-action-bar {
   border-top-color: var(--ticket-line);
-  background: #fffdf9f5;
-  box-shadow: 0 -5px 18px #5a46270d;
+  background: var(--glass-floating);
+  box-shadow: 0 -5px 18px rgb(var(--campus-shadow-rgb) / 9%);
 }
 
 .role-student .student-request-detail .student-detail-followup {

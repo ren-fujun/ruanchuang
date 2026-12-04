@@ -1,0 +1,50 @@
+.staff-portal {
+  min-width: 0;
+  min-height: 100dvh;
+  color: var(--text);
+  font: 15px/1.6 Inter, 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+}
+
+.staff-portal #root { min-width: 0; }
+.staff-portal :is(main, section, form, fieldset, article, label) { min-width: 0; }
+.staff-portal :is(main, aside) { overflow-wrap: anywhere; }
+.staff-portal :is(button, input, select, textarea) { max-width: 100%; }
+.staff-portal :is(input, select, textarea) { accent-color: var(--accent); }
+.staff-portal :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.staff-topbar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--border);
+  background: #fbfaffed;
+  backdrop-filter: blur(12px);
+}
+
+.staff-role {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.staff-mark {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--staff-brand-fill);
+  color: #fff;
+  box-shadow: var(--staff-primary-shadow);
+}
+
+@media (max-width: 799px) {
+  .staff-portal :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+  .staff-portal :is(button, summary) { min-height: 44px; }
+}

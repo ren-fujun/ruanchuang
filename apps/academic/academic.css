@@ -1,1 +1,87 @@
-*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#182230;font:16px/1.5 system-ui,sans-serif}main{max-width:900px;margin:40px auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center}section,form{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px;margin:20px 0}label{display:grid;gap:6px;margin:14px 0}input,textarea{font:inherit;padding:10px;border:1px solid #aab5c1;border-radius:6px}textarea{width:100%;min-height:150px}button{font:inherit;padding:9px 16px;border:0;border-radius:6px;background:#175e54;color:white;cursor:pointer}button:disabled{opacity:.55}article{padding:14px;border-top:1px solid #e5e9ed}p[role=status]{color:#175e54}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.academic-portal #root {
+  background: radial-gradient(ellipse at 90% 0, #eee8ff70, transparent 40%);
+}
+.academic-portal main {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 32px max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+.academic-portal main > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--staff-hero);
+  box-shadow: var(--shadow-card);
+}
+.academic-portal h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.3; }
+.academic-portal h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.4; }
+.academic-portal :is(section, main > form) {
+  margin-block: 18px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.academic-portal main:has(> h1 + form) {
+  width: min(100%, 480px);
+  padding-top: clamp(28px, 8vh, 76px);
+}
+.academic-portal :is(p, legend) { color: var(--text-secondary); }
+.academic-portal :is(label, form) { display: grid; gap: 8px; }
+.academic-portal label { margin: 10px 0; }
+.academic-portal :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  min-height: 42px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--staff-field);
+  color: var(--text);
+  font: inherit;
+}
+.academic-portal input[type="file"] { overflow: hidden; }
+.academic-portal textarea { min-height: 120px; resize: vertical; }
+.academic-portal :is(details, fieldset) {
+  margin-block: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.academic-portal summary { cursor: pointer; padding-block: 8px; color: var(--staff-nav-text); }
+.academic-portal button {
+  padding: 8px 14px;
+  border: 1px solid var(--staff-nav-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--staff-nav-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.academic-portal :is(form > button, button.staff-action) {
+  justify-self: start;
+  border-color: transparent;
+  background: var(--staff-primary);
+  color: white;
+  box-shadow: var(--staff-primary-shadow);
+}
+.academic-portal :is(form > button, button.staff-action):hover:not(:disabled) { background: var(--staff-primary-hover); }
+.academic-portal button:disabled { opacity: .55; cursor: not-allowed; }
+.academic-portal article { padding: 14px 0; border-top: 1px solid var(--border); }
+.academic-portal article button { margin-block: 3px; }
+.academic-portal p[role="status"] { color: var(--staff-nav-text); }
+@media (max-width: 799px) {
+  .academic-portal main { padding-top: 18px; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .academic-portal :is(section, main > form, main > header) { padding: 16px; }
+  .academic-portal :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+  .academic-portal :is(form > button, button.staff-action) { width: 100%; }
+}

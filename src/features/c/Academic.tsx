@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 import { Panel, LoadState, statusLabel, useCData } from "./ui";
 import type { AcademicCase } from "./api";
 import type { PortalRole } from "./config";
@@ -16,17 +17,17 @@ export function Academic({ role }: { role: PortalRole }) {
   const items = (resource.data?.items ?? []).filter(item => !caseId || item.id === caseId);
   return (
     <div className="c-page">
-      <h1>{role === "student" ? "学业支持" : "学业跟进"}</h1>
+      {role === "student" ? <StudentPageIntro service="academic" title="学业支持">
+        <p>查看帮扶安排和教务反馈，也可以发起学业约谈。</p>
+      </StudentPageIntro> : <h1>学业跟进</h1>}
       {role === "student" && <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>}
       {role === "counselor" && caseId && <Link className="c-outline" to="/counselor/academic">查看全部学业事项</Link>}
       {role === "student" && (
         <Panel title="学业咨询">
-          <Link className="c-primary" to="/student/assistant/knowledge">
-            咨询有来源的学业问答
-          </Link>
-          <Link className="c-outline" to="/student/leaves">
-            申请请假
-          </Link>
+          <div className="c-actions">
+            <Link className="c-primary" to="/student/assistant/knowledge">咨询有来源的学业问答</Link>
+            <Link className="c-outline" to="/student/leaves">申请请假</Link>
+          </div>
         </Panel>
       )}
       {role === "counselor" && (

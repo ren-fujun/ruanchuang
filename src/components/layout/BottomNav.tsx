@@ -7,7 +7,6 @@ import {
   House,
   Inbox,
   LayoutDashboard,
-  Plus,
   UserRound,
 } from 'lucide-react'
 import { useApi } from '../../lib/useApi'
@@ -68,9 +67,7 @@ export function BottomNav({ role }: { role: Role }) {
         <div className="student-dock-inner">
           {studentItems.slice(0, 2).map(renderStudentItem)}
           <button className="dock-create" onClick={() => navigate('/student/new')} aria-label="发起新诉求">
-            <span className="dock-create-orb">
-              <Plus size={22} strokeWidth={2.4} />
-            </span>
+            <img className="dock-create-orb" src="/student-campus/launch-crystal.webp" alt="" width={34} height={34} />
             <span className="dock-create-label">发起</span>
           </button>
           {studentItems.slice(2).map(renderStudentItem)}

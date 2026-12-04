@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BottomNav } from './BottomNav'
 import { TrialFeedback } from '../../features/c/TrialFeedback'
 
 export function AppShell() {
   const location = useLocation()
+  const [, , section, detail] = location.pathname.split('/')
+  const service = section === 'progress' ? detail || section : section
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function AppShell() {
   }, [])
 
   return (
-    <div className="app-stage role-student">
+    <div className="app-stage role-student" data-service={service}>
       <main className="app-device">
         <div className="app-scroll" ref={scrollRef}>
           <Outlet />
@@ -35,6 +37,7 @@ export function PageHeader({
   title,
   eyebrow,
   back = false,
+  icon: Icon,
   right,
   transparent = false,
   className = '',
@@ -42,6 +45,7 @@ export function PageHeader({
   title: string
   eyebrow?: string
   back?: boolean
+  icon?: LucideIcon
   right?: ReactNode
   transparent?: boolean
   className?: string
@@ -54,6 +58,8 @@ export function PageHeader({
           <button className="icon-button" onClick={() => navigate(-1)} aria-label="返回">
             <ArrowLeft size={19} />
           </button>
+        ) : Icon ? (
+          <span className="student-header-icon"><Icon size={21} aria-hidden="true" /></span>
         ) : (
           <div className="page-header-dot">
             <span />

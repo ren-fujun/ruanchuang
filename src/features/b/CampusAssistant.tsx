@@ -60,6 +60,7 @@ export function CampusAssistant() {
     <div className="page b-assistant">
       <header className="b-assistant-intro">
         <span className="b-assistant-intro-icon"><MessageCircle size={25} aria-hidden="true" /><Sparkles size={14} aria-hidden="true" /></span>
+        <img className="student-assistant-art" src="/student-campus/study.webp" alt="" />
         <h1>AI 咨询与追问</h1><Link className="text-button" to="/student/assistant/knowledge">查询学校资料与出处</Link>
         <p>从宿舍报修到请假，先问问怎么处理。需要老师协助时，可核对摘要后转交。</p>
       </header>

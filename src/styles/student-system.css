@@ -1,0 +1,560 @@
+/* The student portal shares one surface, action and status palette. Page accents identify services. */
+.role-student {
+  --service-wash: var(--campus-brand-soft);
+  --service-ink: var(--forest-deep);
+  color: var(--ink);
+}
+
+.role-student[data-service="messages"] {
+  --service-wash: var(--blue-soft);
+  --service-ink: #31546a;
+}
+
+.role-student[data-service="repairs"],
+.role-student[data-service="new"] {
+  --service-wash: var(--peach-soft);
+  --service-ink: #714a34;
+}
+
+.role-student[data-service="leaves"] {
+  --service-wash: var(--gold-soft);
+  --service-ink: #694b24;
+}
+
+.role-student[data-service="assistant"],
+.role-student[data-service="tickets"] {
+  --service-wash: var(--campus-brand-wash);
+  --service-ink: var(--forest-deep);
+}
+
+.role-student[data-service="academic"] {
+  --service-wash: var(--forest-soft);
+  --service-ink: #36593e;
+}
+.role-student[data-service="appointments"] {
+  --service-wash: #e4e5fb;
+  --service-ink: #493a84;
+}
+
+.role-student :focus-visible,
+body.theme-student .sheet-panel :focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.role-student .page-header {
+  margin-block-start: 0;
+  margin-inline: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--glass-floating);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.role-student .page-header-titles h1 {
+  font-family: inherit;
+  font-size: clamp(23px, 4.5vw, 32px);
+  font-weight: 620;
+}
+.role-student .app-scroll > :is(.student-request-list, .student-personal-messages, .new-ticket-page, .page:has(> .b-leaves)) {
+  padding-inline: var(--campus-gutter);
+}
+.role-student .app-scroll > :is(.student-request-list, .student-personal-messages, .page:has(> .b-leaves)) {
+  min-height: 0;
+  padding-bottom: 20px;
+}
+
+.role-student .c-page {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+  max-width: 1024px;
+  margin-inline: auto;
+  padding: 20px var(--campus-gutter);
+}
+
+.role-student .student-page-intro {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 20px);
+  padding: clamp(15px, 3vw, 24px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--glass-panel);
+  background: linear-gradient(125deg, #fff, var(--service-wash));
+  box-shadow: var(--glass-shadow);
+}
+
+.role-student :is(.student-intro-icon, .student-header-icon) {
+  display: grid;
+  flex: 0 0 51px;
+  height: 51px;
+  place-items: center;
+  border-radius: var(--campus-control-radius);
+  background: var(--card);
+  color: var(--service-ink);
+  box-shadow: var(--shadow-card);
+}
+.role-student .student-header-icon { flex-basis: 42px; height: 42px; background: var(--service-wash); }
+
+.role-student .student-intro-copy { min-width: 0; }
+.role-student .student-intro-copy h1 {
+  margin: 0;
+  font-size: clamp(24px, 4.7vw, 34px);
+  font-weight: 620;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.role-student .student-intro-copy p { margin: 5px 0 0; color: var(--ink-soft); font-size: 14px; }
+.role-student .student-intro-art {
+  width: clamp(49px, 12vw, 93px);
+  height: clamp(49px, 12vw, 93px);
+  margin-inline-start: auto;
+  flex: none;
+  object-fit: contain;
+}
+.role-student .student-page-intro:has(.student-intro-art) { min-height: 108px; }
+.role-student[data-service="academic"] .student-page-intro {
+  background:
+    linear-gradient(93deg, #fafff2fa 0%, #f3faeff5 54%, #eff8e966 75%, #f7fcf122),
+    url('/student-campus/campus-library.webp') right 52% / max(54%, 230px) auto no-repeat,
+    #edf5e8;
+}
+.role-student[data-service="academic"] .student-intro-copy { max-width: min(53%, 28rem); }
+
+.theme-student .role-student .c-page .c-panel,
+.role-student :is(.b-leave-card, .b-leave-empty, .b-leaves > form, .b-assistant > .card, .b-assistant-composer, .b-assistant-response) {
+  min-width: 0;
+  padding: clamp(13px, 3vw, 22px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--glass-panel);
+  color: var(--ink);
+  box-shadow: var(--glass-shadow);
+}
+
+.role-student .c-page .c-panel > h2 {
+  margin: 0 0 13px;
+  color: var(--ink);
+  font-size: clamp(18px, 4vw, 22px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.role-student .c-panel p,
+.role-student .b-leaves { color: var(--ink-soft); }
+.role-student .b-leaves .student-page-intro h1 { color: var(--ink); }
+.role-student .b-leaves > .student-page-intro { margin-bottom: 14px; }
+.role-student .b-leaves > .c-actions { gap: 8px; }
+.role-student .b-leave-empty { margin-top: 14px; color: var(--ink-soft); }
+.role-student .c-panel a.c-row {
+  border-radius: var(--campus-control-radius);
+  overflow-wrap: anywhere;
+}
+.role-student .c-panel a.c-row:is(:hover, :focus-visible) { background: var(--paper-2); }
+
+.role-student :is(.c-form, .b-leaves, .b-assistant) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.role-student :is(.c-input, .c-chat-composer textarea, .ticket-chat-form textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--campus-control-radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 16px;
+}
+.role-student :is(.c-form, .b-leaves, .b-assistant) :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; }
+.role-student .c-form .c-choice {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.role-student .c-choice input { accent-color: var(--forest); }
+
+body.theme-student .primary-button,
+.theme-student .role-student .c-page .c-primary,
+.role-student .b-leaves .c-primary,
+.role-student :is(.b-leaves, .b-assistant > .card) > form > button,
+.role-student .b-assistant > .card > button {
+  min-height: 44px;
+  border-radius: var(--campus-control-radius);
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+body.theme-student .primary-button:not(:disabled):hover,
+.theme-student .role-student .c-page .c-primary:not(:disabled):hover,
+.role-student .b-leaves > form > button:not(:disabled):hover { background: var(--forest-deep); box-shadow: var(--shadow-card); }
+.theme-student .role-student .c-page .c-outline,
+.role-student :is(.c-appointment-actions, .c-appointment-inbox, .c-appointment-chat-actions, .c-state) > button {
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--forest-deep);
+}
+.role-student :is(.filter-bar button.active, .c-appointment-inbox > button[aria-pressed="true"]) {
+  background: var(--forest);
+  color: #fff;
+}
+.role-student .c-page .c-primary:disabled,
+body.theme-student .primary-button:disabled,
+.role-student .b-leaves form > button:disabled { opacity: .55; }
+
+.role-student .empty-state .empty-icon,
+.role-student .student-tickets-page .empty-state .empty-icon {
+  background: var(--service-wash);
+  color: var(--service-ink);
+}
+.role-student .empty-state .empty-icon:has(.student-empty-art) {
+  width: 92px;
+  height: 79px;
+  border-radius: 25px;
+  background: var(--service-wash);
+}
+.role-student .student-empty-art { width: 75px; height: 68px; object-fit: contain; }
+.role-student .c-state:not([role="alert"]) { margin: 0; border-radius: 14px; background: var(--paper-2); color: var(--ink-soft); }
+.role-student :is(.c-error, .c-state[role="alert"], .b-leaves [role="alert"]) {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.role-student .c-success { padding: 10px 13px; border-radius: 12px; background: var(--forest-soft); color: var(--forest-deep); }
+body.theme-student .sheet-panel,
+body.theme-student .toast {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-floating);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  box-shadow: var(--glass-shadow);
+}
+body.theme-student .sheet-backdrop { background: color-mix(in srgb, var(--campus-brand-deep) 30%, transparent); }
+body.theme-student .toast-icon { background: var(--forest-soft); color: var(--forest-deep); }
+body.theme-student .toast-error .toast-icon { background: var(--coral-soft); color: var(--coral); }
+
+.role-student .student-personal-page {
+  --personal-ink: var(--ink);
+  --personal-muted: var(--muted);
+  --personal-line: var(--glass-border);
+  --personal-paper: var(--paper);
+  --personal-card: var(--glass-panel);
+  background: transparent;
+}
+.role-student .student-personal-page .page-header-titles h1 {
+  font-family: inherit;
+  font-size: clamp(24px, 4.7vw, 34px);
+  letter-spacing: -.035em;
+}
+.role-student .student-progress-card {
+  --progress-tint: var(--forest-soft);
+  border-color: var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--glass-panel);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--progress-tint) 83%, transparent), #ffffffb5 72%);
+  box-shadow: var(--glass-shadow);
+}
+.role-student .student-progress-card:has([data-tone="peach"]) { --progress-tint: var(--peach-soft); }
+.role-student .student-progress-card:has([data-tone="butter"]) { --progress-tint: var(--gold-soft); }
+.role-student .student-progress-card:has([data-tone="blue"]) { --progress-tint: var(--blue-soft); }
+.role-student .student-progress-card:has([data-tone="lavender"]) { --progress-tint: var(--orchid-soft); }
+.role-student .student-progress-card:hover { border-color: var(--card); background: linear-gradient(110deg, var(--progress-tint), #ffffffca); }
+.role-student .student-progress-attention {
+  background: linear-gradient(135deg, #fffaf0, #fcf0d5);
+  box-shadow: var(--campus-shadow);
+}
+.role-student .student-progress-icon[data-tone="butter"] { background: var(--gold-soft); color: #694b24; }
+.role-student .student-leave-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  color: #694b24;
+  font-size: 13px;
+}
+.role-student .student-leave-status[data-status="approved"] { background: var(--forest-soft); color: var(--forest-deep); }
+.role-student .student-leave-status[data-status="rejected"] { background: var(--coral-soft); color: var(--coral); }
+.role-student :is(.student-request-list, .student-request-detail) {
+  --ticket-ink: var(--ink);
+  --ticket-muted: var(--muted);
+  --ticket-card-surface: var(--glass-panel);
+  --ticket-line: var(--glass-border);
+  --ticket-sage: var(--forest-soft);
+  --ticket-sage-ink: var(--forest-deep);
+}
+.role-student .new-ticket-page {
+  --intake-ink: var(--ink);
+  --intake-muted: var(--muted);
+  --intake-surface: var(--glass-panel);
+  --intake-line: var(--glass-border);
+  --intake-green: var(--forest-deep);
+}
+.role-student .b-assistant { color: var(--ink); padding: 20px var(--campus-gutter); }
+.role-student .b-assistant-intro {
+  position: relative;
+  border-color: var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: linear-gradient(139deg, var(--campus-brand-deep), var(--campus-brand) 56%, var(--campus-brand-light));
+  color: #fff;
+  box-shadow: var(--glass-shadow);
+}
+.role-student .student-assistant-art {
+  position: absolute;
+  inset: 9px 14px auto auto;
+  width: clamp(64px, 16vw, 105px);
+  height: 64px;
+  object-fit: contain;
+}
+.role-student .b-assistant-intro h1 { color: #fff; font-weight: 620; line-height: 1.25; }
+.role-student .b-assistant-intro p { color: var(--campus-brand-on-dark); }
+.role-student .b-assistant-intro .text-button { color: #f4ffc9; text-decoration: underline; text-underline-offset: 4px; }
+.role-student .b-assistant-intro :focus-visible { outline-color: #fff; }
+.role-student .b-assistant-intro-icon { background: var(--card); color: var(--service-ink); }
+.role-student .b-assistant-intro-icon svg:last-child { background: var(--card); }
+.role-student :is(.c-appointment-chat, .ticket-chat-panel) {
+  border-color: var(--line);
+  border-radius: 14px;
+  background: var(--glass-panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.role-student :is(.campus-alert-settings, .b-assistant-suggestions button) {
+  border-color: var(--glass-border);
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-card);
+}
+.role-student .student-personal-messages .message-item {
+  border-color: var(--glass-border);
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-card);
+}
+.role-student .student-personal-messages .message-item.unread {
+  background: linear-gradient(120deg, var(--service-wash), #fff);
+  box-shadow: inset 3px 0 0 var(--campus-brand), var(--shadow-card);
+}
+.role-student .new-ticket-page .wizard-intro {
+  border-color: var(--glass-border);
+  background: linear-gradient(115deg, #fff1e4ce, #fffdfbc9);
+  box-shadow: var(--glass-shadow);
+}
+.role-student .repair-next-step {
+  border-color: #9db991;
+  border-radius: var(--campus-control-radius);
+  background: #f2f8ec;
+}
+.role-student .new-ticket-page :is(.wizard-intro, .ai-result-hero, .resolved-card, .success-ticket) {
+  border-radius: var(--campus-radius);
+}
+.role-student .new-ticket-page :is(.form-block, .analysis-grid) {
+  min-width: 0;
+}
+.role-student .new-ticket-page .category-grid button:not(.active) {
+  background: var(--glass-panel);
+  box-shadow: var(--shadow-card);
+}
+.role-student .b-assistant > form:not(.b-assistant-composer) {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .role-student :is(.student-progress-card, .campus-personal-links a, .b-assistant-suggestions button, .menu-card a, .message-item) {
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  }
+  .role-student :is(.student-progress-card, .campus-service, .campus-personal-links a, .b-assistant-suggestions button, .menu-card a, .message-item):active {
+    transform: scale(.985);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .role-student :is(.student-progress-card, .b-assistant-suggestions button, .c-panel a.c-row):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--campus-hover-shadow);
+  }
+  .role-student .student-personal-messages .message-item.read:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--campus-hover-shadow);
+  }
+}
+@media (max-width: 799px) {
+  .role-student .c-page { gap: 12px; }
+  .role-student .student-intro-icon { flex-basis: 43px; height: 43px; border-radius: 13px; }
+}
+@media (max-width: 360px) {
+  .role-student .student-intro-art { display: none; }
+}
+
+/* Keep the original appointment timetable palette and sizing. */
+.role-student .c-appointment-week {
+  --paper-2: #fffcf7;
+  --card: #fffdf9;
+  --ink: #292720;
+  --ink-soft: #514b41;
+  --line: #e7dfd3;
+  --line-strong: #d9cfbf;
+  --forest: #615278;
+  --forest-deep: #483750;
+  --forest-soft: #eee7f1;
+  color: var(--ink);
+}
+
+body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel {
+  border-color: var(--campus-border);
+  border-radius: var(--campus-radius) var(--campus-radius) 0 0;
+  background: var(--campus-surface);
+  color: var(--campus-title);
+  box-shadow: var(--campus-shadow);
+}
+body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel .primary-button {
+  border-color: var(--campus-brand);
+  border-radius: var(--campus-radius);
+  background: var(--campus-surface);
+  color: var(--campus-brand);
+}
+body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel :focus-visible { outline-color: var(--campus-brand); }
+
+/* Student sign-in shares the brand tokens with Home and Profile. */
+.landing.student-landing {
+  --landing-ink: var(--campus-title);
+  --landing-muted: var(--campus-body);
+  --landing-accent: var(--campus-brand);
+  --landing-border: var(--campus-border);
+  --landing-card: var(--campus-surface);
+  --signin-action: #386958;
+  background: var(--campus-background);
+}
+.student-landing .landing-topbar {
+  border-color: var(--landing-border);
+  background: rgb(255 255 255 / 84%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.student-landing .landing-header-action,
+.student-landing .landing-header-action:hover,
+.student-landing .landing-button-outline {
+  border-color: var(--landing-border);
+  border-radius: var(--campus-radius);
+  background: var(--landing-card);
+  color: var(--landing-accent);
+}
+.student-landing :is(.landing-brand-mark, .landing-login-icon, .landing-dialog-close),
+.student-landing .landing-brand:hover .landing-brand-mark {
+  border-radius: var(--campus-radius);
+  background: var(--campus-brand-soft);
+  color: var(--landing-accent);
+}
+.student-landing .landing-brand .brand-mark {
+  --mark-core: var(--campus-brand);
+  border-radius: var(--campus-radius);
+  background: var(--campus-brand-soft);
+  color: var(--campus-brand);
+}
+.student-landing .landing-hero {
+  padding-block: clamp(36px, 5.4vw, 72px) clamp(31px, 4.5vw, 53px);
+}
+.student-landing .landing-intro h1,
+.student-landing .landing-intro h1 span + span {
+  margin-top: 0;
+  color: var(--landing-accent);
+  font-size: clamp(39px, 5.4vw, 72px);
+  font-weight: 750;
+}
+.student-landing .landing-intro > p { max-width: 26em; }
+.student-landing .landing-section-heading { margin-bottom: 14px; }
+.student-landing .landing-section-heading h2 { font-size: clamp(19px, 2.4vw, 25px); }
+.student-landing .landing-features { padding-bottom: clamp(32px, 4.6vw, 66px); }
+.student-landing .landing-footer p span { color: var(--campus-caption); }
+
+.student-landing :is(.landing-signin, .landing-dialog, .landing-feature, .landing-help) {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--campus-radius);
+  background: var(--landing-card);
+  box-shadow: var(--campus-shadow);
+}
+.student-landing .landing-signin { background: var(--glass-floating); backdrop-filter: var(--glass-blur); }
+.student-landing .landing-feature { background: var(--glass-panel); }
+.student-landing .landing-signin-form > .landing-button-primary {
+  border-radius: var(--campus-radius);
+  background: var(--signin-action);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: none;
+}
+.student-landing .landing-signin-form > .landing-button-primary:not(:disabled):hover {
+  background: var(--signin-action);
+  box-shadow: var(--campus-hover-shadow);
+}
+.student-landing .landing-signin .landing-input {
+  border-color: var(--campus-caption);
+  border-radius: var(--campus-radius);
+  background: var(--landing-card);
+  color: var(--landing-muted);
+}
+.student-landing .landing-signin .landing-input:focus-within {
+  border-color: var(--landing-accent);
+  box-shadow: 0 0 0 3px var(--campus-brand-soft);
+}
+.student-landing .landing-input input { font-size: 16px; }
+.student-landing .landing-input input::placeholder { color: var(--landing-muted); }
+.student-landing :is(.landing-signin-note, .landing-error) {
+  justify-content: flex-start;
+  padding: 9px 10px;
+  border: 1px solid #eed5d5;
+  border-radius: var(--campus-radius);
+  background: #fbf2f2;
+  color: #823e3e;
+  font-size: 13px;
+}
+.student-landing .landing-signin-note svg { color: #823e3e; }
+
+.student-landing :is(.landing-feature, .landing-dialog) {
+  --feature-ink: var(--landing-accent);
+  --feature-fill: var(--campus-brand-soft);
+}
+.student-landing .landing-feature-repair { --feature-fill: var(--campus-blue); }
+.student-landing .landing-feature-academic { --feature-fill: var(--campus-mint); }
+.student-landing .landing-feature {
+  min-height: 144px;
+  padding: 17px 20px;
+}
+.student-landing .landing-feature-icon { border-radius: var(--campus-radius); }
+.student-landing .landing-feature::before { display: none; }
+.student-landing .landing-feature:is(:hover, :focus-visible) {
+  border-color: var(--landing-border);
+  background: var(--landing-card);
+  transform: none;
+  box-shadow: var(--campus-hover-shadow);
+}
+.student-landing .landing-card-hint { display: none; }
+
+@media (max-width: 670px) {
+  .student-landing .landing-hero { padding-block: 29px 35px; }
+  .student-landing .landing-feature { min-height: 0; padding: 14px 16px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .student-landing .landing-feature:hover { transform: translateY(-1px); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.theme-student,
+  .role-student,
+  .landing.student-landing {
+    --glass-panel: #fff;
+    --glass-floating: #fff;
+    --glass-blur: none;
+  }
+}

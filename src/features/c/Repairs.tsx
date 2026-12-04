@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { LoadState, Panel, useAction, useCData } from "./ui";
@@ -64,7 +65,9 @@ export function RepairList({ role }: { role: PortalRole }) {
     ) || [];
   return (
     <div className="c-page">
-      <h1>{role === "student" ? "我的报修" : "报修监督"}</h1>
+      {role === "student" ? <StudentPageIntro service="repairs" title="我的报修">
+        <p>查看后勤处理进度和维修结果。</p>
+      </StudentPageIntro> : <h1>报修监督</h1>}
       {role === "student" && (
         <div className="c-actions">
           <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
@@ -202,7 +205,9 @@ export function RepairCreate() {
   }, [campus, meta.data?.locations]);
   return (
     <div className="c-page">
-      <h1>提交报修</h1>
+      <StudentPageIntro service="repairs" title="提交报修">
+        <p>说明故障位置和情况，提交后由后勤处理。</p>
+      </StudentPageIntro>
       <Panel title="故障信息">
         <LoadState resource={meta}>
           <form
@@ -365,7 +370,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
   return (
     <div className="c-page">
       <Link to={"/" + role + "/repairs"}>← 返回报修列表</Link>
-      <h1>报修进度</h1>
+      {role === "student" ? <StudentPageIntro service="repairs" title="报修进度" /> : <h1>报修进度</h1>}
       <LoadState resource={resource}>
         {r && (
           <>

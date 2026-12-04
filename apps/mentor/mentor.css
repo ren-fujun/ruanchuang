@@ -1,21 +1,21 @@
-/* Shared lavender palette with the student app, scoped to the mentor entry. */
+/* Mentor workspace uses the same theme as the counselor workspace. */
 body:has(.mentor-purple) {
-  background: #f7f5ff;
-  color: #211b3a;
+  background: var(--workspace-bg);
+  color: var(--text);
   font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
 }
 .mentor-purple {
-  --primary: #6c5ce7;
-  --ink: #211b3a;
-  --muted: #746d89;
-  --line: #e9e3f4;
+  --primary: var(--accent);
+  --ink: var(--text);
+  --muted: var(--text-secondary);
+  --line: var(--border);
   align-items: flex-start;
   background: radial-gradient(ellipse at 85% 0, #eee8ff80, transparent 40%);
 }
 .mentor-purple aside {
   width: 246px;
   padding: 32px 22px;
-  background: #ffffffb8;
+  background: var(--staff-sidebar);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@ body:has(.mentor-purple) {
   place-items: center;
   width: 44px;
   height: 44px;
-  background: linear-gradient(135deg, #9c8af1, #6c5ce7);
+  background: var(--staff-brand-fill);
   color: white;
   border-radius: 16px;
   box-shadow: 0 7px 16px #6c5ce725;
@@ -82,9 +82,9 @@ body:has(.mentor-purple) {
   border-radius: 14px;
 }
 .mentor-purple nav button[aria-current] {
-  background: #eee9ff;
-  color: #6853c7;
-  border-color: #e4dcfb;
+  background: var(--staff-nav-fill);
+  color: var(--staff-nav-text);
+  border-color: var(--staff-nav-border);
   font-weight: 600;
 }
 .mentor-purple nav button:last-child {
@@ -153,7 +153,7 @@ body:has(.mentor-purple) {
   padding: 28px 32px;
   background:
     radial-gradient(ellipse at 85% 10%, #ffffffb0, transparent 50%),
-    linear-gradient(120deg, #eee7ff, #ece8ff 55%, #e9f4ff);
+    var(--staff-hero);
   box-shadow: 0 14px 35px #6651ae0b;
 }
 .mentor-welcome-label {
@@ -221,7 +221,7 @@ body:has(.mentor-purple) {
   padding: 26px 28px;
   margin: 22px 0;
   background: #ffffffed;
-  box-shadow: 0 10px 30px #5342a008;
+  box-shadow: var(--shadow-card);
 }
 .mentor-purple section h2 {
   font-size: 19px;
@@ -309,13 +309,13 @@ body:has(.mentor-purple) {
   padding: 12px 24px;
   color: #fff;
   border-color: transparent;
-  background: linear-gradient(125deg, #8572eb, #6c5ce7);
-  box-shadow: 0 8px 18px #6c5ce724;
+  background: var(--staff-primary);
+  box-shadow: var(--staff-primary-shadow);
   border-radius: 16px;
   font-weight: 600;
 }
 .mentor-purple form > button:hover {
-  background: #6c5ce7;
+  background: var(--staff-primary-hover);
   transform: translateY(-1px);
 }
 .mentor-purple button:focus-visible {
@@ -470,7 +470,7 @@ body:has(.mentor-purple) {
     display: flex;
     gap: 8px;
     margin-top: 18px;
-    overflow: auto;
+    flex-wrap: wrap;
   }
   .mentor-purple nav button {
     flex-shrink: 0;
@@ -557,4 +557,16 @@ body:has(.mentor-purple) {
   .mentor-purple * {
     transition: none !important;
   }
+}
+
+@media (max-width: 700px) {
+  .mentor-purple aside {
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    background: var(--staff-sidebar);
+  }
+  .mentor-purple nav { margin-top: 10px; }
+  .mentor-purple main { padding: 16px 14px max(24px, env(safe-area-inset-bottom)); }
+  .mentor-purple :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
 }

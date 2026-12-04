@@ -225,8 +225,8 @@
 .b-assistant .card label { display: block; margin: 10px 0; }
 .b-assistant .card input { border: 1px solid #d9d3e7; border-radius: 10px; padding: 10px; font: inherit; }
 
-.role-student .b-assistant .primary-button { background: #3e5c48; color: #fff; box-shadow: none; }
-.role-student .b-assistant .primary-button:hover { background: #324c3b; }
+.role-student .b-assistant .primary-button { background: var(--forest); color: #fff; box-shadow: var(--shadow-card); }
+.role-student .b-assistant .primary-button:not(:disabled):hover { background: var(--forest-deep); }
 .b-assistant .primary-button:disabled { opacity: .55; }
 .b-assistant .secondary-button { background: #fffdf9; }
 .b-assistant .text-button { min-height: 44px; margin-top: 4px; color: #3c5c43; }

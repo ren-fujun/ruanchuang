@@ -1,43 +1,13 @@
-/* Shared student/mentor lavender language; desktop workspace geometry stays intact.
-   Body scope also covers dialogs rendered outside the workspace through portals. */
-body.theme-counselor {
-  --workspace-bg: #f7f5ff;
-  --surface: #fff;
-  --surface-muted: #f1edfc;
-  --text: #211b3a;
-  --text-secondary: #746d89;
-  --border: #e9e3f4;
-  --accent: #6c5ce7;
-  --paper-2: #fbfaff;
-  --ink-soft: #4d4765;
-  --muted-2: #9289a6;
-  --line-strong: #d6cdef;
-  --forest-deep: #2e2364;
-  --forest-soft: #eeeafe;
-  --lime: #a78bfa;
-  --lime-soft: #f0ebff;
-  --lime-deep: #7c5cfa;
-  --mint: #65a68f;
-  --mint-soft: #e6f8f2;
-  --blue: #7eb8ea;
-  --blue-soft: #eaf4ff;
-  --lavender: #a78bfa;
-  --radius-lg: 25px;
-  --radius-md: 18px;
-  --radius-sm: 13px;
-  --shadow-card: 0 12px 32px rgb(83 66 160 / 6%);
-  --mark-core: #d6ccff;
-  background: var(--workspace-bg);
-}
+/* Staff workspace styling, including dialogs portaled to the body. */
 body.theme-counselor .workspace-sidebar {
-  background: #fdfcff;
+  background: var(--staff-sidebar);
   border-color: var(--border);
   overflow-y: auto;
 }
 body.theme-counselor .workspace-brand .brand-mark {
   border-radius: 15px;
   color: white;
-  background: linear-gradient(135deg, #9c8af1, #6c5ce7);
+  background: var(--staff-brand-fill);
   box-shadow: 0 7px 16px #6c5ce725;
 }
 body.theme-counselor :is(.workspace-context, .workspace-account) {
@@ -61,9 +31,9 @@ body.theme-counselor .workspace-navigation a:hover {
   background: #f3efff;
 }
 body.theme-counselor .workspace-navigation a.active {
-  color: #6250cf;
-  background: #eee9ff;
-  border-color: #e1d8ff;
+  color: var(--staff-nav-text);
+  background: var(--staff-nav-fill);
+  border-color: var(--staff-nav-border);
 }
 body.theme-counselor :is(.workspace-navigation a > small, .overview-section-head h2 small) {
   color: #6250a4;
@@ -88,13 +58,13 @@ body.theme-counselor .primary-button,
 body.theme-counselor .ticket-search button {
   color: #fff;
   border: 1px solid transparent;
-  background: linear-gradient(125deg, #8b78ed, #6c5ce7);
-  box-shadow: 0 7px 18px #6c5ce723;
+  background: var(--staff-primary);
+  box-shadow: var(--staff-primary-shadow);
   border-radius: 15px;
 }
 body.theme-counselor :is(.counselor-workspace, .sheet-panel) .primary-button:hover:not(:disabled),
 body.theme-counselor .primary-button:hover:not(:disabled) {
-  background: linear-gradient(125deg, #806be5, #6150d7);
+  background: var(--staff-primary-hover);
   box-shadow: 0 9px 21px #6c5ce730;
   transform: translateY(-1px);
 }
@@ -121,7 +91,7 @@ body.theme-counselor :is(.overview-panel, .card, .ticket-card, .b-leave-card,
   box-shadow: var(--shadow-card);
 }
 body.theme-counselor .counselor-workspace :is(.counselor-hero, .insight-hero, .dorm-hero, .profile-hero) {
-  background: linear-gradient(120deg, #eee7ff, #f5f3ff 62%, #eaf4ff);
+  background: var(--staff-hero);
   border-color: #e1d8f8;
   border-radius: 26px;
   box-shadow: var(--shadow-card);

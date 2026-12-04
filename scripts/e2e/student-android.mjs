@@ -75,6 +75,12 @@ async function swipeTimetable(page) {
 
 const folder = await mkdtemp(path.join(tmpdir(), 'zhixing-student-android-'))
 const dataFile = path.join(folder, 'store.json')
+const staffPortals = [
+  { role: 'academic', login: '登录', heading: '教务处 · 名单批次', section: '正式结果回写' },
+  { role: 'logistics', login: '进入后勤维修台', heading: '后勤维修工作台', section: '异议与监督' },
+  { role: 'mentor', login: '登录', heading: '学业跟进', section: '请假审批' },
+]
+const staffPreviews = []
 let child, frontend, counselorFrontend, browser
 try {
   const fixture = bTrialFixture()
@@ -99,6 +105,12 @@ try {
   counselorFrontend = await preview({ configFile: 'apps/counselor/vite.config.mjs', preview: { port: await freePort(), strictPort: true } })
   const origin = `http://127.0.0.1:${frontend.httpServer.address().port}`
   const counselorOrigin = `http://127.0.0.1:${counselorFrontend.httpServer.address().port}`
+  for (const portal of staffPortals) {
+    staffPreviews.push(await preview({
+      configFile: 'apps/' + portal.role + '/vite.config.mjs',
+      preview: { port: await freePort(), strictPort: true },
+    }))
+  }
   browser = await chromium.launch({ channel: 'msedge', headless: true })
 
   for (const [index, name] of ['Galaxy S8', 'Pixel 7'].entries()) {
@@ -234,14 +246,42 @@ try {
       await counselor.locator('.message-item').filter({ hasText: '学生主动标记高危' }).first().tap()
       await counselor.getByText('高危（学生主动标记）', { exact: true }).waitFor()
       await mobileCounselor()
-      console.log(`PASS ${name}: two mobile portals, timetable, 2-way chat tones and high-risk tone, notification deep links`)
+      for (const [staffIndex, portal] of staffPortals.entries()) {
+        const staff = await context.newPage()
+        const port = staffPreviews[staffIndex].httpServer.address().port
+        await staff.goto('http://127.0.0.1:' + port)
+        const login = staff.getByRole('button', { name: portal.login, exact: true })
+        await login.waitFor()
+        const assertStaffWidth = async () => {
+          const dimensions = await staff.evaluate(() => ({
+            width: document.documentElement.clientWidth,
+            content: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+          }))
+          assert.equal(dimensions.width, device.viewport.width, portal.role + ' viewport')
+          assert.ok(dimensions.content <= dimensions.width + 1, portal.role + ' overflow: ' + dimensions.content)
+        }
+        await assertStaffWidth()
+        await staff.getByLabel('账号', { exact: true }).fill(portal.role)
+        await staff.getByLabel('密码', { exact: true }).fill('123456')
+        await login.tap()
+        await staff.getByRole('heading', { name: portal.heading, exact: true }).waitFor()
+        if (portal.role === 'academic') {
+          await staff.getByRole('heading', { name: portal.section, exact: true }).scrollIntoViewIfNeeded()
+        } else {
+          await staff.getByRole('button', { name: portal.section, exact: true }).first().tap()
+          await staff.getByRole('heading', { name: portal.section }).first().waitFor()
+        }
+        await assertStaffWidth()
+        await staff.close()
+      }
+      console.log(`PASS ${name}: five mobile portals, timetable, chat and priority alerts, notification links`)
     } finally {
       await context.close()
     }
   }
 } finally {
   await browser?.close()
-  for (const server of [frontend, counselorFrontend]) {
+  for (const server of [frontend, counselorFrontend, ...staffPreviews]) {
     if (!server) continue
     server.httpServer.closeAllConnections()
     await new Promise(resolve => server.httpServer.close(resolve))

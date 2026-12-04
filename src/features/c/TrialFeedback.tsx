@@ -30,7 +30,7 @@ export function TrialFeedback({
   if (!enabled) return null;
   return (
     <div className="trial-feedback">
-      <p>试用测试系统，非学校正式办理入口</p>
+      <p>试用测试系统，<span>非学校正式办理入口</span></p>
       <button onClick={() => setOpen(!open)} aria-expanded={open}>
         试用反馈
       </button>

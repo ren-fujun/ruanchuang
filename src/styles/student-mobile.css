@@ -47,8 +47,6 @@
   }
 
   .role-student .student-dock :is(.dock-label, .dock-create-label) { font-size: 13px; }
-  .role-student :is(.campus-service > span:last-child, .campus-personal-links a, .campus-guide-label small,
-    .campus-hero-actions a, .campus-stats a) { font-size: 14px; }
   .role-student .c-appointment-week-toolbar h3 { font-size: 17px; }
   .role-student :is(.c-appointment-week-controls button, .c-appointment-selection button) {
     min-height: 40px;

@@ -9,7 +9,6 @@ import {
   ClipboardCheck,
   ClipboardList,
   DoorOpen,
-  GraduationCap,
   HeartHandshake,
   Info,
   LifeBuoy,
@@ -74,23 +73,19 @@ export function ProfilePage() {
     <div className={`page profile-page${isStudent ? ' student-personal-page student-personal-profile' : ''}`}>
       {isStudent ? (
         <>
-          <PageHeader title="我的" />
+          <PageHeader title="我的" icon={UserRound} />
           <section className="student-identity-card" aria-label="学生信息">
             <div className="student-identity-main">
               <Avatar name={user.name} tone={user.avatarTone} size={60} className="student-identity-avatar" />
               <div className="student-identity-copy">
                 <h2>{user.name}</h2>
-                {enrollment && <p>{enrollment}</p>}
-                {user.studentNo && <span>学号 {user.studentNo}</span>}
+                <p>{enrollment || '专业未填写'} · 学号 {user.studentNo || '未填写'}</p>
               </div>
-              <span className="student-identity-mark" aria-hidden="true"><GraduationCap size={24} strokeWidth={1.55} /></span>
             </div>
-            {(user.college || user.counselor) && (
-              <div className="student-identity-meta">
-                {user.college && <span><Building2 size={14} aria-hidden="true" />{user.college}</span>}
-                {user.counselor && <span><UserRound size={14} aria-hidden="true" />辅导员 {user.counselor}</span>}
-              </div>
-            )}
+            <div className="student-identity-meta">
+              <span><Building2 size={15} aria-hidden="true" />{user.college || '学院未填写'}</span>
+              {user.counselor && <span><UserRound size={15} aria-hidden="true" />辅导员 {user.counselor}</span>}
+            </div>
           </section>
 
           <ul className="student-personal-stats" aria-label="诉求概况">
@@ -158,25 +153,30 @@ export function ProfilePage() {
 
       <section className="profile-section">
         <div className="profile-section-title">
-          <strong>{isStudent ? '我的服务' : '协同工作'}</strong>
+          {isStudent ? <h2>我的服务</h2> : <strong>协同工作</strong>}
         </div>
         <div className="menu-card">
           {isStudent ? (
             <>
+              <button onClick={() => navigate('/student/tickets')}>
+                <span className="menu-icon"><ClipboardList size={18} aria-hidden="true" /></span>
+                <span className="menu-copy"><strong>我的诉求</strong><small>查看提交记录和办理进度</small></span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+              <button onClick={() => navigate('/student/progress/appointments')}>
+                <span className="menu-icon"><CalendarDays size={18} aria-hidden="true" /></span>
+                <span className="menu-copy"><strong>我的预约</strong><small>查看约谈申请与排班结果</small></span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+              <button onClick={() => navigate('/student/progress/leaves')}>
+                <span className="menu-icon"><ClipboardCheck size={18} aria-hidden="true" /></span>
+                <span className="menu-copy"><strong>我的请假</strong><small>查看申请记录和审批结果</small></span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
               <button onClick={() => navigate('/student/tickets?filter=completed')}>
-                <span className="menu-icon mint"><Star size={17} /></span>
+                <span className="menu-icon"><Star size={18} aria-hidden="true" /></span>
                 <span className="menu-copy"><strong>我的评价</strong><small>回看每一次服务的反馈</small></span>
-                <ChevronRight size={16} />
-              </button>
-              <button onClick={() => setHelpOpen(true)}>
-                <span className="menu-icon peach"><LifeBuoy size={17} /></span>
-                <span className="menu-copy"><strong>帮助与反馈</strong><small>常见问题与人工入口</small></span>
-                <ChevronRight size={16} />
-              </button>
-              <button onClick={() => setPrivacyOpen(true)}>
-                <span className="menu-icon blue"><ShieldCheck size={17} /></span>
-                <span className="menu-copy"><strong>隐私与安全</strong><small>谁可以看到我的诉求</small></span>
-                <ChevronRight size={16} />
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
             </>
           ) : (
@@ -209,49 +209,64 @@ export function ProfilePage() {
 
       <section className="profile-section">
         <div className="profile-section-title">
-          <strong>账号与支持</strong>
+          {isStudent ? <h2>账号与支持</h2> : <strong>账号与支持</strong>}
         </div>
         <div className="menu-card">
+          {isStudent && (
+            <>
+              <button onClick={() => setHelpOpen(true)}>
+                <span className="menu-icon"><LifeBuoy size={18} aria-hidden="true" /></span>
+                <span className="menu-copy"><strong>帮助与反馈</strong><small>常见问题与人工入口</small></span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+              <button onClick={() => setPrivacyOpen(true)}>
+                <span className="menu-icon"><ShieldCheck size={18} aria-hidden="true" /></span>
+                <span className="menu-copy"><strong>隐私与安全</strong><small>了解谁可以看到我的诉求</small></span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </>
+          )}
           <button onClick={() => setAboutOpen(true)}>
-            <span className="menu-icon neutral"><Info size={17} /></span>
-            <span className="menu-copy"><strong>关于知行桥</strong><small>版本 1.0.0 · 移动协同端</small></span>
+            <span className="menu-icon neutral"><Info size={17} aria-hidden="true" /></span>
+            <span className="menu-copy"><strong>关于知行桥</strong><small className="profile-version">版本 1.0.0 · {isStudent ? '学生工作台' : '移动协同端'}</small></span>
             <ChevronRight size={16} />
           </button>
           <button onClick={() => setSwitchOpen(true)}>
-            <span className="menu-icon neutral"><ArrowLeftRight size={17} /></span>
-            <span className="menu-copy"><strong>切换演示身份</strong><small>{isStudent ? '返回登录页' : '进入学生诉求端'}</small></span>
-            <ChevronRight size={16} />
+            <span className="menu-icon neutral">{isStudent ? <LogOut size={18} aria-hidden="true" /> : <ArrowLeftRight size={17} aria-hidden="true" />}</span>
+            <span className="menu-copy"><strong>{isStudent ? '退出登录' : '切换演示身份'}</strong><small>{isStudent ? '返回学生端登录页' : '进入学生诉求端'}</small></span>
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </section>
 
-      <button className="signout-button" onClick={() => setSwitchOpen(true)}>
-        <LogOut size={16} />
-        退出当前身份
-      </button>
-
       {!isStudent && (
-        <footer className="profile-footer">
-          <BrandMark size={28} tone="dark" />
-          <span>{BRAND_SLOGAN}</span>
-        </footer>
+        <>
+          <button className="signout-button" onClick={() => setSwitchOpen(true)}>
+            <LogOut size={16} />
+            退出当前身份
+          </button>
+          <footer className="profile-footer">
+            <BrandMark size={28} tone="dark" />
+            <span>{BRAND_SLOGAN}</span>
+          </footer>
+        </>
       )}
 
       <Sheet
         open={switchOpen}
         onClose={() => setSwitchOpen(false)}
-        title="要离开当前身份吗？"
-        eyebrow="SWITCH IDENTITY"
+        title={isStudent ? '退出登录？' : '要离开当前身份吗？'}
+        eyebrow={isStudent ? undefined : 'SWITCH IDENTITY'}
         footer={
           <>
             <button className="secondary-button" onClick={() => setSwitchOpen(false)}>留在原地</button>
-            <button className="primary-button" onClick={handleSwitch}>切换身份</button>
+            <button className="primary-button" onClick={handleSwitch}>{isStudent ? '退出登录' : '切换身份'}</button>
           </>
         }
       >
         <div className="switch-sheet">
           <span className="switch-icon"><ArrowLeftRight size={24} /></span>
-          <p>退出后将回到身份选择页。演示数据会保留，你可以随时用另一个视角重新进入。</p>
+          <p>{isStudent ? '退出后会回到学生端登录页，你可以使用试用账号重新登录。' : '退出后将回到身份选择页。演示数据会保留，你可以随时用另一个视角重新进入。'}</p>
         </div>
       </Sheet>
 

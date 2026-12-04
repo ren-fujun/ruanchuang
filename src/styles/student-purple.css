@@ -532,15 +532,15 @@ body.theme-student,
 }
 
 .role-student .new-ticket-page .wizard-step.done span {
-  border-color: #c9bbff;
-  background: #f0ebff;
+  border-color: var(--campus-brand-wash);
+  background: var(--campus-brand-soft);
   color: var(--forest);
 }
 
 .role-student .new-ticket-page .hint-banner {
-  border-color: #ddd3ff;
-  background: #f3efff;
-  color: #6d5ac7;
+  border-color: var(--campus-border);
+  background: var(--campus-brand-soft);
+  color: var(--campus-brand);
 }
 
 .role-student .category-grid button.active {
@@ -592,7 +592,7 @@ body.theme-student,
 }
 
 .role-student .attachment-add {
-  border-color: rgba(108, 92, 231, 0.22);
+  border-color: rgb(var(--campus-shadow-rgb) / 22%);
 }
 
 .role-student .voice-button {
@@ -966,20 +966,20 @@ body.theme-student .rating-orb {
 }
 
 body.theme-student .rating-tag-grid button.active {
-  border-color: rgba(108, 92, 231, 0.3);
-  background: #f0ebff;
+  border-color: rgb(var(--campus-shadow-rgb) / 30%);
+  background: var(--campus-brand-soft);
   color: var(--forest);
 }
 
 body.theme-student .primary-button {
   background: var(--forest);
   color: #fff;
-  box-shadow: 0 10px 24px rgba(108, 92, 231, 0.22);
+  box-shadow: 0 10px 24px rgb(var(--campus-shadow-rgb) / 22%);
 }
 
 body.theme-student .primary-button:hover {
-  background: #5b49d8;
-  box-shadow: 0 14px 28px rgba(108, 92, 231, 0.26);
+  background: var(--campus-brand-deep);
+  box-shadow: 0 14px 28px rgb(var(--campus-shadow-rgb) / 26%);
 }
 
 body.theme-student .toast {

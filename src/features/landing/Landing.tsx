@@ -4,6 +4,7 @@ import {
   ArrowDown, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, CircleCheck,
   ClipboardList, GraduationCap, Route, Sparkles, Wrench, X,
 } from 'lucide-react'
+import { BrandMark } from '../../components/ui'
 import { BRAND_SLOGAN, BRAND_SLOGAN_LINES } from '../../lib/brand'
 import './landing.css'
 
@@ -82,10 +83,12 @@ function FeatureCard({
   feature,
   active,
   onOpen,
+  student,
 }: {
   feature: Feature
   active: boolean
   onOpen: (overlay: Overlay, opener: HTMLElement) => void
+  student: boolean
 }) {
   const Icon = feature.icon
   const hintId = `landing-hint-${feature.id}`
@@ -95,7 +98,7 @@ function FeatureCard({
         className={`landing-feature landing-feature-${feature.id}`}
         aria-haspopup="dialog"
         aria-describedby={hintId}
-        onPointerMove={trackControl}
+        onPointerMove={student ? undefined : trackControl}
         onClick={(event) => onOpen(feature.id, event.currentTarget)}
       >
         <span className="landing-feature-top">
@@ -106,14 +109,14 @@ function FeatureCard({
         </span>
         <strong>{feature.title}</strong>
         <span className="landing-feature-summary">{feature.summary}</span>
-        <span className="landing-feature-link" aria-hidden="true">查看流程 <ArrowRight size={14} /></span>
+        {!student && <span className="landing-feature-link" aria-hidden="true">查看流程 <ArrowRight size={14} /></span>}
       </button>
       <span id={hintId} className="landing-card-hint" role="tooltip">打开{feature.title}流程说明</span>
     </div>
   )
 }
 
-export function Landing({ children }: { children: ReactNode }) {
+export function Landing({ children, student = false }: { children: ReactNode; student?: boolean }) {
   const [overlay, setOverlay] = useState<Overlay | null>(null)
   const selected = features.find(({ id }) => id === overlay)
   const menu = useRef<HTMLDetailsElement>(null)
@@ -145,16 +148,16 @@ export function Landing({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="landing"
-      onPointerMove={trackPointer}
+      className={student ? "landing student-landing" : "landing"}
+      onPointerMove={student ? undefined : trackPointer}
       onPointerLeave={(event) => { delete event.currentTarget.dataset.pointer }}
     >
       <div className="landing-backdrop" id="top" aria-hidden="true" />
-      <div className="landing-cursor" aria-hidden="true"><i /><i /><i /></div>
+      {!student && <div className="landing-cursor" aria-hidden="true"><i /><i /><i /></div>}
       <header className="landing-topbar">
         <div className="landing-wrap landing-header">
           <a href="#top" className="landing-brand">
-            <span className="landing-brand-mark"><Route size={23} aria-hidden="true" /></span>
+            {student ? <BrandMark size={39} /> : <span className="landing-brand-mark"><Route size={23} aria-hidden="true" /></span>}
             <strong>知行桥</strong>
           </a>
           <nav className="landing-nav" aria-label="首屏导航">
@@ -180,7 +183,7 @@ export function Landing({ children }: { children: ReactNode }) {
             </details>
             <a className="landing-help-link" href="#help">试用帮助</a>
           </nav>
-          <a className="landing-header-action" href="#sign-in" onPointerMove={trackControl}>
+          <a className="landing-header-action" href="#sign-in" onPointerMove={student ? undefined : trackControl}>
             <span>进入工作台 <ArrowUpRight size={15} aria-hidden="true" /></span>
           </a>
         </div>
@@ -189,37 +192,41 @@ export function Landing({ children }: { children: ReactNode }) {
       <main className="landing-wrap">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-intro">
-            <span className="landing-eyebrow"><i /> 校园事务协同</span>
+            {!student && <span className="landing-eyebrow"><i /> 校园事务协同</span>}
             <h1 id="landing-title" aria-label={BRAND_SLOGAN}>
               {BRAND_SLOGAN_LINES.map((line) => <span key={line}>{line}</span>)}
             </h1>
-            <p>报修、请假与学业跟进，从发起到回应，每一步都有进度可查。</p>
-            <div className="landing-hero-actions">
-              <a className="landing-button landing-button-primary" href="#sign-in" onPointerMove={trackControl}>
-                <span>开始试用 <ArrowRight size={17} aria-hidden="true" /></span>
-              </a>
-              <a className="landing-button landing-button-outline" href="#features">
-                了解功能 <ArrowDown size={16} aria-hidden="true" />
-              </a>
-            </div>
-            <div className="landing-workflow" aria-label="诉求处理流程">
-              <span><Sparkles size={14} aria-hidden="true" /> 发起诉求</span>
-              <ArrowRight size={13} aria-hidden="true" />
-              <span><Route size={14} aria-hidden="true" /> 跨端处理</span>
-              <ArrowRight size={13} aria-hidden="true" />
-              <span><CircleCheck size={14} aria-hidden="true" /> 收到回应</span>
-            </div>
+            <p>{student ? '报修、请假和学业支持，办理进度随时可查。' : '报修、请假与学业跟进，从发起到回应，每一步都有进度可查。'}</p>
+            {!student && (
+              <>
+                <div className="landing-hero-actions">
+                  <a className="landing-button landing-button-primary" href="#sign-in" onPointerMove={trackControl}>
+                    <span>开始试用 <ArrowRight size={17} aria-hidden="true" /></span>
+                  </a>
+                  <a className="landing-button landing-button-outline" href="#features">
+                    了解功能 <ArrowDown size={16} aria-hidden="true" />
+                  </a>
+                </div>
+                <div className="landing-workflow" aria-label="诉求处理流程">
+                  <span><Sparkles size={14} aria-hidden="true" /> 发起诉求</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                  <span><Route size={14} aria-hidden="true" /> 跨端处理</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                  <span><CircleCheck size={14} aria-hidden="true" /> 收到回应</span>
+                </div>
+              </>
+            )}
           </div>
           <div className="landing-signin-slot">{children}</div>
         </section>
 
         <section className="landing-features" id="features" aria-labelledby="features-title">
           <div className="landing-section-heading">
-            <h2 id="features-title">一站办，进度随时看</h2>
-            <p>选择一张卡片，查看事项怎么流转。</p>
+            <h2 id="features-title">{student ? '校园事务服务' : '一站办，进度随时看'}</h2>
+            {!student && <p>选择一张卡片，查看事项怎么流转。</p>}
           </div>
           <div className="landing-feature-grid">
-            {features.map((feature) => <FeatureCard key={feature.id} feature={feature} active={overlay === feature.id} onOpen={openOverlay} />)}
+            {features.map((feature) => <FeatureCard key={feature.id} feature={feature} active={overlay === feature.id} onOpen={openOverlay} student={student} />)}
           </div>
         </section>
 

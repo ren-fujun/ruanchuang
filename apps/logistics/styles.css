@@ -1,6 +1,5 @@
 :root {
-  color: #17201d;
-  background: #f2f5f0;
+  background: #f7f5ff;
   font-family:
     "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
   font-synthesis: none;
@@ -13,8 +12,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 button,
@@ -32,26 +30,24 @@ button:disabled {
 }
 
 .login-page {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
   gap: 6vw;
   align-items: center;
   padding: 7vw;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 8% 15%, rgba(166, 213, 127, 0.28), transparent 30%),
-    linear-gradient(135deg, #0d2c24 0%, #153a30 56%, #eaf1e9 56%, #f6f8f4 100%);
+  background: var(--staff-hero);
 }
 
 .login-intro {
-  color: #f4f7ef;
+  color: var(--text);
   max-width: 660px;
 }
 
 .eyebrow {
   margin: 0 0 24px;
-  color: #b9db8f;
+  color: var(--staff-nav-text);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -59,17 +55,15 @@ button:disabled {
 
 .login-intro h1 {
   margin: 0;
-  font-family: Georgia, "Songti SC", serif;
-  font-size: clamp(48px, 7vw, 96px);
-  font-weight: 500;
-  letter-spacing: -0.06em;
-  line-height: 0.98;
+  font-size: clamp(30px, 4.8vw, 56px);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .login-intro > p:not(.eyebrow) {
   max-width: 560px;
   margin: 32px 0;
-  color: rgba(244, 247, 239, 0.72);
+  color: var(--text-secondary);
   font-size: 17px;
   line-height: 1.9;
 }
@@ -79,14 +73,14 @@ button:disabled {
   gap: 6px;
   width: fit-content;
   padding: 16px 20px;
-  border: 1px solid rgba(236, 243, 226, 0.18);
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #ffffffb8;
 }
 
 .scope-note span,
 .scope-note small {
-  color: rgba(244, 247, 239, 0.58);
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -97,10 +91,10 @@ button:disabled {
   max-width: 460px;
   justify-self: end;
   padding: 40px;
-  border: 1px solid #dfe6da;
+  border: 1px solid var(--border);
   border-radius: 28px;
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 30px 90px rgba(20, 47, 37, 0.13);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px);
 }
 
@@ -108,8 +102,8 @@ button:disabled {
   display: inline-flex;
   padding: 6px 10px;
   border-radius: 999px;
-  color: #31594b;
-  background: #e7f0e1;
+  color: var(--staff-nav-text);
+  background: var(--surface-muted);
   font-size: 12px;
   font-weight: 800;
 }
@@ -121,13 +115,13 @@ button:disabled {
 
 .login-card p {
   margin: 0;
-  color: #68756e;
+  color: var(--text-secondary);
 }
 
 .login-card label {
   display: grid;
   gap: 8px;
-  color: #405149;
+  color: var(--text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -135,23 +129,24 @@ button:disabled {
 .login-card input {
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid #d6dfd2;
+  border: 1px solid var(--border);
   border-radius: 12px;
   outline: none;
-  background: #fbfcf9;
+  background: var(--staff-field);
 }
 
 .login-card input:focus {
-  border-color: #78a965;
-  box-shadow: 0 0 0 4px rgba(120, 169, 101, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--staff-nav-fill);
 }
 
 .primary-button {
   padding: 15px 18px;
   border: 0;
   border-radius: 12px;
-  color: #f9fff5;
-  background: #164c3b;
+  color: #fff;
+  background: var(--staff-primary);
+  box-shadow: var(--staff-primary-shadow);
   font-weight: 800;
 }
 
@@ -188,7 +183,7 @@ button:disabled {
 .workbench {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .sidebar {
@@ -196,12 +191,12 @@ button:disabled {
   top: 0;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   padding: 28px 20px;
-  color: #eef5e9;
-  background:
-    radial-gradient(circle at 20% 0%, rgba(153, 204, 106, 0.2), transparent 34%),
-    #12362c;
+  color: var(--text);
+  background: var(--staff-sidebar);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
 }
 
 .brand {
@@ -216,8 +211,8 @@ button:disabled {
   height: 38px;
   place-items: center;
   border-radius: 11px;
-  color: #17352b;
-  background: #c5e69b;
+  color: #fff;
+  background: var(--staff-brand-fill);
   font-family: Georgia, serif;
   font-weight: 800;
 }
@@ -228,7 +223,7 @@ button:disabled {
 }
 
 .brand small {
-  color: rgba(238, 245, 233, 0.58);
+  color: var(--text-secondary);
 }
 
 .sidebar nav {
@@ -245,20 +240,20 @@ button:disabled {
   padding: 14px;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: rgba(238, 245, 233, 0.7);
+  color: var(--text-secondary);
   background: transparent;
   text-align: left;
 }
 
 .sidebar nav button.active {
-  border-color: rgba(197, 230, 155, 0.25);
-  color: #f5faef;
-  background: rgba(197, 230, 155, 0.1);
+  border-color: var(--staff-nav-border);
+  color: var(--staff-nav-text);
+  background: var(--staff-nav-fill);
 }
 
 .sidebar nav button span,
 .sidebar nav button small {
-  color: rgba(238, 245, 233, 0.42);
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -267,18 +262,18 @@ button:disabled {
   gap: 5px;
   margin-top: auto;
   padding: 16px;
-  border: 1px solid rgba(238, 245, 233, 0.12);
+  border: 1px solid var(--border);
   border-radius: 14px;
 }
 
 .account small {
-  color: rgba(238, 245, 233, 0.55);
+  color: var(--text-secondary);
 }
 
 .account button {
   margin-top: 10px;
   padding: 8px 10px;
-  border: 1px solid rgba(238, 245, 233, 0.2);
+  border: 1px solid var(--border);
   border-radius: 8px;
   color: inherit;
   background: transparent;
@@ -299,23 +294,22 @@ button:disabled {
 
 .page-header p {
   margin: 0 0 8px;
-  color: #718078;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .page-header h1 {
   margin: 0;
-  font-family: Georgia, "Songti SC", serif;
-  font-size: clamp(38px, 5vw, 64px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.25;
+  font-weight: 700;
 }
 
 .refresh {
   padding: 11px 16px;
-  border: 1px solid #cdd8ca;
+  border: 1px solid var(--staff-nav-border);
   border-radius: 10px;
-  color: #24483b;
+  color: var(--staff-nav-text);
   background: #fff;
 }
 
@@ -324,7 +318,7 @@ button:disabled {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   max-width: 1180px;
   margin: 30px auto;
-  border: 1px solid #dce4d8;
+  border: 1px solid var(--border);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.7);
 }
@@ -334,7 +328,7 @@ button:disabled {
   gap: 5px;
   padding: 20px 22px;
   border: 0;
-  border-right: 1px solid #e2e8df;
+  border-right: 1px solid var(--border);
   color: inherit;
   background: transparent;
   text-align: left;
@@ -345,7 +339,7 @@ button:disabled {
 }
 
 .summary small {
-  color: #78857e;
+  color: var(--text-secondary);
 }
 
 .summary strong {
@@ -377,10 +371,10 @@ button:disabled {
 
 .bundle-card {
   overflow: hidden;
-  border: 1px solid #dbe3d7;
+  border: 1px solid var(--border);
   border-radius: 22px;
   background: #fff;
-  box-shadow: 0 12px 42px rgba(35, 61, 50, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .bundle-card > header {
@@ -389,7 +383,7 @@ button:disabled {
   gap: 24px;
   padding: 24px 26px;
   border-bottom: 1px solid #e5eae2;
-  background: #f7f9f5;
+  background: var(--staff-hero);
 }
 
 .bundle-card > header span,
@@ -409,7 +403,7 @@ button:disabled {
   min-width: 74px;
   padding: 10px;
   border-radius: 16px;
-  background: #e7f0e1;
+  background: var(--surface-muted);
 }
 
 .bundle-count strong {
@@ -552,13 +546,14 @@ button:disabled {
   padding: 11px 16px;
   border: 0;
   border-radius: 10px;
-  color: #f8fff5;
-  background: #1c5945;
+  color: #fff;
+  background: var(--staff-primary);
+  box-shadow: var(--staff-primary-shadow);
   font-weight: 800;
 }
 
 .action-primary:hover:not(:disabled) {
-  background: #164b3a;
+  background: var(--staff-primary-hover);
 }
 
 .action-primary:disabled {
@@ -572,7 +567,7 @@ button:disabled {
 }
 
 .resolve-form > label {
-  color: #405149;
+  color: var(--text);
   font-size: 13px;
   font-weight: 800;
 }
@@ -581,16 +576,16 @@ button:disabled {
   min-height: 100px;
   resize: vertical;
   padding: 13px 14px;
-  border: 1px solid #d3ddd0;
+  border: 1px solid var(--border);
   border-radius: 11px;
   outline: none;
-  background: #fbfcf9;
+  background: var(--staff-field);
   line-height: 1.6;
 }
 
 .resolve-form textarea:focus {
-  border-color: #78a965;
-  box-shadow: 0 0 0 4px rgba(120, 169, 101, 0.13);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--staff-nav-fill);
 }
 
 .resolve-form > div {
@@ -621,20 +616,20 @@ button:disabled {
 .queue-heading p,
 .queue-heading > span {
   margin: 0;
-  color: #748079;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .repair-card {
   overflow: hidden;
-  border: 1px solid #dbe3d7;
+  border: 1px solid var(--border);
   border-radius: 22px;
   background: #fff;
-  box-shadow: 0 12px 42px rgba(35, 61, 50, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .repair-card.terminal {
-  background: #fbfcfa;
+  background: var(--staff-field);
 }
 
 .repair-card > header {
@@ -643,8 +638,8 @@ button:disabled {
   gap: 18px;
   align-items: center;
   padding: 17px 24px;
-  border-bottom: 1px solid #e7ece4;
-  background: #f7f9f5;
+  border-bottom: 1px solid var(--border);
+  background: var(--staff-hero);
 }
 
 .repair-card > header > div {
@@ -774,7 +769,7 @@ button:disabled {
   max-width: 1180px;
   margin: 0 auto;
   padding: 64px 24px;
-  border: 1px solid #dbe3d7;
+  border: 1px solid var(--border);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.8);
   text-align: center;
@@ -797,11 +792,11 @@ button:disabled {
 }
 
 .empty-card p {
-  color: #748079;
+  color: var(--text-secondary);
 }
 
 .logistics-center {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -811,13 +806,11 @@ button:disabled {
   .login-page {
     grid-template-columns: 1fr;
     padding: 48px 22px;
-    background:
-      radial-gradient(circle at 20% 0%, rgba(166, 213, 127, 0.22), transparent 34%),
-      #12362c;
+    background: var(--staff-hero);
   }
 
   .login-intro h1 {
-    font-size: clamp(42px, 14vw, 70px);
+    font-size: clamp(26px, 8vw, 42px);
   }
 
   .login-card {
@@ -853,7 +846,7 @@ button:disabled {
   }
 
   .page-header h1 {
-    font-size: 38px;
+    font-size: 26px;
   }
 
   .summary {
@@ -865,7 +858,7 @@ button:disabled {
   }
 
   .summary button:nth-child(-n + 2) {
-    border-bottom: 1px solid #e2e8df;
+    border-bottom: 1px solid var(--border);
   }
 
   .bundle-card > header,
@@ -880,4 +873,52 @@ button:disabled {
   .login-card {
     padding: 28px 22px;
   }
+}
+
+.workspace { min-width: 0; background: radial-gradient(ellipse at 90% 0, #eee8ff70, transparent 40%); }
+.account { background: var(--surface-muted); }
+.page-header { align-items: center; flex-wrap: wrap; gap: 10px; }
+.summary button:hover:not(:disabled) { background: var(--staff-nav-fill); }
+.logistics-portal .objection-form :is(label, textarea) { min-width: 0; }
+
+@media (max-width: 900px) {
+  .logistics-portal .login-page {
+    gap: 22px;
+    padding: max(22px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+  }
+  .login-intro > p:not(.eyebrow) { margin: 12px 0; }
+  .login-intro .eyebrow { margin: 0 0 8px; }
+  .logistics-portal .sidebar {
+    padding: max(14px, env(safe-area-inset-top)) 16px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .sidebar nav button { display: flex; flex: 1 1 auto; justify-content: center; padding: 9px 11px; }
+  .sidebar nav button span { display: none; }
+  .account {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    padding: 4px 8px;
+  }
+  .account button { margin: 0 0 0 auto; }
+}
+@media (max-width: 620px) {
+  .login-card { gap: 14px; padding: 18px; }
+  .login-card h2 { font-size: 24px; }
+  .login-page .scope-note { padding: 10px 12px; }
+  .workspace { padding: 18px 14px max(24px, env(safe-area-inset-bottom)); }
+  .summary { margin: 16px auto; }
+  .summary button { padding: 12px 15px; }
+  .repair-card > header { gap: 8px; padding: 12px; flex-wrap: wrap; }
+  .repair-card > header > div { min-width: 0; flex-wrap: wrap; gap: 8px; }
+  .repair-body { padding: 16px; }
+  .repair-body h3 { font-size: 18px; }
+  .repair-body dl, .resolve-form > div, .queue-heading { flex-wrap: wrap; gap: 8px; }
+  .repair-body dl div { min-width: 0; }
+  .repair-body dt { flex-shrink: 0; }
 }
