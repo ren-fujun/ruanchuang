@@ -212,7 +212,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
         {action.feedback}<button className="c-primary" disabled={action.busy || (student ? !validRequest : !validTime)}>{student ? "提交申请（" + selected.length + "/2）" : "开放预约窗口"}</button>
       </form>
     </Panel>}
-    {!student && <Panel title="已开放窗口"><LoadState resource={slots}>
+    {!student && <Panel title="接待时间周视图"><LoadState resource={slots}><AppointmentWeek slots={slotItems} selected={[]} onToggle={()=>{}} readOnly/>
       {slotItems.map(slot => <div className="c-row" key={slot.id}>
         <span className="c-grow">{date(slot.startsAt)}–{clock(slot.endsAt)}
           <small>{slot.available ? (slot.full ? "普通时段已满" : "开放预约") : "已结束"} · {slot.allowQuickSigning ? "允许穿插签字" : "独立安排"}</small>

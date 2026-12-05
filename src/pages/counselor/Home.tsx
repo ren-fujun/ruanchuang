@@ -1,3 +1,4 @@
+import { WorkspaceAssistant } from './WorkspaceAssistant'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -45,7 +46,7 @@ function workHref(item: CounselorWorkItem) {
   }
 }
 
-export function CounselorHome() {
+function CounselorOverview() {
   const { data, loading, error, reload } = useApi<CounselorDashboard>('/counselor/dashboard')
   const [filter, setFilter] = useState<(typeof filters)[number][0]>('all')
   const [expanded, setExpanded] = useState(false)
@@ -151,3 +152,5 @@ export function CounselorHome() {
     </div>
   )
 }
+
+export function CounselorHome(){return <><div className="page"><WorkspaceAssistant /></div><CounselorOverview /></>}

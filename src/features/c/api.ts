@@ -56,7 +56,7 @@ export interface AcademicCase extends CaseItem {
   studentName: string;
   course: string;
   result: { value: 'passed' | 'failed'; source: string; at: string } | null;
-  records: { type: string; at: string; actor: string }[];
+  records: { id?: string; type: string; at: string; actor: string; text?: string; summary?: string }[];
 }
 export async function cRequest<T>(
   path: string,

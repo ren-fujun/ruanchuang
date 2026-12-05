@@ -1,0 +1,31 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {createServer} from 'node:net'
+import {chromium} from 'playwright'
+import {createServer as createViteServer} from 'vite'
+import {createMemoryDemo} from '../../server/ai/consult-memory-demo.js'
+const dir=await fs.mkdtemp('D:/知行桥/运行/记忆后台化验收-'),store=path.join(dir,'store.json'),{db}=createMemoryDemo();await fs.writeFile(store,JSON.stringify(db))
+async function port(){const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const n=s.address().port;await new Promise(r=>s.close(r));return n}
+const apiPort=await port(),webPort=await port(),base=`http://127.0.0.1:${apiPort}/api`,checks=[];let child,web,browser,page
+async function call(route,token,body,method='POST',status=200){const r=await fetch(base+route,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});assert.equal(r.status,status,route);return r.json()}
+async function wait(fn){const end=Date.now()+15000;while(!await fn()){if(Date.now()>end)throw Error('timeout');await new Promise(r=>setTimeout(r,80))}}
+try{
+ child=spawn(process.execPath,['server/index.js'],{windowsHide:true,env:{...process.env,PORT:String(apiPort),TRIAL_MODE:'false',B_DEMO:'false',ZHIHUI_DATA_FILE:store,DEEPSEEK_API_KEY:'',EMBEDDING_API_KEY:''},stdio:'ignore'});await wait(()=>fetch(base+'/health').then(r=>r.ok).catch(()=>false))
+ const teacher=await call('/auth/login',null,{account:'memory-demo',password:'Memory-demo-2026!'}),student=await call('/auth/login',null,{account:'memory-demo-student',password:'Memory-demo-2026!'})
+ await call('/counselor/assistant',null,{text:'整理问题'},'POST',401);await call('/counselor/assistant',student.token,{text:'整理问题'},'POST',403);checks.push('unauthenticated401/student403')
+ process.env.PORTAL_API_URL=`http://127.0.0.1:${apiPort}`;web=await createViteServer({configFile:'apps/counselor/vite.config.mjs',server:{port:webPort,strictPort:true}});await web.listen();browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'});const errors=[];page.on('pageerror',e=>errors.push(e.message))
+ await page.goto(`http://127.0.0.1:${webPort}`);await page.evaluate(token=>localStorage.setItem('zhihui_token',token),teacher.token);await page.goto(`http://127.0.0.1:${webPort}/counselor/memories`);await page.waitForURL('**/counselor/home');await page.getByRole('heading',{name:'辅导员 AI 助手',exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'处理记忆',exact:true}).count(),0);assert.equal(await page.getByLabel('参考我的处理记忆').count(),0);checks.push('old memory URL redirects; no memory navigation or control')
+ await page.locator('#workspace-ai-input').fill('综测材料已经提交并保存回执，只想核对是否还要重交')
+ const responsePromise=page.waitForResponse(r=>r.url().endsWith('/api/counselor/assistant')&&r.request().method()==='POST');await page.locator('.workspace-ai-toolbar .primary-button').click();const output=await (await responsePromise).json();assert.ok(output.memory.items.length>0);await page.getByLabel('可编辑助手草稿').waitFor();assert.ok(await page.getByLabel('可编辑助手草稿').inputValue());assert.equal(await page.locator('.workspace-ai-methods').count(),0);assert.ok(!(await page.locator('.workspace-ai').innerText()).includes('历史处理参考'));checks.push('background retrieval retained; editable reply without memory cards')
+ await page.getByLabel('可编辑助手草稿').fill('老师手动修改的内容。');await page.route('**/api/counselor/assistant',r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'隔离服务故障'})}));page.once('dialog',d=>d.accept());await page.locator('.workspace-ai-toolbar .primary-button').click();await page.getByRole('alert').filter({hasText:'隔离服务故障'}).waitFor();assert.equal(await page.getByLabel('可编辑助手草稿').inputValue(),'老师手动修改的内容。');await page.unroute('**/api/counselor/assistant');checks.push('failure preserves manual draft')
+ await page.screenshot({path:path.join(dir,'desktop.png'),fullPage:true});await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.workspace-sidebar').getBoundingClientRect().right<=1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(dir,'mobile.png'),fullPage:true});checks.push('desktop and mobile without overflow')
+ await page.goto(`http://127.0.0.1:${webPort}/counselor/tickets/DEMO-MEMORY-002`);await page.getByRole('heading',{name:'与学生沟通',exact:true}).waitFor();assert.equal(await page.getByRole('region',{name:'相似咨询处理参考'}).count(),0);assert.equal(await page.locator('.consult-memory-suggestions').count(),0);assert.ok(!(await page.locator('body').innerText()).includes('管理处理参考'));checks.push('ticket page has conversation and AI without history panels')
+ const ticket=(await call('/tickets/DEMO-MEMORY-002',teacher.token,undefined,'GET')).ticket
+ await call('/tickets/DEMO-MEMORY-002/progress',teacher.token,{action:'resolve',result:'建议核对学院当期通知与材料收件记录。',expectedUpdatedAt:ticket.updatedAt},'PATCH')
+ await wait(async()=>{const cards=await call('/counselor/consult-memory/cards',teacher.token,undefined,'GET');return cards.items.some(c=>c.ticketId===ticket.id&&c.status==='ready')});checks.push('resolved consultation still automatically stored in background')
+ const end=JSON.parse(await fs.readFile(store,'utf8'));assert.equal(end.tickets.length,db.tickets.length);assert.equal(end.ticketMessages?.length||0,db.ticketMessages?.length||0);assert.deepEqual(errors,[]);checks.push('no auto-sent messages or new business tickets')
+ await fs.writeFile(path.join(dir,'report.json'),JSON.stringify({passed:true,checks,evidence:'isolated backend and browser; external model disabled; background memory preserved'},null,2));console.log(JSON.stringify({passed:true,checks,dir}))
+}catch(e){if(page)await page.screenshot({path:path.join(dir,'failure.png'),fullPage:true}).catch(()=>{});throw e}finally{await browser?.close();await web?.close();if(child&&child.exitCode===null){const done=once(child,'exit');child.kill();await done}}

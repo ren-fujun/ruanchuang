@@ -90,7 +90,7 @@ export function CampusAssistant() {
       <section className="b-assistant-intro">
         <span className="b-assistant-intro-icon"><MessageCircle size={25} aria-hidden="true" /><Sparkles size={14} aria-hidden="true" /></span>
 
-        <div className="b-assistant-capabilities"><span><ClipboardList size={15} aria-hidden="true"/>资料解读</span><span><CalendarDays size={15} aria-hidden="true"/>办事指引</span><span><ArrowRight size={15} aria-hidden="true"/>文件获取</span></div>
+        <div className="b-assistant-capabilities"><span><ClipboardList size={15} aria-hidden="true"/>资料解读</span><span><CalendarDays size={15} aria-hidden="true"/>办事指引</span></div>
       </section>
       {restored && <aside className="b-history-notice" role="status"><p>当前是已保存的历史回答，不会随系统更新自动改写。</p><button type="button" className="secondary-button" disabled={busy || history.length>=12} onClick={()=>void send(history.at(-1)?.text || '')}>重新回答上一条</button></aside>}
       {knowledge?.available&&knowledge.testOnly&&<aside className="b-history-notice" role="status">测试资料库已接入 {knowledge.documents} 篇资料，其中 {knowledge.pendingDocuments} 篇尚未审核。回答可用于测试核对，办理前请确认适用版本。</aside>}
@@ -213,3 +213,4 @@ export function CampusAssistant() {
     </div>
   )
 }
+

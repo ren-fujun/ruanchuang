@@ -32,6 +32,7 @@ const navigation = [
 ]
 
 const auxiliaryNavigation = [
+
   { to: '/counselor/notice-faq', label: '通知答疑', icon: MessageSquareText },
   { to: '/counselor/insights', label: '协同洞察', icon: ChartNoAxesCombined },
   { to: '/counselor/knowledge', label: '知识纠错', icon: BookOpen },
@@ -234,14 +235,13 @@ export function CounselorShell() {
           </div>
         </nav>
         <div className="workspace-sidebar-footer">
-          <NavLink className="workspace-account" to="/counselor/profile">
+          <div className="workspace-account">
             <Avatar name={user?.name || '辅导员'} tone="sage" size={36} />
             <span>
               <strong>{user?.name}</strong>
               <small>辅导员</small>
             </span>
-            <ChevronRight size={16} />
-          </NavLink>
+            </div>
         </div>
       </aside>
       <div className="workspace-main">
@@ -317,3 +317,4 @@ export function CounselorShell() {
     </div>
   )
 }
+

@@ -51,7 +51,14 @@
     "test:rag": "node --test server/ai/consult.test.js server/ai/consult-context.test.js server/ai/feedback.test.js server/ai/evidence.test.js server/ai/model-usage.test.js server/ai/outcome-draft.test.js server/ai/rag/rag.test.js scripts/ai/review-rag.test.mjs",
     "rag:review": "node scripts/ai/review-rag.mjs",
     "rag:prepare-review": "node scripts/ai/prepare-rag-review.mjs",
-    "test:rag:ui": "node scripts/e2e/rag-ui.mjs"
+    "test:rag:ui": "node scripts/e2e/rag-ui.mjs",
+    "eval:ai": "node scripts/ai/eval-ai.mjs",
+    "test:consult-memory": "node --test server/consult-memory-api.test.js server/consult-memory-seed.test.js server/ai/reply-plan.test.js server/ai/counselor-assist.test.js",
+    "eval:consult-memory": "node scripts/ai/eval-consult-memory.mjs",
+    "demo:consult-memory": "node scripts/demo-consult-memory.mjs",
+    "test:consult-memory:ui": "node scripts/e2e/consult-memory-ui.mjs",
+    "eval:counselor:retrieval": "node scripts/ai/eval-counselor-retrieval.mjs",
+    "test:counselor:review-form": "node scripts/e2e/counselor-review-form.mjs"
   },
   "dependencies": {
     "express": "^4.21.2",

@@ -23,39 +23,25 @@ function StaffAcademic({ role }: { role: PortalRole }) {
       <h1>{role === "student" ? "我的学业跟进" : "学业跟进"}</h1>
       {role === "student" && <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>}
       {role === "counselor" && caseId && <Link className="c-outline" to="/counselor/academic">查看全部学业事项</Link>}
-      {role === "counselor" && (
-        <div className="c-actions">
-          <Link className="c-outline" to="/counselor/leaves">
-            请假审批
-          </Link>
-          <Link className="c-outline" to="/counselor/knowledge">
-            知识纠错
-          </Link>
-        </div>
-      )}
+
       {role === "student" && resource.error.includes("尚未接入") ? <Panel title="学业跟进记录暂未开放"><p>这里用于查看与你相关的课程、学业跟进状态和教务结果。目前学生端的记录展示尚未开放，暂时无法查看。</p><p>需要确认学业事项时，请联系辅导员。</p></Panel> : <LoadState resource={resource}>
         {items.length ? (
           items.map((c) => (
             <Panel key={c.id} title={c.course}>
-              <p>
-                {c.studentName} · {statusLabel(c.status)} · 版本 {c.version}
-              </p>
-              {role === "counselor" && c.followUp && <p>{c.followUp.statusLabel} · {c.followUp.reason}</p>}
-              <p>
-                教务结果　
-                {c.result
-                  ? c.result.value === "passed"
-                    ? "通过"
-                    : "未通过，继续跟进"
-                  : "等待回写"}
-              </p>
+              <div className="staff-academic-summary">
+                <div><span>学生</span><strong>{c.studentName}</strong></div>
+                <div><span>跟进状态</span><strong>{statusLabel(c.status)}</strong></div>
+                <div><span>教务结果</span><strong>{c.result ? c.result.value === "passed" ? "通过" : "未通过，继续跟进" : "等待回写"}</strong></div>
+              </div>
+              {role === "counselor" && c.followUp && <p className="staff-academic-next"><strong>{c.followUp.statusLabel}</strong> · {c.followUp.reason}</p>}
               {role === "student" && c.status !== "completed" && <Link className="c-outline" to={'/student/appointments?topic=' + encodeURIComponent('学业面谈：' + c.course)}>申请学业约谈</Link>}
-              {c.records.map((r, i) => (
-                <p key={i}>
-                  {statusLabel(r.type)} ·{" "}
-                  {new Date(r.at).toLocaleString("zh-CN")}
-                </p>
-              ))}
+              {c.records.length > 0 && <section className="staff-academic-records" aria-label="跟进记录">
+                <h3>跟进记录</h3>
+                {c.records.map((r, i) => <div key={r.id || i} className="staff-academic-record">
+                  <div><strong>{statusLabel(r.type)}</strong><time>{new Date(r.at).toLocaleString("zh-CN")}</time></div>
+                  {(r.text || r.summary) && <p>{r.text || r.summary}</p>}
+                </div>)}
+              </section>}
               {role === "counselor" && user && (
                 <AcademicCollaboration
                   item={c}
@@ -75,7 +61,7 @@ function StaffAcademic({ role }: { role: PortalRole }) {
             </Panel>
           ))
         ) : (
-          <p className="c-state">{caseId ? "找不到该学业事项。" : role === "student" ? "目前没有需要你处理的学业跟进事项。" : "当前没有分配给你的学业任务。"}</p>
+          <div className="staff-academic-empty"><BookOpen size={32} aria-hidden="true"/><h2>{caseId?"未找到学业事项":"暂无学业跟进任务"}</h2><p>分配后的事项将按办理进度展示</p><div><span>待联系</span><span>面谈跟进</span><span>结果确认</span></div><i/><i/><i/></div>
         )}
       </LoadState>}
     </div>

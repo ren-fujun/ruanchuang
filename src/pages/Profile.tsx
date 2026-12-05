@@ -318,11 +318,10 @@ export function ProfilePage() {
             <strong>可以撤回或修改诉求吗？</strong>
             <p>审核前可在工单详情补充说明；如需撤回，请直接联系辅导员。</p>
           </div>
-          <a href="tel:057188208125" className="help-contact">
+          <div className="help-contact">
             <span><Phone size={17} /></span>
-            <div><strong>联系学生工作办公室</strong><small>工作日 9:00–17:00</small></div>
-            <ChevronRight size={16} />
-          </a>
+            <div><strong>联系学生工作办公室</strong><small>请通过学校官方渠道或辅导员确认联系方式</small></div>
+          </div>
           <button className="help-feedback" onClick={() => toast('反馈入口已记录，感谢你的建议。', 'success')}>
             提交产品建议
           </button>

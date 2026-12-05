@@ -1,0 +1,532 @@
+[
+  {
+    "id": "doc-0001",
+    "title": "学院甲综测组织、公示与复核（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0001",
+    "chunks": 8,
+    "reviewedAt": "2026-11-27",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0002",
+    "title": "综测适用范围与基本原则（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0002",
+    "chunks": 4,
+    "reviewedAt": "2026-11-29",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0003",
+    "title": "综测计分构成（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0003",
+    "chunks": 3,
+    "reviewedAt": "2026-11-29",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0004",
+    "title": "综测异议反馈与规则解释（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0004",
+    "chunks": 6,
+    "reviewedAt": "2026-11-29",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0005",
+    "title": "德美劳素质分评议依据（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0005",
+    "chunks": 1,
+    "reviewedAt": "2026-12-02",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0006",
+    "title": "智育分与体育分的评议依据（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0006",
+    "chunks": 1,
+    "reviewedAt": "2026-12-02",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0007",
+    "title": "综测加分证明材料、重复计算与总上限（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0007",
+    "chunks": 1,
+    "reviewedAt": "2026-12-02",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0008",
+    "title": "礼仪、新闻、新媒体及CSP认证加分（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0008",
+    "chunks": 3,
+    "reviewedAt": "2026-12-02",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0009",
+    "title": "四六级、志愿服务等不直接加分事项（2024版条款）",
+    "scope": {
+      "school": "本校",
+      "college": "学院甲",
+      "grades": [
+        "2023",
+        "2024",
+        "2025"
+      ]
+    },
+    "source": "anon:doc-0009",
+    "chunks": 4,
+    "reviewedAt": "2026-12-02",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0010",
+    "title": "本校本科生学籍管理规定",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0010",
+    "chunks": 56,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0011",
+    "title": "本校本科生转专业工作管理办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0011",
+    "chunks": 25,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0012",
+    "title": "本校本科生辅修专业与辅修学士学位教育管理办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0012",
+    "chunks": 26,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0013",
+    "title": "本校学生纪律处分规定",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0013",
+    "chunks": 61,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0014",
+    "title": "本校本科生国家奖学金评审办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0014",
+    "chunks": 14,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0015",
+    "title": "本校本科生国家励志奖学金评审办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0015",
+    "chunks": 14,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0016",
+    "title": "本校本科生国家助学金评审办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0016",
+    "chunks": 13,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0017",
+    "title": "本校共青团“五四评优”办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0017",
+    "chunks": 17,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0018",
+    "title": "本校学生宿舍管理办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0018",
+    "chunks": 29,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0019",
+    "title": "本校心理咨询服务指南",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0019",
+    "chunks": 2,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0020",
+    "title": "关于做好2026-2027学年本校家庭经济困难学生认定的通知",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0020",
+    "chunks": 3,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0021",
+    "title": "关于启用智慧学工系统开展勤工助学工作的通知",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0021",
+    "chunks": 20,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0022",
+    "title": "关于开展2026年生源地国家助学贷款回执录入和学费缓缴工作的通知",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0022",
+    "chunks": 1,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0023",
+    "title": "本校心理健康教育指南",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0023",
+    "chunks": 6,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0024",
+    "title": "关于做好2026-2027学年本科生国家助学金评定工作的通知",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0024",
+    "chunks": 2,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0025",
+    "title": "普通高等学校学生管理规定",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0025",
+    "chunks": 69,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0026",
+    "title": "本校学位授予工作实施细则（试行）",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0026",
+    "chunks": 33,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0027",
+    "title": "本校推荐优秀应届本科毕业生免试攻读硕士学位研究生资格的管理办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0027",
+    "chunks": 18,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0028",
+    "title": "本校本科生综合素质测评指导意见（试行）",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0028",
+    "chunks": 7,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0029",
+    "title": "本校本科生学年奖学金评定办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0029",
+    "chunks": 3,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0030",
+    "title": "本校学生评优实施办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0030",
+    "chunks": 10,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0031",
+    "title": "本校优秀毕业生评选办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0031",
+    "chunks": 14,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0032",
+    "title": "本校家庭经济困难学生认定工作实施办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0032",
+    "chunks": 21,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0033",
+    "title": "本校学生自行在外租房居住管理规定",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0033",
+    "chunks": 3,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0034",
+    "title": "本校学生考试规则",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0034",
+    "chunks": 1,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0035",
+    "title": "本校学生申诉处理办法",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0035",
+    "chunks": 31,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0036",
+    "title": "本科生毕业证明书与学位证明书办理流程",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0036",
+    "chunks": 1,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0037",
+    "title": "本科生中英文学习成绩单、在读证明、加权平均成绩及排名证明办理流程",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0037",
+    "chunks": 1,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  },
+  {
+    "id": "doc-0038",
+    "title": "本科生学生证补办流程",
+    "scope": {
+      "school": "本校",
+      "college": null,
+      "grades": []
+    },
+    "source": "anon:doc-0038",
+    "chunks": 1,
+    "reviewedAt": "2026-12-04T06:55:24Z",
+    "anonymized": true
+  }
+]

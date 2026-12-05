@@ -1,3 +1,7 @@
+import { competitionMode, competitionMiddleware } from './competition-corpus.js'
+import { createMemoryJobs } from './ai/memory-jobs.js'
+import { selectMemory, redactMemory } from './ai/memory-select.js'
+import { mountWorkspaceAssistant } from './ai/workspace-assistant.js'
 import { mountStudentLearning } from './student-learning.js'
 import { mountTimetable } from './student-timetable.js'
 import { mountB } from './b/routes.js'
@@ -32,7 +36,8 @@ import { hashPassword, verifyPassword, createLoginLimiter } from './trial-auth.j
 import { mountTrialFeedback } from './trial-feedback.js'
 import { mountTrialAdmin } from './trial-admin.js'
 import { parseAcademicCsv } from './academic-csv.js'
-import { mountTicketChat, ticketChatFields, ticketCounselorId, resolveTicketCounselor, chatError } from './ticket-chat.js'
+import { safeMemoryActions, extractTicketMemory, rankMemories, memoryLevel, isConsultationTicket, eligibleMemories, memoryManagement } from './ai/consult-memory.js'
+import { mountTicketChat, ticketChatFields, ticketChatState, ticketCounselorId, resolveTicketCounselor, chatError } from './ticket-chat.js'
 import { mountTicketDraft, prepareTicketHandoff, createTicketCreationCoordinator } from './ticket-handoff.js'
 import { createTrackedCaller } from './ai/model-usage.js'
 import { chatJson, FAULT_MODE_LIST } from './ai/llmClient.js'
@@ -65,6 +70,7 @@ const loginLimiter = createLoginLimiter()
 const app = express()
 
 app.use(express.json({ limit: '6mb' }))
+app.use(competitionMiddleware)
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
@@ -123,7 +129,7 @@ const ticketForUser = (ticket, user) => {
   return {
     ...decorated,
     notes: [],
-    timeline: (decorated.timeline || []).filter((event) => event.type !== 'note').map((event) => {
+    timeline: (decorated.timeline || []).filter((event) => !['note', 'counselor_resolved'].includes(event.type)).map((event) => {
       if (event.type === 'assigned') return { ...event, desc: String(event.desc || '').split('。督办备注：')[0] }
       if (event.type === 'urge') return { ...event, desc: '辅导员已跟进督办，请留意后续进展。' }
       return event
@@ -255,7 +261,8 @@ const getTicketOr404 = (id, res) => {
 }
 
 const canAccessTicket = (user, ticket) => {
-  if (user.role === 'counselor') return Array.isArray(user.studentIds) && user.studentIds.includes(ticket.studentId) &&
+  // Match chat/AI authorization: stale one-sided rosters must never grant ticket access.
+  if (user.role === 'counselor') return ticketChatState(db, ticket, user).canRead &&
     !isHygieneOutsideQueue(`${ticket.title || ''} ${ticket.description || ''}`, ticket.location)
   return user.role === 'student' && ticket.studentId === user.id
 }
@@ -276,7 +283,17 @@ const nextTicketId = () => {
   return `${prefix}${String(todayCount + 1).padStart(3, '0')}`
 }
 
-const unreadFor = (userId) => db.notifications.filter((note) => note.userId === userId && !note.read).length
+// Retain historical notifications, but stop exposing their ticket after access is revoked.
+const canReadNotification = (user, note) => {
+  if (!user || note.userId !== user.id) return false
+  if (user.role !== 'counselor' || !note.ticketId) return true
+  const ticket = db.tickets.find(item => item.id === note.ticketId)
+  return Boolean(ticket && canAccessTicket(user, ticket))
+}
+const unreadFor = (userId) => {
+  const user = db.users.find(item => item.id === userId)
+  return db.notifications.filter(note => canReadNotification(user, note) && !note.read).length
+}
 
 const completedAt = (ticket) =>
   [...ticket.timeline].reverse().find((event) => event.type === 'completed')?.at || ticket.updatedAt
@@ -428,6 +445,7 @@ app.get('/api/departments', requireAuth, (req, res) => {
 })
 
 app.get('/api/knowledge', requireAuth, (req, res) => {
+  if(competitionMode())return res.json({items:[]})
   const q = String(req.query.q || '').trim()
   const items = q
     ? knowledgeBase.filter(
@@ -605,7 +623,7 @@ app.get('/api/student/home', requireAuth, requireRole('student'), (req, res) => 
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
     .slice(0, 5)
   const notes = db.notifications
-    .filter((note) => note.userId === req.user.id)
+    .filter((note) => canReadNotification(req.user, note))
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
     .slice(0, 3)
 
@@ -620,7 +638,7 @@ app.get('/api/student/home', requireAuth, requireRole('student'), (req, res) => 
     featured: featured ? ticketForUser(featured, req.user) : null,
     activeTickets: active.slice(0, 3).map((ticket) => ticketForUser(ticket, req.user)),
     updates,
-    knowledge: knowledgeBase.filter((item) => item.hot).slice(0, 4),
+    knowledge: competitionMode()?[]:knowledgeBase.filter((item) => item.hot).slice(0, 4),
     notifications: notes,
     unread: unreadFor(req.user.id),
     aiTip:
@@ -698,6 +716,7 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
     .filter(
       (item) =>
         item.id !== ticket.id &&
+        canAccessTicket(req.user, item) &&
         item.studentId === ticket.studentId &&
         (item.category === ticket.category || item.status !== 'completed'),
     )
@@ -714,7 +733,7 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
             college: ticket.college,
             grade: '2023 级',
             tags: ticket.risk === 'high' ? ['重点关注', '近期有情绪波动'] : ['在册学生'],
-            historyCount: db.tickets.filter((item) => item.studentId === ticket.studentId).length,
+            historyCount: db.tickets.filter((item) => item.studentId === ticket.studentId && canAccessTicket(req.user, item)).length,
           }
         : publicUser(req.user),
     permissions: {
@@ -722,6 +741,7 @@ app.get('/api/tickets/:id', requireAuth, (req, res) => {
       canUrge: req.user.role === 'counselor' && ['assigned', 'processing'].includes(ticket.status),
       canProgress: req.user.role === 'counselor' && ['assigned', 'processing'].includes(ticket.status),
       canResolveDirectly: canResolveDirectly(ticket, req.user),
+      canRememberConsultation: canResolveDirectly(ticket, req.user) && isConsultationTicket(ticket) && db.users.find(u=>u.id===ticket.studentId)?.educationLevel==='undergraduate',
       canConfirm: req.user.role === 'student' && ticket.status === 'awaiting_confirm',
       canRate: req.user.role === 'student' && ticket.status === 'completed' && !ticket.rating,
       canStudentUrge:
@@ -1005,7 +1025,7 @@ app.get('/api/counselor/dashboard', requireAuth, requireRole('counselor'), (req,
     departments: departmentStats(tickets),
     unread: unreadFor(req.user.id),
     unreadMessages: db.notifications
-      .filter((note) => note.userId === req.user.id && !note.read)
+      .filter((note) => canReadNotification(req.user, note) && !note.read)
       .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
       .slice(0, 2),
   })
@@ -1056,6 +1076,85 @@ app.patch('/api/tickets/:id/review', requireAuth, requireRole('counselor'), (req
   res.json({ ticket: ticketForUser(ticket, req.user), message: '已审核并分派，学生会同步收到进展通知。' })
 })
 
+// Counselor-only historical consultation references. Always recheck scope at read time.
+const getMemoryAccount = (id) => db.consultMemory?.byCounselor?.[id]
+const editableMemoryAccount = id => {
+  const memory = db.consultMemory ||= { byCounselor: {} }
+  return memory.byCounselor[id] ||= { enabled: true, hidden: [], records: {} }
+}
+const { queueMemory } = createMemoryJobs({db,save,canAccess:canAccessTicket,isActive:isAcademicPersonActive})
+app.get('/api/counselor/consult-memory/cards/:ticketId',requireAuth,requireRole('counselor'),(req,res)=>{
+ const t=db.tickets.find(t=>t.id===req.params.ticketId),a=getMemoryAccount(req.user.id),c=a?.records?.[req.params.ticketId]
+ if(!isAcademicPersonActive(req.user)||!t||!c||!canAccessTicket(req.user,t))return res.status(404).json({message:'记录不存在或无权查看。'})
+ if(a.enabled===false||a.hidden?.includes(t.id)||t.resolutionMode!=='counselor-direct'||!['awaiting_confirm','completed'].includes(t.status)||t.timeline?.filter(e=>e.type==='awaiting_confirm').at(-1)?.id!==c.eventId)return res.status(409).json({message:'记录已失效或隐藏。'})
+  const refs=[...(c.finalQuestion?.refs||[]),...(c.supplements||[]).map(x=>x.ref),...(c.replies||[]).map(x=>x.ref)].filter(Boolean)
+ const sources=[...new Map(refs.map(ref=>[ref.kind+':'+ref.id,ref])).values()].flatMap(ref=>{
+  const source=ref.kind==='message'?(db.ticketMessages||[]).find(m=>m.id===ref.id&&m.ticketId===t.id&&(m.senderId===t.studentId||m.senderId===req.user.id)):ref.kind==='timeline'?t.timeline?.find(e=>e.id===ref.id&&e.type==='awaiting_confirm'):ref.kind==='ticket'&&ref.id===t.id?t:null
+  if(!source)return []
+  return [{ref,text:redactMemory(source.text||source.desc||source.description||source.title,db.users.map(u=>u.name)),at:source.createdAt||source.at}]
+ })
+ res.json({ticketId:t.id,...c,sources})
+})
+app.get('/api/counselor/consult-memory/cards', requireAuth, requireRole('counselor'), (req,res)=>{
+ if (!isAcademicPersonActive(req.user)) return res.status(403).json({message:'账号不可用。'})
+ const account=getMemoryAccount(req.user.id), records=account?.records||{}
+ const items=Object.entries(records).flatMap(([id,card])=>{const t=db.tickets.find(x=>x.id===id);if(!t||!canAccessTicket(req.user,t))return [];const latest=t.timeline?.filter(x=>x.type==='awaiting_confirm').at(-1);const valid=t.resolutionMode==='counselor-direct'&&['awaiting_confirm','completed'].includes(t.status)&&latest?.id===card.eventId;return [{ticketId:id,method:card.method,needsReconciliation:card.needsReconciliation===true,conflicts:card.conflicts||[],context:card.context||[],background:card.background||[],topic:card.topic,finalQuestion:card.finalQuestion,supplements:card.supplements,replies:card.replies,facet:card.facet||null,at:card.at,status:valid?(card.status||'ready'):'inactive',hidden:account.hidden?.includes(id)===true,actions:Array.isArray(card.actions)?card.actions:[],replyPoints:(card.replyPoints||[]).filter(x=>(db.ticketMessages||[]).some(m=>m.id===x.ref?.id&&m.ticketId===id&&m.senderId===req.user.id)),timeline:card.timeline||[],outcome:card.outcome||'辅导员认为已解决'}]});const filtered=items.filter(x=>(!req.query.topic||x.facet===req.query.topic)&&(!req.query.status||x.status===req.query.status)&&(!req.query.q||JSON.stringify([x.finalQuestion,x.context,x.background,x.facet]).includes(String(req.query.q).slice(0,100)))&&(req.query.showHidden!=='false'||!x.hidden)&&(req.query.issues!=='true'||x.status!=='ready'||x.method==='rules'||x.needsReconciliation)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));const limit=Math.min(100,Math.max(1,Number(req.query.limit)||50)),offset=Math.max(0,Number(req.query.offset)||0);res.json({enabled:account?.enabled!==false,total:filtered.length,topics:[...new Set(items.map(x=>x.facet).filter(Boolean))],items:filtered.slice(offset,offset+limit)})
+})
+const memoryRebuildTimes = new Map()
+app.post('/api/tickets/:id/consult-memory/rebuild', requireAuth, requireRole('counselor'), (req,res)=>{const t=db.tickets.find(x=>x.id===req.params.id),account=getMemoryAccount(req.user.id);if(!isAcademicPersonActive(req.user))return res.status(403).json({message:'账号不可用。'});if(!t||!canAccessTicket(req.user,t)||!account?.records?.[t.id])return res.status(404).json({message:'记录不存在或无权查看。'});const event=t.timeline?.filter(x=>x.type==='awaiting_confirm').at(-1);const student=db.users.find(u=>u.id===t.studentId);if(!isConsultationTicket(t)||student?.educationLevel!=='undergraduate'||t.resolutionMode!=='counselor-direct'||!['awaiting_confirm','completed'].includes(t.status)||event?.id!==account.records[t.id].eventId)return res.status(409).json({message:'原诉求已失效，无法重新整理。'});if(account.enabled===false||account.hidden?.includes(t.id))return res.status(409).json({message:'记忆已关闭或隐藏。'});const times=(memoryRebuildTimes.get(req.user.id)||[]).filter(x=>Date.now()-x<60000);if(times.length>=3)return res.status(429).json({message:'请稍后重试。'});times.push(Date.now());memoryRebuildTimes.set(req.user.id,times);queueMemory(t,req.user,event,event.desc||'');save();res.json({status:account.records[t.id].status})})
+app.get('/api/tickets/:id/consult-memory', requireAuth, requireRole('counselor'), (req, res) => {
+  const target = getTicketOr404(req.params.id, res)
+  if (!target) return
+  const student = db.users.find(u => u.id === target.studentId && u.role === 'student')
+  if (!isConsultationTicket(target)) return res.json({enabled:true,applicable:false,level:'none',count:0,items:[]})
+  if (student?.educationLevel !== 'undergraduate') return res.json({ enabled: false, level:'none', items:[], reason:'仅支持已配置为本科生的咨询。' })
+  const account = getMemoryAccount(req.user.id)
+  if (account?.enabled === false) return res.json({enabled:false,level:'none',items:[]})
+  const ranked = eligibleMemories(db,target,req.user)
+  const items = ranked.slice(0, 10).map(x => ({ticketId:x.ticket.id, at:x.at, reference:x.actions}))
+  res.json({enabled:true, applicable:true, level:memoryLevel(ranked.length), count:ranked.length, items})
+})
+app.get('/api/tickets/:id/consult-memory/manage', requireAuth, requireRole('counselor'), (req,res)=>{
+ const target=db.tickets.find(t=>t.id===req.params.id)
+ res.json({items:memoryManagement(db,target,req.user)})
+})
+app.post('/api/tickets/:id/consult-memory/restore', requireAuth, requireRole('counselor'), (req,res)=>{
+ const source=db.tickets.find(t=>t.id===req.body?.sourceId)
+ const account=getMemoryAccount(req.user.id)
+ if(!source || !canAccessTicket(req.user,source) || !account?.records?.[source.id])return res.status(404).json({message:'来源不存在或无权查看。'})
+ account.hidden=(account.hidden||[]).filter(id=>id!==source.id)
+ ;(account.audit ||= []).push({action:'restore',sourceId:source.id,at:nowIso()})
+ save()
+ res.json({ok:true,message:'已恢复来源，是否召回仍按当前状态和事项判断。'})
+})
+app.patch('/api/tickets/:id/consult-memory/settings', requireAuth, requireRole('counselor'), (req,res) => {
+  if (typeof req.body?.enabled !== 'boolean') return res.status(400).json({message:'设置无效。'})
+  editableMemoryAccount(req.user.id).enabled = req.body.enabled
+  save()
+  res.json({enabled:req.body.enabled})
+})
+app.post('/api/tickets/:id/consult-memory/hide', requireAuth, requireRole('counselor'), (req,res) => {
+  const id = req.body?.sourceId
+  const source = db.tickets.find(t => t.id === id)
+  const account = editableMemoryAccount(req.user.id)
+  if (!source || !canAccessTicket(req.user, source) || !account.records?.[id]) return res.status(404).json({message:'参考不存在或无权查看。'})
+  if (!account.hidden.includes(id)) account.hidden.push(id)
+  ;(account.audit ||= []).push({action:'hide', sourceId:id, at:nowIso()})
+  save()
+  res.json({ok:true})
+})
+
+app.post('/api/tickets/:id/consult-memory/apply', requireAuth, requireRole('counselor'), (req,res) => {
+  const id = req.body?.sourceId
+  const target = db.tickets.find(t => t.id === req.params.id)
+  const match = eligibleMemories(db,target,req.user).find(x=>x.ticket.id===id)
+  const account = getMemoryAccount(req.user.id)
+  if (!match) return res.status(409).json({message:'历史参考已变化或不适用于本次咨询，请刷新后重试。'})
+  ;(account.audit ||= []).push({action:'apply', sourceId:id, targetId:req.params.id, at:nowIso()})
+  save()
+  res.json({ok:true, reference:match.actions})
+})
+
 app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (req, res) => {
   const ticket = getTicketOr404(req.params.id, res)
   if (!ticket) return
@@ -1091,6 +1190,12 @@ app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (r
       return res.status(409).json({ message: '当前状态无法录入办结结果。' })
     }
     if (direct && req.body.expectedUpdatedAt !== ticket.updatedAt) return res.status(409).json({ code: 'TICKET_STALE', message: '诉求已更新，请刷新后核对再提交答复结果。' })
+    const wantsMemory = direct && isConsultationTicket(ticket) && db.users.some(u=>u.id===ticket.studentId&&u.educationLevel==='undergraduate') && getMemoryAccount(req.user.id)?.enabled !== false
+    const resolutionSummary = typeof req.body?.resolutionSummary === 'string' ? req.body.resolutionSummary.trim() : ''
+    const student = db.users.find(u => u.id === ticket.studentId && u.role === 'student')
+    if (wantsMemory && (!direct || !isConsultationTicket(ticket) || student?.educationLevel !== 'undergraduate')) return res.status(400).json({message:'仅本科生直接答复支持标记处理参考。'})
+    if (wantsMemory && getMemoryAccount(req.user.id)?.enabled === false) return res.status(409).json({message:'处理参考已关闭，请先开启或取消勾选。'})
+    if (wantsMemory && resolutionSummary.length > 1000) return res.status(400).json({message:'处理说明最多 1000 字。'})
     if (direct && result.length > 2000) return res.status(400).json({ code: 'INVALID_RESOLUTION', message: '直接答复结果不能超过2000字。' })
     if (!result) return res.status(400).json({ message: direct ? '请填写辅导员答复结果。' : '请填写部门的处置结果。' })
     if (direct) ticket.chatCounselorId ||= ticketNotificationCounselor(ticket)
@@ -1106,6 +1211,13 @@ app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (r
         direct ? req.user.name : ticket.departmentIds[0] ? departmentMap[ticket.departmentIds[0]].short : '经办部门',
       ),
     )
+    if (wantsMemory) {
+      const memory = db.consultMemory ||= { byCounselor: {} }
+      const account = memory.byCounselor[req.user.id] ||= { enabled: true, hidden: [], records: {} }
+      const resolutionEvent = ticket.timeline.at(-1)
+      queueMemory(ticket,req.user,resolutionEvent,result)
+      ticket.timeline.push(makeTimelineEvent('counselor_resolved', '辅导员认为已解决', '辅导员已标记处理参考。', req.user.name))
+    }
     addNotification({
       userId: ticket.studentId,
       type: 'reminder',
@@ -1118,7 +1230,8 @@ app.patch('/api/tickets/:id/progress', requireAuth, requireRole('counselor'), (r
     return res.status(400).json({ message: '未知的进展操作。' })
   }
   save()
-  res.json({ ticket: ticketForUser(ticket, req.user), message: '进展已更新。' })
+  const memoryStatus = action === 'resolve' ? (getMemoryAccount(req.user.id)?.enabled===false?'disabled':getMemoryAccount(req.user.id)?.records?.[ticket.id]?.status) : undefined
+  res.json({ ticket: ticketForUser(ticket, req.user), memoryStatus, memoryStored:memoryStatus==='ready', message: memoryStatus === 'pending' ? '已处理，记忆正在后台整理。' : memoryStatus === 'ready' ? '已处理，记忆已整理。' : memoryStatus === 'insufficient' ? '已处理，记录不足以生成参考。' : memoryStatus === 'failed' ? '已处理，记忆整理失败，可重试。' : '进展已更新。' })
 })
 
 app.patch('/api/tickets/:id/urge', requireAuth, requireRole('counselor'), (req, res) => {
@@ -1350,21 +1463,21 @@ app.post('/api/counselor/dorm-check', requireAuth, requireRole('counselor'), (re
 
 app.get('/api/notifications', requireAuth, (req, res) => {
   const items = db.notifications
-    .filter((note) => note.userId === req.user.id)
+    .filter((note) => canReadNotification(req.user, note))
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
   res.json({ notifications: items, unread: items.filter((note) => !note.read).length })
 })
 
 app.post('/api/notifications/read-all', requireAuth, (req, res) => {
   db.notifications.forEach((note) => {
-    if (note.userId === req.user.id) note.read = true
+    if (canReadNotification(req.user, note)) note.read = true
   })
   save()
   res.json({ ok: true })
 })
 
 app.post('/api/notifications/:id/read', requireAuth, (req, res) => {
-  const note = db.notifications.find((item) => item.id === req.params.id && item.userId === req.user.id)
+  const note = db.notifications.find((item) => item.id === req.params.id && canReadNotification(req.user, item))
   if (!note) return res.status(404).json({ message: '消息不存在。' })
   note.read = true
   save()
@@ -1505,8 +1618,7 @@ app.patch('/api/issue-bundles/:id', requireAuth, requireRole('counselor'), (req,
 app.post('/api/issue-bundles/:id/cancel', requireAuth, requireRole('counselor'), (req, res) => {
   const bundle = (db.issueBundles || []).find(item => item.id === req.params.id && item.createdBy === req.user.id)
   if (!bundle) return res.status(404).json({ message: '问题包不存在。' })
-  const allowed = new Set(Array.isArray(req.user.studentIds) ? req.user.studentIds : [])
-  if (bundle.ticketIds.some(id => { const ticket = db.tickets.find(item => item.id === id); return !ticket || !allowed.has(ticket.studentId) })) return res.status(403).json({ message: '工单不存在或不在负责范围。' })
+  if (bundle.ticketIds.some(id => { const ticket = db.tickets.find(item => item.id === id); return !ticket || !canAccessTicket(req.user, ticket) })) return res.status(403).json({ message: '工单不存在或不在负责范围。' })
   if (bundle.status !== 'draft') return res.status(409).json({ message: '只有草稿可以取消。' })
   bundle.status = 'cancelled'
   bundle.version = (bundle.version || 1) + 1
@@ -1596,7 +1708,7 @@ app.post('/api/tickets/:id/reopen', requireAuth, requireRole('student'), (req, r
 app.post('/api/issue-bundles/:bundleId/:ticketId/redispatch', requireAuth, requireRole('counselor'), (req, res) => {
   const bundle = (db.issueBundles || []).find(item => item.id === req.params.bundleId && item.createdBy === req.user.id && item.status === 'dispatched')
   const ticket = db.tickets.find(item => item.id === req.params.ticketId)
-  if (!bundle || !ticket || !Array.isArray(req.user.studentIds) || !req.user.studentIds.includes(ticket.studentId)) return res.status(404).json({ message: '工单不存在或无权访问。' })
+  if (!bundle || !ticket || !canAccessTicket(req.user, ticket)) return res.status(404).json({ message: '工单不存在或无权访问。' })
   const item = bundle.items.find(entry => entry.ticketId === ticket.id)
   if (!item || !['disputed','returned'].includes(item.status) || ticket.status !== 'pending_review') return res.status(409).json({ message: '当前状态不能重新转交。' })
   const at = nowIso(); item.status = 'sent'; item.history.push({ id:crypto.randomUUID(), action:'redispatched', actorId:req.user.id, at })
@@ -1713,6 +1825,7 @@ mountB(app, { db, save, requireAuth, modelFor: trackedFor })
 mountKnowledgeFiles(app, { requireAuth })
 mountConsult(app, { db, save, requireAuth, retrieve })
 mountTicketChat(app, { db, save, requireAuth })
+mountWorkspaceAssistant(app, { db, save, requireAuth, retrieve })
 mountCounselorAssist(app, { db, save, requireAuth, retrieve })
 mountTicketDraft(app, { db, requireAuth })
 mountTrialFeedback(app, {db, save, requireAuth, trialMode})
@@ -1742,3 +1855,9 @@ if (fs.existsSync(distDir)) {
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`智汇中枢 API 已启动：http://127.0.0.1:${PORT}`)
 })
+
+
+
+
+
+

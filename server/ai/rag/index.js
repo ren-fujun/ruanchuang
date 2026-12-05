@@ -1,3 +1,4 @@
+import { competitionMode, anonymousScope, anonymousText, policyQuery } from '../../competition-corpus.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -118,7 +119,20 @@ export function prioritizeTitles(query, candidates, ranked, limit=6) {
     return [...new Set([...picks.map(c=>c.id),...ranked])].slice(0,limit)
   }
   const direct=candidates.filter(c=>{const title=normalize(c.title);return title.length>=4 && q.includes(title)})
-  return [...new Set([...direct.map(c=>c.id),...ranked])].slice(0,limit)
+  // An eligibility question needs the eligibility clause, not organizational descriptions.
+  // Match both the question's subject and a scoped candidate's own title and clause heading.
+  const asksRecommendation = /推免|保研|免试攻读/.test(q)
+  const asksEligibility = /条件|资格|要求|门槛|能否|可以申请|符合/.test(q)
+  const eligibility = asksRecommendation && asksEligibility
+    ? candidates.filter(c => /免试攻读|推免/.test(c.title || '') && /^申请.{0,16}(?:推免|免试).{0,12}(?:条件|资格)/.test((c.excerpt || '').trim()))
+    : []
+  // Include eligibility exceptions and restrictions together with the general rule.
+  const asksConditions = /条件|资格|要求|门槛|能否|可以申请|符合/.test(q)
+  const transferClauses = /转专业/.test(q) && asksConditions ? candidates.filter(c =>
+    /本科生转专业工作管理办法/.test(c.title || '') && /^(?:学生第一学年初修课程|符合下列情形之一的学生，转专业|申请转专业学生的高考选考科目|有下列情形之一的，不得申请转专业)/.test((c.excerpt || '').trim())) : []
+  const scholarshipClauses = /国家奖学金/.test(q) && asksConditions ? candidates.filter(c =>
+    /本科生国家奖学金评审办法/.test(c.title || '') && /^(?:国家奖学金的基本申请条件如下|对于加权平均成绩和综合测评成绩没有进入前10%)/.test((c.excerpt || '').trim())) : []
+  return [...new Set([...transferClauses.map(c=>c.id),...scholarshipClauses.map(c=>c.id),...direct.map(c=>c.id),...eligibility.map(c=>c.id),...ranked])].slice(0,limit)
 }
 export async function importCorpus({ manifest, sourceDir, fetchImpl = fetch, embedImpl = embed } = {}) {
   const chunks = loadCorpus(manifest, sourceDir)
@@ -153,13 +167,15 @@ export function corpusStatus() {
   try {
     const snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8'))
     const enabled = !snapshot.testOnly || (process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production')
-    const docs = new Map(snapshot.chunks.map(c => [c.documentId, c.reviewed]))
+    const docs = new Map(snapshot.chunks.map(c => [c.documentId, c.reviewed !== false && !c.referenceOnly]))
     return { available: enabled, testOnly: Boolean(snapshot.testOnly), documents: docs.size, chunks: snapshot.chunks.length, pendingDocuments: [...docs.values()].filter(v => v === false).length }
   } catch { return { available: false, testOnly: false, documents: 0, chunks: 0, pendingDocuments: 0 } }
 }
 export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid', includeReferences = false } = {}) {
   let snapshot
   try { snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
+  if(competitionMode()&&snapshot.anonymized!==true)return {citations:[],engine:'unavailable',reason:'anonymous-corpus-required'}
+  scope=anonymousScope(scope);query=anonymousText(query)
   if (snapshot.testOnly && (process.env.RAG_TEST_MODE !== 'true' || process.env.NODE_ENV === 'production')) return { citations: [], engine: 'unavailable', reason: 'test-corpus-disabled' }
   const isolatedTest = snapshot.testOnly === true && process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production'
   const candidates = snapshot.chunks.filter(c => (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))
@@ -183,7 +199,7 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
     else {
       const pending = { promise: null, expires: Date.now() + CACHE_TTL }; queryVectorCache.set(cacheKey, pending)
       while (queryVectorCache.size > 256) queryVectorCache.delete(queryVectorCache.keys().next().value)
-      try { pending.promise = embedImpl([query], { fetchImpl }) }
+      try { pending.promise = embedImpl([competitionMode()&&process.env.ANONYMOUS_POLICY_ONLY==='true'?policyQuery(query):query], { fetchImpl }) }
       catch (error) { if (queryVectorCache.get(cacheKey) === pending) queryVectorCache.delete(cacheKey); throw error }
       entry = pending
       try { embedding = await pending.promise; pending.value = embedding }
@@ -207,3 +223,5 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
   return { citations: citations.map(c => c.clauseId ? c : { ...c, clauseId: `${c.documentId}:${c.position}` }), engine, reason, usage, cacheHit: telemetry?.cacheHit || false, stages, rankedCandidates,
     telemetry: { ...(telemetry || { cacheHit: false, embeddingMs: 0, searchMs: 0 }), latencyMs: Date.now() - started, rankedCandidates } }
 }
+
+

@@ -24,3 +24,6 @@ release/
 # Offline credential migration backups may contain legacy secrets.
 *.json.backup-*
 *.migration-tmp
+
+# Local anonymous launcher contains private machine paths
+.local-anonymous-candidate.mjs

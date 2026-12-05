@@ -73,7 +73,7 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHo
     </header>
 
     {!historyOnly && loaded && role === 'student' && level === '' && <p className="b-leave-subtitle">尚未配置学生类型，请联系管理员。</p>}
-    {!historyOnly && loaded && role !== 'student' && <p className="b-leave-subtitle">仅展示分配给你且仍在授权范围内的申请。</p>}
+
     {error && <p role="alert">{error}</p>}
     {!loaded && !error && <p>正在加载…</p>}
     {!historyOnly && role === 'student' && loaded && !options.length && <p>暂无可选审批人，请联系管理员配置对应关系。</p>}

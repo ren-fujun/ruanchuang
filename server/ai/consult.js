@@ -1,3 +1,4 @@
+import { competitionMode, anonymousScope, evidenceSource } from '../competition-corpus.js'
 import { workflowGuidance } from '../b/policy.js'
 import { specificClarification } from '../b/consultation.js'
 import { focusedClaims } from './answer-focus.js'
@@ -13,7 +14,7 @@ import { consultationContext, contextSummary, contextAdvice } from './consult-co
 
 const safe = (value, max = 2000) => typeof value === 'string' ? value.trim().slice(0, max) : ''
 const list = (values, max = 6) => Array.isArray(values) ? values.filter(x => typeof x === 'string').slice(0, max).map(x => safe(x, 300)) : []
-export const publicScope = user => ({ school: user.school || '中南大学', college: user.college || '', grade: user.grade || '' })
+export const publicScope = user => anonymousScope({ school: user.school || '中南大学', college: user.college || '', grade: user.grade || '' })
 const purposePrompt = (id, system) => ({ id, version: 'v8', maxTokens: id === 'consult.grounded' ? 2800 : 1200, temperature: 0.1, build: payload => ({
   system: system + (id === 'consult.understand'
     ? '另输出updateMode:supplement|correct|switch，correct时replaceFactIds仅列出需要替代的已有事实id，switch仅用于学生明确更换事项；goal为学生明确希望获得的帮助。不要把推测当成事实。另输出facts数组，每项为{"quote":"学生原话中的连续片段","sourceTurn":对应轮次整数}。最新更正优先，已被更正的事实不要保留。账号已有学院年级不要重复询问。只有缺失信息会影响当前答复或下一步时才追问，每轮最多一个问题。学生想直接预约时不要强制追问。'
@@ -28,7 +29,7 @@ export function createConsultService({ db, save, retrieve, generate = chatJson }
   const locks = new Set()
   const sessions = () => db.aiConsultations ||= []
   const model = (prompt, payload, traceId, actorId) => callTrackedModel({ db, save, generate, prompt, payload, traceId, actorId })
-  function owned(user, id) { return sessions().find(s => s.id === id && s.userId === user.id) }
+  function owned(user, id) { return sessions().find(s => s.id === id && s.userId === user.id && (!competitionMode() || s.corpusVersion==='minimal-v1-20261205')) }
   function draft(session) {
     const last = session.turns.at(-1)
     if (!last || last.result.action === 'urgent_handoff' || last.result.engine === 'registered-file-catalog') return null
@@ -41,7 +42,7 @@ export function createConsultService({ db, save, retrieve, generate = chatJson }
     let session = sessionId ? owned(user, sessionId) : null
     if (sessionId && !session) throw Object.assign(new Error('会话不存在或无权访问。'), { status: 404 })
     if (!session) {
-      session = { id: crypto.randomUUID(), userId: user.id, scope: publicScope(user), turns: [], createdAt: new Date().toISOString() }
+      session = { id: crypto.randomUUID(), userId: user.id, scope: publicScope(user), corpusVersion:competitionMode()?'minimal-v1-20261205':'original', turns: [], createdAt: new Date().toISOString() }
       sessions().push(session)
     }
     if (session.turns.length >= 12) throw Object.assign(new Error('本轮已达到12次提问，请新建对话。'), { status: 409 })
@@ -116,7 +117,7 @@ export function createConsultService({ db, save, retrieve, generate = chatJson }
           let retrieved
           try { retrieved = await retrieve(query, { scope: session.scope, includeReferences:true }) }
           catch { retrieved = { citations: [], engine: 'unavailable', reason: 'retrieval-unavailable' } }
-          const evidence = (retrieved.citations || []).filter(c => c.id && c.excerpt && /^https:\/\//.test(c.source || '')).slice(0, 6)
+          const evidence = (retrieved.citations || []).filter(c => c.id && c.excerpt && evidenceSource(c)).slice(0, 6)
           result.telemetry.retrieval = { engine: retrieved.engine, reason: retrieved.reason || null, candidates: evidence.length,
             topFiveDocumentIds: evidence.slice(0, 5).map(c => c.documentId).filter(Boolean), topFiveClauseIds: evidence.slice(0, 5).map(c => c.clauseId || `${c.documentId}:${c.position ?? 0}`), rankedCandidates: retrieved.rankedCandidates || [], stages: retrieved.stages || null, cacheHit: Boolean(retrieved.cacheHit), usage: retrieved.usage || null }
           if (evidence.length) {
@@ -215,3 +216,4 @@ export function mountConsult(app, { db, save, requireAuth, retrieve, generate })
     save(); res.json({ ok: true })
   })
 }
+

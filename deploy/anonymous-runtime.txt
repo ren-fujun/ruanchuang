@@ -1,0 +1,9 @@
+Anonymous deployment (policy-only external processing)
+1. Build the five portals and run scripts/ops/package-release.mjs TAG.
+2. Restore vectors: QDRANT_URL=http://127.0.0.1:6333 node scripts/ops/restore-anonymous-vectors.mjs server/anonymous-corpus RUNTIME_RAG_DIR
+3. Start deploy/autodl-private.mjs with the existing protected account configuration and data file.
+Required environment: ANONYMOUS_CORPUS=true, ANONYMOUS_POLICY_ONLY=true, RAG_DATA_DIR=RUNTIME_RAG_DIR, RAG_TEST_MODE=false, QDRANT_URL=http://127.0.0.1:6333.
+ANONYMOUS_RULES_FILE must point to a private file outside the release and Git repository. Do not publish mappings, credentials, business records or original sources.
+Existing original-file downloads are disabled. Counselor private inputs use local fallback in this policy-only profile, because external processing of case histories was not authorized.
+Before switching: back up the original data and process environment; verify the candidate on separate ports and a copied data file. Roll back to the previous process and configuration if activation health checks fail.
+This deployment does not certify a complete anonymous competition submission; existing source history and UI require separate submission review.

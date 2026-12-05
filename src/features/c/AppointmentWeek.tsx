@@ -34,7 +34,7 @@ function timeRange(slot: Slot) {
   return `${campusClock(slot.startsAt)}–${crossesMidnight ? "次日" : ""}${campusClock(slot.endsAt)}`;
 }
 
-export function AppointmentWeek({ slots, selected, onToggle }: { slots: Slot[]; selected: string[]; onToggle: (id: string) => void }) {
+export function AppointmentWeek({ slots, selected, onToggle, readOnly=false }: { slots: Slot[]; selected: string[]; onToggle: (id: string) => void;readOnly?:boolean }) {
   const [chosenWeek, setChosenWeek] = useState<string | null>(null);
   const ordered = [...slots].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const currentWeek = startOfWeek(campusDay(Date.now()));
@@ -50,7 +50,7 @@ export function AppointmentWeek({ slots, selected, onToggle }: { slots: Slot[]; 
   const selectedSlots = selected.flatMap(id => ordered.filter(slot => slot.id === id));
   const owner = selectedSlots[0]?.counselorId;
 
-  return <div className="c-appointment-week">
+  return <div className={"c-appointment-week"+(readOnly?" is-readonly":"")}>
     <div className="c-appointment-week-toolbar">
       <h3 id="appointment-week-dates">{week} 至 {weekEnd}</h3>
       <div className="c-appointment-week-controls" role="group" aria-label="切换课表周次">
@@ -59,7 +59,7 @@ export function AppointmentWeek({ slots, selected, onToggle }: { slots: Slot[]; 
         <button type="button" onClick={() => setChosenWeek(shiftDay(week, 7))}>下一周</button>
       </div>
     </div>
-    <p className="c-appointment-week-hint">按校园时间显示。最多选同一位辅导员的两个窗口，排满后可候补。</p>
+    {!readOnly&&<p className="c-appointment-week-hint">按校园时间显示。最多选同一位辅导员的两个窗口，排满后可候补。</p>}
     <p className="c-appointment-scroll-hint">左右滑动查看整周</p>
     <div key={week} className="c-appointment-scroll" role="region" tabIndex={0} aria-label="一周预约课表，可横向滚动">
       <table className="c-appointment-grid" aria-labelledby="appointment-week-dates">
@@ -74,8 +74,8 @@ export function AppointmentWeek({ slots, selected, onToggle }: { slots: Slot[]; 
             return <td key={day.date}>{entries.length ? entries.map(slot => {
               const chosen = selected.includes(slot.id);
               const available = slot.available && Date.parse(slot.endsAt) > Date.now();
-              const disabled = !available || (!chosen && (selected.length >= 2 || (!!owner && owner !== slot.counselorId)));
-              const status = !available ? "已结束" : slot.full ? "普通时段已满" : "可申请";
+              const disabled = readOnly || !available || (!chosen && (selected.length >= 2 || (!!owner && owner !== slot.counselorId)));
+              const status = !available ? "已结束" : slot.full ? "普通时段已满" : readOnly ? "已开放" : "可申请";
               const signing = slot.quickSigningAvailable ? "可穿插签字" : "签字可候补";
               return <button type="button" key={slot.id} className="c-appointment-slot" disabled={disabled} data-full={slot.full || undefined}
                 aria-pressed={chosen} aria-label={`${day.date} ${timeRange(slot)} ${slot.ownerName} ${status}${available && slot.allowQuickSigning ? ` ${signing}` : ""}`}

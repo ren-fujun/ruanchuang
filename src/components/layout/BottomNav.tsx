@@ -24,7 +24,6 @@ const counselorItems = [
   { to: '/counselor/home', label: '中枢', icon: LayoutDashboard },
   { to: '/counselor/tickets', label: '工单', icon: Inbox, badgeCount: true },
   { to: '/counselor/insights', label: '洞察', icon: ChartNoAxesCombined },
-  { to: '/counselor/profile', label: '我的', icon: UserRound },
 ]
 
 export function BottomNav({ role }: { role: Role }) {

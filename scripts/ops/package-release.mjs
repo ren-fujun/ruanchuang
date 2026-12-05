@@ -59,6 +59,8 @@ await cp('server', path.join(releaseRoot, 'server'), {
   filter: (source) => {
     const relative = path.relative('server', source).replaceAll('\\', '/')
     return !(
+      relative === 'knowledge-source' || relative.startsWith('knowledge-source/') ||
+      relative === 'knowledge-files' || relative.startsWith('knowledge-files/') ||
       relative === 'data' ||
       relative.startsWith('data/') ||
       relative === 'backups' ||

@@ -17,10 +17,28 @@ test('fabricated policy citations never reach the reply draft',async()=>{const f
 
 test('generic applications do not retrieve unrelated policy and urgency overrides model questions',async()=>{for(const description of ['我已经提交申请，希望确认是否需要重交。','宿舍插座起火，有浓烟。']){const f=fixture();f.ticket.description=description;let searches=0;const r=await generateAssist({...f,kind:'reply',retrieve:async()=>{searches++;return {citations:[]}},generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:description}],questions:['verify_policy'],focusQuestions:[{sourceId:'ticket',quote:description,aspect:'materials'}]}})});assert.equal(searches,0);assert.deepEqual(r.claims,[]);if(r.urgent){assert.deepEqual(r.focusQuestions,[]);assert.ok(r.draft.includes('不等待普通办理队列'))}}})
 
-test('latest student clarification drives reply and actionable source-linked guidance',async()=>{const f=fixture();f.db.ticketMessages.push({ticketId:'t',seq:1,senderId:'s',text:'昨天已经提交，现在只想确认是否需要重交。'});const r=await generateAssist({...f,kind:'reply',generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:'希望了解复核申请方式'},{sourceId:'message:1',quote:'昨天已经提交',section:'progress'}],focusQuestions:[{sourceId:'message:1',quote:'是否需要重交',aspect:'result'}]}})});assert.equal(r.currentUnderstanding.latest.sourceId,'message:1');assert.equal(r.currentUnderstanding.verified,false);assert.ok(r.draft.includes('你最新补充：“昨天已经提交'));assert.equal(r.nextActions[0].kind,'clarify');assert.deepEqual(r.nextActions[0].sourceIds,['message:1'])})
+test('latest student clarification drives reply and actionable source-linked guidance',async()=>{const f=fixture();f.db.ticketMessages.push({ticketId:'t',seq:1,senderId:'s',text:'昨天已经提交，现在只想确认是否需要重交。'});const r=await generateAssist({...f,kind:'reply',generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:'希望了解复核申请方式'},{sourceId:'message:1',quote:'昨天已经提交',section:'progress'}],focusQuestions:[{sourceId:'message:1',quote:'是否需要重交',aspect:'result'}]}})});assert.equal(r.currentUnderstanding.latest.sourceId,'message:1');assert.equal(r.currentUnderstanding.verified,false);assert.ok(r.draft.includes('已经提交'));assert.ok(r.draft.includes('重交'));assert.ok(!r.draft.includes('有没有提交'));assert.equal(r.nextActions[0].kind,'clarify');assert.deepEqual(r.nextActions[0].sourceIds,['message:1'])})
 
 test('one source cannot establish a conflict and complete information does not force a goal question',async()=>{const f=fixture();const r=await generateAssist({...f,kind:'reply',generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.ticket.description,section:'conflict'}],questions:[],focusQuestions:[{sourceId:'ticket',quote:f.ticket.description,aspect:'conflict'}]}})});assert.equal(r.currentUnderstanding.needsReconciliation,false);assert.ok(r.summary.every(s=>s.section!=='conflict'));assert.deepEqual(r.focusQuestions,[]);assert.ok(!r.draft.includes('请确认你希望'));assert.ok(!r.draft.includes('前后陈述可能不同'))})
 
 test('known meeting time is not requested again and unavailable policy is explicit',async()=>{const f=fixture();f.ticket.description='周三下午有空，想讨论课程安排。';const r=await generateAssist({...f,kind:'reply',generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.ticket.description}],focusQuestions:[{sourceId:'ticket',quote:f.ticket.description,aspect:'time'}]}})});assert.deepEqual(r.focusQuestions,[]);assert.ok(!r.draft.includes('核对发生和提交时间'));f.ticket.description='其他学院综测复核如何办理？';const missing=await generateAssist({...f,kind:'reply',retrieve:async()=>({citations:[]}),generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.ticket.description}]}})});assert.ok(missing.draft.includes('没有足够的适用政策依据'))})
 
 test('missing policy warning survives a specific clarification question for an unsupported cohort',async()=>{const f=fixture();f.db.users.find(u=>u.id==='s').grade='2026';f.ticket.description='我是2026级，想问综测申请需要哪些材料。';const result=await generateAssist({...f,kind:'reply',retrieve:async()=>({citations:[]}),generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.ticket.description}],focusQuestions:[{sourceId:'ticket',quote:'申请需要哪些材料',aspect:'materials'}]}})});assert.ok(result.draft.includes('没有足够的适用政策依据'));assert.deepEqual(result.claims,[])})
+
+test('normal model summary can paraphrase while retaining a verified source quote',async()=>{
+ const f=fixture();
+ const result=await generateAssist({...f,kind:'summary',generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.ticket.description,text:'学生想了解复核申请的办理方式。'}]}})});
+ assert.equal(result.summary[0].text,'学生想了解复核申请的办理方式。');
+ assert.equal(result.summary[0].quote,f.ticket.description);
+ assert.deepEqual(assistContext(f.db,f.ticket,f.actor).handlingMemory,[]);
+});
+test('personal memory affects context only while source remains valid and visible',()=>{
+ const f=fixture();f.db.users[0].educationLevel='undergraduate';f.ticket.category='学籍教务';f.ticket.title='成绩复核申请咨询';f.ticket.description='希望了解成绩复核申请方式';
+ const old={...f.ticket,id:'old',status:'awaiting_confirm',resolutionMode:'counselor-direct',timeline:[{id:'resolve1',type:'awaiting_confirm'}]};
+ f.db.tickets.push(old);f.db.consultMemory={byCounselor:{c:{enabled:true,hidden:[],records:{old:{eventId:'resolve1',at:'2026',actions:['确认相关材料或提交记录。']}}}}};
+ const initial=assistContext(f.db,f.ticket,f.actor);assert.equal(initial.handlingMemory.length,1);
+ f.db.consultMemory.byCounselor.c.hidden=['old'];const hidden=assistContext(f.db,f.ticket,f.actor);
+ assert.deepEqual(hidden.handlingMemory,[]);assert.notEqual(initial.inputVersion,hidden.inputVersion);
+ f.db.consultMemory.byCounselor.c.hidden=[];delete old.resolutionMode;
+ assert.deepEqual(assistContext(f.db,f.ticket,f.actor).handlingMemory,[]);
+});

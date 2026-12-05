@@ -67,10 +67,11 @@ export function RepairList({ role }: { role: PortalRole }) {
         ),
     ) || [];
   return (
-    <div className={"c-page" + (role === "student" ? " student-repairs" : "")}>
+    <div className={"c-page" + (role === "student" ? " student-repairs" : role === "counselor" ? " counselor-repair-supervision" : "")}>
       <header className={role === "student" ? "student-service-header" : undefined}><h1>{role === "student" && <Wrench size={28} aria-hidden="true"/>}{role === "student" ? "我的报修" : "报修监督"}</h1>{role === "student" && <Link className="student-service-home" to="/student/progress"><ArrowLeft size={18} aria-hidden="true"/>返回进度总览</Link>}</header>
 
-      <Panel title="报修事项">
+      {(role !== "student" || (resource.data?.items.length ?? 0) > 0) && <Panel title="筛选报修">
+        {role === "counselor" && <p className="repair-filter-help">查看所带学生的报修进度，筛出需要协调的事项。</p>}
         {(role!=="student" || (resource.data?.items.length ?? 0)>0) && <div className="c-actions repair-filters">
           <label>
             <span className="repair-filter-label"><Search size={16} aria-hidden="true"/>搜索报修</span>
@@ -108,6 +109,9 @@ export function RepairList({ role }: { role: PortalRole }) {
             </select>
           </label>
         </div>}
+        {role === "counselor" && <div className="repair-filter-summary" aria-live="polite"><span>{resource.loading ? "正在加载报修记录…" : resource.error ? "报修记录加载失败，请在下方重试" : `共 ${resource.data?.items.length ?? 0} 条报修，当前显示 ${data.length} 条`}</span>{(query || filter !== "all") && <button type="button" onClick={() => { setQuery(""); setParams(current => { const next = new URLSearchParams(current); next.delete("status"); return next; }, { replace: true }); }}>重置筛选</button>}</div>}
+      </Panel>}
+      <Panel title="报修记录">
         <LoadState resource={resource}>
           {role === "counselor" && data.length > 0 ? (
             <div className="c-table-wrap">

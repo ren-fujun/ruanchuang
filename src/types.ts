@@ -85,6 +85,7 @@ export interface Ticket {
   status: 'pending_review' | 'assigned' | 'processing' | 'awaiting_confirm' | 'completed'
   studentId: string
   studentName: string
+  chat?: { canRead: boolean; canSend: boolean; reason: string | null }
   college: string
   departmentIds: string[]
   departments: Department[]
@@ -258,6 +259,8 @@ export interface TicketDetailData {
   }
   permissions: {
     canReview: boolean
+    canResolveDirectly: boolean
+    canRememberConsultation: boolean
     canUrge: boolean
     canProgress: boolean
     canConfirm: boolean

@@ -1,3 +1,4 @@
+import { competitionMode } from '../competition-corpus.js'
 /**
  * B 部分 · 校园知识库检索（基础任务 2：调优知识库检索阈值，提升自助答复准确率）
  *
@@ -227,6 +228,7 @@ const keywordBonus = (doc, normalizedText, tokens) => {
  * @returns {{ item: object|null, score: number, tier: 'confident'|'probable'|'none', confidence: number, matchedTerms: string[], related: string[], ambiguous: boolean, threshold: object }}
  */
 export const searchKnowledgeDetailed = (text, options = {}) => {
+  if(competitionMode())return {item:null,score:0,tier:'none',confidence:0,matchedTerms:[],related:[],ambiguous:false,shortQuery:false,threshold:kbConfig()}
   const config = { ...kbConfig(), ...options }
   const normalizedText = normalize(text)
   const baseTokens = tokenize(text)
@@ -318,3 +320,4 @@ export const knowledgeIndexStats = () => ({
 })
 
 export const knowledgeItems = () => knowledgeBase
+

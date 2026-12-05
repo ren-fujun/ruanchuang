@@ -23,8 +23,9 @@ test('real application: automatic counselor, private handoff, chat, appointments
     { id: 'chat-s', role: 'student', counselorIds: ['chat-c'] },
     { id: 'chat-multi', role: 'student', counselorIds: ['chat-c', 'chat-c2'] },
     { id: 'chat-none', role: 'student', counselorIds: [] },
+    { id: 'chat-s2', role: 'student', counselorIds: ['chat-c2'] },
     { id: 'chat-c', role: 'counselor', studentIds: ['chat-s', 'chat-multi'] },
-    { id: 'chat-c2', role: 'counselor', studentIds: ['chat-s', 'chat-multi'] },
+    { id: 'chat-c2', role: 'counselor', studentIds: ['chat-s', 'chat-multi', 'chat-s2'] },
     { id: 'chat-log', role: 'logistics' },
     { id: 'chat-mentor', role: 'mentor' },
     { id: 'chat-academic', role: 'academic' },
@@ -55,6 +56,12 @@ test('real application: automatic counselor, private handoff, chat, appointments
   await launch()
   let student = await login('chat-s'), teacher = await login('chat-c')
   const otherTeacher = await login('chat-c2'), multi = await login('chat-multi'), none = await login('chat-none')
+  const student2 = await login('chat-s2')
+  const own2 = (await request('/tickets', student2, { description: '第二位学生独立的课程咨询诉求', clientRequestId: 'scope-second-student' }, 201)).ticket
+  const secondList = await request('/tickets', otherTeacher)
+  assert.deepEqual(secondList.tickets.map(item => item.id), [own2.id])
+  assert.equal(secondList.counts.all, 1)
+  await request(`/tickets/${own2.id}`, teacher, undefined, 403)
   await request('/ticket-counselors', student, undefined, 404)
   const input = { description: '我想咨询综测复核的具体办理方式', clientRequestId: 'create-chat-request', consultationSessionId: 'source-session', consultationTurn: 1, shareCitationIds: ['policy-cite'] }
   await request('/tickets', student, { ...input, counselorId: 'chat-c2' }, 400)
@@ -69,10 +76,19 @@ test('real application: automatic counselor, private handoff, chat, appointments
   await request('/tickets', student, { ...input, description: '改变后的问题内容' }, 409)
   const teacherDetails = await request(`/tickets/${ticket.id}`, teacher)
   assert.ok(teacherDetails.ticket.consultationSnapshot)
-  const otherDetails = await request(`/tickets/${ticket.id}`, otherTeacher)
-  assert.equal(otherDetails.ticket.consultationSnapshot, undefined); assert.equal(otherDetails.ticket.chat.canRead, false)
+  await request(`/tickets/${ticket.id}`, otherTeacher, undefined, 403)
   assert.equal(JSON.stringify(await request('/tickets', otherTeacher)).includes('ONLY_SHARED_POLICY_REFERENCE'), false)
-  await request(`/tickets/${ticket.id}/messages`, otherTeacher, undefined, 404)
+  assert.equal((await request('/tickets?q=' + ticket.id, otherTeacher)).counts.all, 1)
+  assert.equal((await request('/tickets?q=' + ticket.id, otherTeacher)).tickets.length, 0)
+  assert.equal((await request('/tickets', teacher)).tickets.some(item => item.id === own2.id), false)
+  assert.equal(JSON.stringify(await request('/counselor/dashboard', otherTeacher)).includes(ticket.id), false)
+  await request(`/tickets/${ticket.id}/messages`, otherTeacher, { text: '禁止越权消息', clientMessageId: 'forbidden-scope' }, 403)
+  await request(`/tickets/${ticket.id}/ai-summary`, otherTeacher, {}, 403)
+  await request(`/tickets/${ticket.id}/ai-reply-draft`, otherTeacher, {}, 403)
+  await request(`/tickets/${ticket.id}/review`, otherTeacher, { departmentIds: ['logistics'] }, 403)
+  await request(`/tickets/${ticket.id}/progress`, otherTeacher, { action: 'accept' }, 403, 'PATCH')
+
+  await request(`/tickets/${ticket.id}/messages`, otherTeacher, undefined, 403)
   for (const role of ['log', 'mentor', 'academic']) await request(`/tickets/${ticket.id}/messages`, await login('chat-' + role), undefined, 403)
   for (const [token, reason] of [[multi, 'COUNSELOR_RELATION_AMBIGUOUS'], [none, 'COUNSELOR_UNAVAILABLE']]) {
     const result = await request('/tickets', token, { description: '这是测试辅导员配置异常的诉求' }, 201)
@@ -98,8 +114,8 @@ test('real application: automatic counselor, private handoff, chat, appointments
   // Direct consultation resolution must not require routing to an unrelated department.
   const direct = (await request('/tickets', student, { description: '我的政策咨询已与老师沟通，需要预约核对后确认结果', clientRequestId: 'direct-closure-request' }, 201)).ticket
   assert.equal((await request(`/tickets/${direct.id}`, teacher)).permissions.canResolveDirectly, true)
-  assert.equal((await request(`/tickets/${direct.id}`, otherTeacher)).permissions.canResolveDirectly, false)
-  await request(`/tickets/${direct.id}/progress`, otherTeacher, { action: 'resolve', result: '其他老师不能直接结束', expectedUpdatedAt: direct.updatedAt }, 409, 'PATCH')
+  await request(`/tickets/${direct.id}`, otherTeacher, undefined, 403)
+  await request(`/tickets/${direct.id}/progress`, otherTeacher, { action: 'resolve', result: '其他老师不能直接结束', expectedUpdatedAt: direct.updatedAt }, 403, 'PATCH')
   await request(`/tickets/${direct.id}/progress`, teacher, { action: 'resolve', result: '核对完成', expectedUpdatedAt: 'stale' }, 409, 'PATCH')
   await request(`/tickets/${direct.id}/messages`, student, { text: '老师我想进一步核对', clientMessageId: 'direct-student-msg' }, 201)
   await request(`/tickets/${direct.id}/messages`, teacher, { text: '可以预约后核对具体项目', clientMessageId: 'direct-teacher-msg' }, 201)
@@ -152,4 +168,19 @@ test('real application: automatic counselor, private handoff, chat, appointments
   assert.equal((await request('/tickets', student, input, 201)).ticket.id, ticket.id)
   await request(`/tickets/${ticket.id}/messages`, student, message)
   assert.equal((await request(`/tickets/${ticket.id}/messages`, teacher)).items.length, 1)
+  // Keep the stale teacher roster and historical owner, revoke only the student's relationship.
+  // Restart from the isolated file so real authorization paths see the change.
+  const stopped = once(child, 'exit'); child.kill(); await stopped
+  const revoked = JSON.parse(await readFile(file, 'utf8'))
+  revoked.users.find(user => user.id === 'chat-s').counselorIds = ['chat-c2']
+  await writeFile(file, JSON.stringify(revoked))
+  await launch(); teacher = await login('chat-c')
+  const reassignedTeacher = await login('chat-c2')
+  for (const actor of [teacher, reassignedTeacher]) {
+    await request(`/tickets/${ticket.id}`, actor, undefined, 403)
+    await request(`/tickets/${ticket.id}/messages`, actor, undefined, 403)
+    await request(`/tickets/${ticket.id}/ai-summary`, actor, {}, 403)
+    assert.equal((await request('/tickets', actor)).tickets.some(item => item.id === ticket.id), false)
+    assert.equal(JSON.stringify(await request('/counselor/dashboard', actor)).includes(ticket.id), false)
+  }
 })

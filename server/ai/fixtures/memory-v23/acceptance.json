@@ -1,0 +1,8 @@
+[
+ {"id":"accept-background","question":"我问的是学生证补办材料。已保留原办理凭证。现在该找谁核对？","result":"建议联系负责老师核对办理流程。","facet":"学生证","contains":["学生证","凭证","核对"]},
+ {"id":"accept-denial","question":"奖学金申请我没有提交，目前怎么办？","result":"已收到申请材料，需要核对申请人。","facet":"奖学金","conflict":true,"contains":["没有提交","已收到"]},
+ {"id":"accept-advice","question":"续贷信息需要再填吗？","result":"建议核对续贷通知，之后联系负责老师。","facet":"贷款","contains":["建议核对"]},
+ {"id":"accept-conditional","question":"综测材料的回执不见了，是否必须再交？","result":"如果收件方确认已有记录，则不需要重交；没有记录时先联系负责老师核实，不自动认定申请失效。","facet":"综测","contains":["如果","不需要重交","不自动认定"]},
+ {"id":"accept-corrected","question":"综测加分材料需要什么？","correction":"刚才说错了。我问的是转专业材料是否收到了，已经提交。","result":"建议确认转专业当期通知和材料提交记录。","facet":"转专业","contains":["转专业","已经提交"]},
+ {"id":"accept-current-policy","question":"助学金材料已经提交，是否还要核对？","result":"上学年的金额为3000元，提交日为10月1日。建议查阅当期学院通知。","facet":"助学金","contains":["上学年","3000","10月1日"]}
+]

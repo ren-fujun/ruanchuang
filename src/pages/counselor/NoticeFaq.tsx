@@ -59,7 +59,7 @@ export function NoticeFaq() {
     <div className="page notice-faq-page">
       <header className="notice-faq-heading">
         <h1>通知答疑</h1>
-        <p>把群里的不同问法归并成常见问题，整理一份可以统一回复的草稿。</p>
+        <p>归并常见问题，生成统一答复草稿。</p>
       </header>
 
       <div className="notice-faq-workbench">
@@ -68,7 +68,6 @@ export function NoticeFaq() {
           <div className="notice-faq-field">
             <div className="notice-faq-field-label">
               <label htmlFor="notice-faq-source">通知原文</label>
-              <small>{notice.length} / {noticeLimit}</small>
             </div>
             <textarea id="notice-faq-source" required minLength={noticeMinimum} maxLength={noticeLimit}
               rows={7} value={notice} disabled={action.busy} onChange={event => setNotice(event.target.value)}
@@ -77,15 +76,12 @@ export function NoticeFaq() {
           <div className="notice-faq-field">
             <div className="notice-faq-field-label">
               <label htmlFor="notice-faq-questions">同学们的提问 <small>选填</small></label>
-              <small>{questions.length} / {questionsLimit}</small>
             </div>
             <textarea id="notice-faq-questions" maxLength={questionsLimit} rows={5} value={questions}
               disabled={action.busy} onChange={event => setQuestions(event.target.value)}
               placeholder={'每行一个问题，例如：\n这个通知适用于研究生吗？\n最晚哪天提交？'} />
           </div>
-          <p className="notice-faq-privacy"><ShieldCheck size={16} aria-hidden="true" />
-            请先去掉姓名、学号和手机号。启用模型时，填写的内容会发给已配置的模型服务。
-          </p>
+
           <div className="notice-faq-actions">
             <button className="primary-button" type="submit" disabled={action.busy || input.notice.length < noticeMinimum}>
               <Sparkles size={17} aria-hidden="true" />{action.busy ? '正在整理…' : '生成答疑草稿'}

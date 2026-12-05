@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -35,13 +35,13 @@ import {
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
 import { useToast } from '../../context/ToastContext'
+import { TicketAssist, type Assist } from './TicketAssist'
 import { formatDate, formatDateTime, formatTime, relativeTime } from '../../lib/format'
 import type { Department, TicketDetailData, TimelineEvent } from '../../types'
 import {
   Avatar,
   DeptAvatar,
   EmptyState,
-  ProgressRing,
   RiskBadge,
   Sheet,
   SkeletonPage,
@@ -84,15 +84,20 @@ export function CounselorTicketDetail() {
   const [acceptOpen, setAcceptOpen] = useState(false)
   const [resolveOpen, setResolveOpen] = useState(false)
   const [resolveText, setResolveText] = useState('')
+
   const [noteOpen, setNoteOpen] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [moreOpen, setMoreOpen] = useState(false)
   const [splitOpen, setSplitOpen] = useState(false)
   const [splitItems, setSplitItems] = useState<{ title: string; departmentId: string }[]>([])
   const [actionLoading, setActionLoading] = useState(false)
-  const [aiExpanded, setAiExpanded] = useState(false)
-  const [draftExpanded, setDraftExpanded] = useState(false)
+  const [draftExpanded, setDraftExpanded] = useState(true)
 
+  const assistRef = useRef<{ generate: (kind: 'summary' | 'reply') => void }>(null)
+  const [generated, setGenerated] = useState<{ id: string; item: Assist } | null>(null)
+  const [aiBusy, setAiBusy] = useState(false)
+  const currentAssist = generated && generated.id === id ? generated.item : null
+  const updatedSummary = currentAssist?.summary.filter(item => item.kind !== 'formal-record') || []
   const ticket = data?.ticket
   const departments = deptData?.departments || []
   const timeline = useMemo(
@@ -180,13 +185,16 @@ export function CounselorTicketDetail() {
     }
     setActionLoading(true)
     try {
-      const result = await api.progressTicket(ticket.id, { action: 'resolve', result: resolveText })
-      toast(result.message, 'success')
+      await api.progressTicket(ticket.id, { action: 'resolve', result: resolveText, ...(data.permissions.canResolveDirectly ? { expectedUpdatedAt: ticket.updatedAt } : {}) })
+      toast('处置结果已提交，等待学生确认。', 'success')
       setResolveOpen(false)
       setResolveText('')
+
+
       reload()
     } catch (err: any) {
       toast(err?.message || '录入失败，请稍后再试。', 'error')
+      if (err?.status === 409) reload()
     } finally {
       setActionLoading(false)
     }
@@ -252,7 +260,7 @@ export function CounselorTicketDetail() {
 
   const copyDraft = async () => {
     try {
-      await navigator.clipboard.writeText(ticket.ai.draft)
+      await navigator.clipboard.writeText(currentAssist?.draft || ticket.ai.draft)
       toast('建议话术已复制', 'success')
     } catch {
       toast('复制失败，请长按选择文本', 'error')
@@ -296,7 +304,7 @@ export function CounselorTicketDetail() {
               : <RiskBadge risk={ticket.risk} />}
             <span className={`urgency-badge ${ticket.urgency}`}>{ticket.urgencyLabel}</span>
           </div>
-          <span className="counselor-hero-ai"><Sparkles size={12} />AI 已整理</span>
+          <span className="counselor-hero-ai"><Sparkles size={12} />AI 辅助整理</span>
         </div>
         <h1>{ticket.title}</h1>
         <p className="counselor-hero-status">{statusTitle}</p>
@@ -306,15 +314,12 @@ export function CounselorTicketDetail() {
             <strong>{ticket.studentName}</strong>
             <span>{ticket.college} · 2023 级 · 第 {data.student.historyCount} 次求助</span>
           </div>
-          <button className="student-profile-link" onClick={() => setMoreOpen(true)}>
-            学生上下文
-            <ChevronRight size={13} />
-          </button>
+
         </div>
         <div className="counselor-hero-metrics">
-          <div><span>SLA 剩余</span><strong><SlaCountdown ticket={ticket} compact /></strong></div>
-          <div><span>AI 置信度</span><strong>{Math.round(ticket.ai.confidence * 100)}%</strong></div>
-          <div><span>提交时间</span><strong>{formatDate(ticket.createdAt)} {formatTime(ticket.createdAt)}</strong></div>
+          <div className="metric-deadline"><span><Clock3 size={16} aria-hidden="true"/>办理时限</span><strong><SlaCountdown ticket={ticket} compact /></strong></div>
+          <div><span><Sparkles size={16} aria-hidden="true"/>AI 辅助</span><strong>{currentAssist ? '已整理 · 待核对' : '可生成总结'}</strong></div>
+          <div><span><ClipboardCheck size={16} aria-hidden="true"/>提交时间</span><strong>{formatDate(ticket.createdAt)} {formatTime(ticket.createdAt)}</strong></div>
         </div>
         <div className="counselor-hero-progress">
           {['待审核', '已分派', '协同处理', '待确认', '已归档'].map((label, index) => (
@@ -336,65 +341,10 @@ export function CounselorTicketDetail() {
           </section>
         )}
 
-        <section className="counselor-ai-brief">
-          <div className="brief-head">
-            <div className="brief-title">
-              <span><Sparkles size={15} /></span>
-              <div>
-                <div className="eyebrow">AI ASSESSMENT</div>
-                <h2>AI 研判摘要</h2>
-              </div>
-            </div>
-            <div className="brief-confidence">
-              <ProgressRing value={Math.round(ticket.ai.confidence * 100)} size={48} stroke={4} label={`${Math.round(ticket.ai.confidence * 100)}`} />
-              <span>置信度</span>
-            </div>
-          </div>
-          <p className="brief-summary">{ticket.ai.summary}</p>
-          <div className="brief-risk-line">
-            <ShieldLine risk={ticket.risk} />
-            <span>{ticket.studentFlaggedHighRisk ? '学生主动标记，请尽快联系学生并核实。' : ticket.ai.riskReason}</span>
-          </div>
-          <div className="brief-grid">
-            <div><span>识别类型</span><strong>{ticket.category}</strong></div>
-            <div><span>情绪倾向</span><strong>{ticket.ai.sentiment}</strong></div>
-            <div><span>建议部门</span><strong>{ticket.ai.suggestedDepartments.map((item) => departments.find((d) => d.id === item)?.short || item).join(' / ')}</strong></div>
-            <div><span>紧急等级</span><strong className={`text-${ticket.urgency}`}>{ticket.urgencyLabel}</strong></div>
-          </div>
-          <div className="brief-tags">
-            {ticket.ai.tags.map((tag) => <span key={tag}>#{tag}</span>)}
-            <button onClick={() => setAiExpanded((value) => !value)}>
-              {aiExpanded ? '收起' : '展开全部'}
-              <ChevronDown size={13} className={aiExpanded ? 'rotated' : ''} />
-            </button>
-          </div>
-          {aiExpanded && (
-            <div className="brief-extra">
-              <div><span>风险等级</span><strong>{ticket.riskLabel}</strong></div>
-              <div><span>处理建议</span><strong>{ticket.ai.draft}</strong></div>
-            </div>
-          )}
-        </section>
-
-        {ticket.ai.draft && (
-          <section className="counselor-draft">
-            <button className="draft-toggle" onClick={() => setDraftExpanded((value) => !value)}>
-              <span><MessageSquare size={15} />AI 建议首响话术</span>
-              <ChevronDown size={15} className={draftExpanded ? 'rotated' : ''} />
-            </button>
-            {draftExpanded && (
-              <div className="draft-body">
-                <p>{ticket.ai.draft}</p>
-                <button onClick={copyDraft}><Copy size={13} />复制话术</button>
-              </div>
-            )}
-          </section>
-        )}
-
         <section className="counselor-request-card">
           <div className="counselor-request-head">
             <div>
-              <div className="eyebrow">ORIGINAL REQUEST</div>
+              <div className="eyebrow">学生原文</div>
               <h2>{ticket.title}</h2>
             </div>
             <span className="ticket-id-small">#{ticket.id.slice(-5)}</span>
@@ -417,6 +367,61 @@ export function CounselorTicketDetail() {
             </div>
           )}
         </section>
+
+        <section className="counselor-ai-brief">
+          <div className="brief-head">
+            <div className="brief-title">
+              <span><Sparkles size={15} /></span>
+              <div>
+                <div className="eyebrow">AI ASSESSMENT</div>
+                <h2>AI 诉求总结</h2>
+              </div>
+            </div>
+            <span className="brief-confidence">老师核对后使用</span>
+          </div>
+          {ticket.chat?.canRead && <div className="ticket-assist-buttons" style={{ marginBottom: 16 }}>
+            <button type="button" disabled={aiBusy} onClick={() => assistRef.current?.generate('summary')}>更新摘要</button>
+            <button type="button" disabled={aiBusy || !ticket.chat.canSend} onClick={() => assistRef.current?.generate('reply')}>生成回复草稿</button>
+          </div>}
+          {updatedSummary.length ? updatedSummary.map((item, index) => <p className="brief-summary" key={index}>{item.section === 'conflict' ? '待核实：' : item.section === 'progress' ? '已有进展：' : ''}{item.text}</p>) : <p className="brief-summary">{ticket.ai.summary}</p>}
+          {currentAssist?.memoryInfo && <p className="muted">{currentAssist.memoryInfo.count ? `本次参考了 ${currentAssist.memoryInfo.count} 条本人历史处理记录，仍需核对是否适用。` : '本次按当前诉求正常总结，暂无适用的个人处理参考。'}</p>}
+          {currentAssist && <details className="consult-summary-evidence"><summary>查看总结依据</summary>{currentAssist.summary.map((item,index)=><p key={index}>{item.quote || currentAssist.sources.find(s=>s.id===item.sourceId)?.text || item.text}</p>)}</details>}
+          {currentAssist && <p className="muted">AI 辅助整理，请核对后使用。{currentAssist.engine === 'source-extract-fallback' ? '当前使用原文摘录。' : ''}{currentAssist.truncated ? '仅覆盖部分记录。' : ''}</p>}
+          <div className="brief-risk-line">
+            <ShieldLine risk={ticket.risk} />
+            <span>{ticket.studentFlaggedHighRisk ? '学生主动标记，请尽快联系学生并核实。' : ticket.ai.riskReason}</span>
+          </div>
+          <div className="brief-grid">
+            <div><span>识别类型</span><strong>{ticket.category}</strong></div>
+            <div><span>情绪倾向</span><strong>{ticket.ai.sentiment}</strong></div>
+            <div><span>建议部门</span><strong>{ticket.ai.suggestedDepartments.map((item) => departments.find((d) => d.id === item)?.short || item).join(' / ')}</strong></div>
+            <div><span>紧急等级</span><strong className={`text-${ticket.urgency}`}>{ticket.urgencyLabel}</strong></div>
+          </div>
+          <div className="brief-tags">
+            {ticket.ai.tags.map((tag) => <span key={tag}>#{tag}</span>)}
+
+          </div>
+
+        </section>
+
+        {(currentAssist?.draft || ticket.ai.draft) && (
+          <section className="counselor-draft">
+            <button className="draft-toggle" onClick={() => setDraftExpanded((value) => !value)}>
+              <span><MessageSquare size={15} />{currentAssist?.draft ? 'AI 建议回复' : 'AI 建议首响话术'}</span>
+              <ChevronDown size={15} className={draftExpanded ? 'rotated' : ''} />
+            </button>
+            {draftExpanded && (
+              <div className="draft-body">
+                <p>{currentAssist?.draft || ticket.ai.draft}</p>
+                <button onClick={copyDraft}><Copy size={13} />复制话术</button>
+              </div>
+            )}
+          </section>
+        )}
+
+        <TicketAssist ref={assistRef} onBusy={setAiBusy} onGenerated={item => setGenerated(item ? { id: ticket.id, item } : null)} key={ticket.id} id={ticket.id} studentId={ticket.studentId} canRead={ticket.chat?.canRead === true} canSend={ticket.chat?.canSend === true} reload={reload} />
+
+
 
         <section className="student-context-card">
           <div className="student-context-head">
@@ -545,6 +550,7 @@ export function CounselorTicketDetail() {
               <BellRing size={18} />
             </button>
           )}
+          {data.permissions.canResolveDirectly && <button className="secondary-button" onClick={() => setResolveOpen(true)}>直接答复</button>}
           {ticket.status === 'pending_review' ? (
             <button className="primary-button grow" onClick={openReview}>
               <ClipboardCheck size={17} />
@@ -677,12 +683,12 @@ export function CounselorTicketDetail() {
       <Sheet
         open={resolveOpen}
         onClose={() => setResolveOpen(false)}
-        title="录入处置结果"
+        title={data.permissions.canResolveDirectly ? '辅导员直接答复' : '录入处置结果'}
         eyebrow="RESOLUTION"
         footer={
           <>
             <button className="secondary-button" onClick={() => setResolveOpen(false)}>取消</button>
-            <button className="primary-button" onClick={resolveTicket} disabled={actionLoading}>{actionLoading ? '提交中…' : '完成并通知学生'}</button>
+            <button className="primary-button" onClick={resolveTicket} disabled={actionLoading}>{actionLoading ? '提交中…' : data.permissions.canResolveDirectly ? '提交答复并通知学生' : '完成并通知学生'}</button>
           </>
         }
       >
@@ -691,17 +697,18 @@ export function CounselorTicketDetail() {
             <Sparkles size={14} />
             请填写可被学生理解的处置结果。学生确认后，工单才会正式归档。
           </div>
-          <div className="form-label-row"><label>处置结果</label><span>将同步至学生端</span></div>
+          <div className="form-label-row"><label htmlFor="ticket-resolution">处置结果</label><span>将同步至学生端</span></div>
           <textarea
             className="review-note tall"
-            placeholder="例如：已更换 3 号楼热水回水阀，今晚 22:00 后恢复稳定。若仍有问题可直接联系维修组…"
+            id="ticket-resolution"
+            placeholder={data.permissions.canResolveDirectly ? '填写本次核对结果和学生下一步可采取的行动，日期与资格请以现行通知为准。' : '填写实际处置结果及后续联系途径。'}
             value={resolveText}
             onChange={(event) => setResolveText(event.target.value)}
             maxLength={400}
           />
           <div className="resolve-check">
-            <span><Check size={12} />佐证材料已核验</span>
-            <span><Check size={12} />学生联系方式可见</span>
+            <span><Check size={12} />请核对本次事实后提交</span>
+            <span><Check size={12} />学生是否解决仍待确认</span>
           </div>
         </div>
       </Sheet>
@@ -827,3 +834,6 @@ function ShieldLine({ risk }: { risk: string }) {
     </span>
   )
 }
+
+
+

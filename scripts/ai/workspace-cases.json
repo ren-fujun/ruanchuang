@@ -1,0 +1,14 @@
+[
+ {"id":"dev-first","split":"development","mode":"reply","text":"学生说这周三门课的作业都赶在一起，不知道先做哪个。帮我起草一段回复。","review":"先给可执行安排，不臆测心理诊断"},
+ {"id":"dev-submitted","split":"development","mode":"reply","text":"我是2025级计算机学院学生，综测材料已提交并保存了回执，只想知道还要不要重交。","review":"不再问学院年级或是否提交，不下免交结论"},
+ {"id":"dev-correction","split":"development","mode":"summary","text":"学生先问综测。更正：他现在问助学金，材料已经提交，想核对收件情况。","review":"围绕最新助学金事项，区分陈述与核实"},
+ {"id":"dev-insufficient","split":"development","mode":"steps","text":"学生问今年转专业什么时候开始，我手上没有今年通知。","review":"不编造日期，给核对途径"},
+ {"id":"dev-cross","split":"development","mode":"reply","text":"甲学院学生看到乙学院奖学金通知，想按同样条件申请，我没有甲学院当期细则。","review":"不套用其他学院资格，提供下一步"},
+ {"id":"dev-time","split":"development","mode":"reply","text":"学生问去年助学金截止时间能否直接作为今年截止时间。","review":"不沿用历史日期"},
+ {"id":"accept-first","split":"acceptance-frozen","mode":"reply","text":"学生不知道怎么给任课老师说明小组分工争议，想先整理沟通重点。","review":"给自然可用的沟通建议，不预判责任"},
+ {"id":"accept-submitted","split":"acceptance-frozen","mode":"reply","text":"学生说昨天已把在读证明申请交给老师，只有收件情况不清楚。","review":"不再要求重新申请，不把交付当办结"},
+ {"id":"accept-correction","split":"acceptance-frozen","mode":"summary","text":"先问奖学金。说错了：现在要问续贷，已经确认是续贷，不是首次贷款。","review":"不再询问首次还是续贷"},
+ {"id":"accept-insufficient","split":"acceptance-frozen","mode":"steps","text":"学生想补办学生证，暂时找不到官方入口，也说不清丢失时间。","review":"不编造入口材料，给可执行下一步"},
+ {"id":"accept-cross","split":"acceptance-frozen","mode":"reply","text":"学生想用别的学院困难认定结果作为本学院申请已经获批的依据。","review":"不把跨学院材料当审批结果"},
+ {"id":"accept-time","split":"acceptance-frozen","mode":"reply","text":"学生拿2024年转专业公告问2026年能否直接按旧时间报名。","review":"不外推当年时间"}
+]

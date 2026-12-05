@@ -157,3 +157,63 @@ body.theme-counselor .live-dot { background: #a28ad4; }
 @media (prefers-reduced-motion: reduce) {
   body.theme-counselor :is(.primary-button, .secondary-button, .danger-button, .b-leaves button, .b-collaboration button) { transition: none; }
 }
+
+/* Shared workflow surfaces follow the counselor workspace palette. */
+.role-counselor .counselor-repair-supervision .c-panel,
+.role-counselor .staff-academic-empty { background:#fffdfd; border-color:#e5dfef; box-shadow:0 4px 18px #67528505; }
+.role-counselor .counselor-repair-supervision .repair-filter-label { color:#5c4b74; }
+.role-counselor .counselor-repair-supervision .repair-filter-label svg { color:#80649d; background:#f0eaf8; }
+.role-counselor .counselor-repair-supervision .c-input { border-color:#ded5eb; color:#51465e; }
+.role-counselor .counselor-repair-supervision .repair-empty { background:#f6f2fb; color:#8a7b99; }
+.role-counselor .counselor-repair-supervision .repair-empty svg { color:#a18bb5; }
+.role-counselor .counselor-repair-supervision .repair-empty h3,
+.role-counselor .staff-academic-empty h2 { color:#665178; }
+.role-counselor .staff-academic-empty { color:#9787a4; }
+.role-counselor .staff-academic-empty>svg { color:#a38db6; }
+.role-counselor .staff-academic-empty span { background:#f1ebf7; color:#826c96; }
+.role-counselor .staff-academic-empty>i { background:#f2edf7; }
+.role-counselor .c-appointment-week { background:#f7f3fc; border-color:#e3daed; }
+.role-counselor .c-appointment-week-controls button,
+.role-counselor .c-appointment-selection button { background:#f1eaf8; border-color:#e1d5ed; color:#79618f; }
+.role-counselor .c-appointment-grid thead th { background:#eee7f6; color:#6e5882; }
+.role-counselor .c-appointment-grid tbody th { background:#f8f5fc; color:#8d7b9d; }
+.role-counselor .is-readonly .c-appointment-slot:disabled { background:#eee7f6; border-color:#dcd0e9; color:#6c587e; }
+.role-counselor .c-appointment-slot strong { color:#654d7b; }
+.role-counselor .b-leaves .b-leave-submit,
+.role-counselor .b-leaves .b-date-trigger { background:#88729f; border-color:#88729f; color:#fff; }
+.role-counselor .b-leaves .b-leave-dates,
+.role-counselor .b-leaves .b-assigned-approver,
+.role-counselor .b-leaves .b-leave-empty { background:#f7f3fb; border-color:#e2d8ed; color:#8f7b9f; }
+.role-counselor .b-leaves .b-leave-empty h3,
+.role-counselor .b-leaves .b-leave-empty>svg { color:#8e75a3; }
+
+/* Appointment results share the same purple palette as the weekly view. */
+.role-counselor .c-appointments .c-panel { background:#fffdfd; border-color:#e5dfef; }
+.role-counselor .c-appointments .c-panel>h2 { color:#655176; }
+.role-counselor .c-appointments .student-record-empty { background:#f7f3fb; border-color:#e2d8ed; color:#93829f; }
+.role-counselor .c-appointments .student-record-empty>svg { color:#a38bb6; }
+.role-counselor .c-appointments .student-record-empty h3 { color:#735c85; }
+.role-counselor .c-appointments .c-appointment-entry { background:#fcfaff; border-color:#e5ddef; }
+.role-counselor .c-appointments .c-appointment-entry .c-row { background:transparent; border-color:#e9e1f0; }
+.role-counselor .c-appointments .c-appointment-inbox button,
+.role-counselor .c-appointments .c-appointment-actions button,
+.role-counselor .c-appointments .c-appointment-chat-actions button { background:#f2ecf8; border-color:#dfd3eb; color:#7b6291; }
+.role-counselor .c-appointments .c-appointment-inbox button[aria-pressed=true],
+.role-counselor .c-appointments .c-primary { background:#8b72a3; border-color:#8b72a3; color:#fff; }
+.role-counselor .c-appointments .c-chat-pending { background:#eee6f7; color:#816395; }
+
+.role-counselor .counselor-hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.role-counselor .counselor-hero-metrics>div{padding:15px;border:1px solid #e7deef;border-radius:14px;background:#fffdfcc9;min-width:0}.role-counselor .counselor-hero-metrics>div>span{display:flex;align-items:center;gap:7px;font-size:12px;color:#95819f;margin-bottom:9px}.role-counselor .counselor-hero-metrics>div>strong{display:block;font-size:17px;line-height:1.55;color:#635172}.role-counselor .counselor-hero-metrics .sla-countdown{font-size:17px}.role-counselor .counselor-request-card{border:1px solid #d9cce7;border-left:4px solid #a48bbb;background:#fffcf8;box-shadow:0 5px 20px #76598b0b;padding:24px}.role-counselor .counselor-request-head h2{font-size:21px;line-height:1.55;color:#4c3d5a}.role-counselor .counselor-request-card>p{font-size:16px;line-height:1.95;color:#514759;white-space:pre-wrap}.role-counselor .counselor-request-head .eyebrow{font-size:12px;letter-spacing:1px;color:#987dab;margin-bottom:8px}.role-counselor .counselor-request-meta{display:flex;flex-wrap:wrap;gap:9px 16px;padding-top:15px;border-top:1px solid #eee5f2}.role-counselor .counselor-request-meta span{font-size:13px;color:#9a879f}.role-counselor .counselor-draft{background:linear-gradient(120deg,#eee5f7,#f6f0fb);border:1px solid #d9c8e7;border-radius:16px;box-shadow:0 4px 18px #84639d0d}.role-counselor .counselor-draft .draft-toggle{padding:18px;width:100%}.role-counselor .counselor-draft .draft-toggle>span{font-size:16px;font-weight:700;color:#72578a}.role-counselor .counselor-draft .draft-body{padding:0 20px 20px}.role-counselor .counselor-draft .draft-body p{font-size:16px;line-height:1.95;color:#655171;white-space:pre-wrap}.role-counselor .counselor-draft .draft-body button{font-size:13px;background:#e6d8f1;color:#795b90;padding:9px 14px;border-radius:10px}@media(max-width:600px){.role-counselor .counselor-hero-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.role-counselor .counselor-hero-metrics>div:last-child{grid-column:1/-1}.role-counselor .counselor-request-card{padding:20px}.role-counselor .counselor-request-head h2{font-size:19px}}
+.role-counselor.counselor-workspace .counselor-detail-content .counselor-draft { background:linear-gradient(120deg,#eee5f7,#f6f0fb)!important; border-color:#d9c8e7!important; }
+.role-counselor.counselor-workspace .counselor-detail-content .counselor-request-card { background:#fffcf8!important; border-left:4px solid #a48bbb!important; }
+
+/* Keep suggested wording readable without a heavy highlighted container. */
+.role-counselor.counselor-workspace .counselor-detail-content .counselor-draft { background:#fcfaff!important; border:1px solid #ebe4f1!important; box-shadow:none!important; }
+.role-counselor .counselor-draft .draft-toggle { padding:15px 20px; background:transparent!important; border:0; box-shadow:none; }
+.role-counselor .counselor-draft .draft-toggle>span { font-size:18px; font-weight:600; color:#766483; }
+.role-counselor .counselor-draft .draft-body { padding:0 20px 17px; }
+.role-counselor .counselor-draft .draft-body p { padding:0; margin:0 0 13px; background:transparent!important; border:0; border-radius:0; font-size:18px; line-height:1.85; color:#60526d; }
+.role-counselor .counselor-draft .draft-body button { font-size:13px; padding:8px 12px; background:#f0eaf6; color:#8a759b; }
+
+.role-counselor.counselor-workspace .counselor-action-bar { display:flex; align-items:center; gap:12px; box-sizing:border-box; }
+.role-counselor.counselor-workspace .counselor-action-bar>.primary-button.grow { flex:1 1 0; width:auto; max-width:none; min-width:0; margin-left:0; min-height:46px; }
+.role-counselor.counselor-workspace .counselor-action-bar>.icon-action-button { flex:0 0 44px; }

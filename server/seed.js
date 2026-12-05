@@ -119,10 +119,10 @@ export const knowledgeBase = [
     title: '想预约心理咨询，可以怎么开始？',
     category: '心理支持',
     keywords: ['心理咨询', '预约', '心理', '情绪', '焦虑', '睡不着', '失眠', '压力'],
-    summary: '心理中心提供免费一对一咨询，工作日可直接线上预约。',
+    summary: '心理咨询预约方式请向学校官方渠道或辅导员确认。',
     answer:
-      '心理健康教育中心为在校学生提供免费、保密的个体咨询。可在「浙青心苑」公众号点击「咨询预约」，选择校区与时段；如遇紧急情况，可拨打 24 小时心理援助热线 0571-8820 8125，或直接前往大学生活动中心 204。你不需要准备好所有答案，先来坐坐就好。',
-    steps: ['进入「浙青心苑」公众号', '选择校区与可约时段', '首次咨询提前 10 分钟到场', '所有信息严格保密'],
+      '如需心理咨询，可以联系辅导员或通过学校官方渠道确认当前预约方式。情况紧急时，请立即联系身边可信任的人、学校值班人员或拨打 120。',
+    steps: ['联系辅导员或查看学校官方通知，确认预约方式', '按学校公布的要求预约'],
     departmentId: 'psych',
     updatedAt: '2026-11-01',
     hot: true,
@@ -1147,6 +1147,7 @@ export const notifications = [
   },
 ]
 
+
 const seedAppointments = () => {
   const owner = userProfiles.find(user => user.id === 'cou-chen')
   const day = shiftDay(campusDate(), 1)
@@ -1165,7 +1166,7 @@ const seedAppointments = () => {
 export const seedData = () => ({
   version: 1,
   createdAt: new Date().toISOString(),
-  users: userProfiles.map(user => ({ ...user, demoOnly: true })),
+  users: userProfiles.map(user => ({ ...user, demoOnly: true, ...(user.role === 'student' ? { educationLevel: user.educationLevel || 'undergraduate' } : {}) })),
   departments,
   tickets,
   notifications,

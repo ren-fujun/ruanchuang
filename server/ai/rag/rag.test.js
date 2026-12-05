@@ -104,3 +104,33 @@ test('direct title requests retain matching document despite fused rank',async()
 })
 
 test('overview retrieval includes complementary scoped sections',async()=>{const {prioritizeTitles}=await import('./index.js');const chunks=[{id:'formula',title:'综测计分构成',excerpt:'25%与70%'},{id:'process',title:'综测组织、公示',excerpt:'初步测评'},{id:'appeal',title:'综测组织、公示',excerpt:'公示期'},{id:'materials',title:'证明材料、重复',excerpt:'证明材料'}];assert.deepEqual(prioritizeTitles('综测的细则',chunks,['process']),['formula','process','appeal','materials'])})
+
+
+test('eligibility questions prioritize the relevant scoped clause without affecting other questions', async () => {
+ const {prioritizeTitles}=await import('./index.js')
+ const chunks=[{id:'committee',title:'免试攻读硕士办法',excerpt:'成立推免工作小组，负责组织评选。'}, {id:'conditions',title:'免试攻读硕士办法',excerpt:'申请推免生资格的条件\n（一）必备条件'}, {id:'other',title:'助学金办法',excerpt:'申请推免生资格的条件'}, {id:'outside',title:'免试攻读硕士办法',excerpt:'申请推免生资格的条件',scope:{school:'其他大学'}}]
+ const scoped=chunks.filter(c=>!c.scope || permitted(c,{school:'测试大学'}))
+ assert.equal(prioritizeTitles('保研有哪些资格要求？',scoped,['committee','other'])[0],'conditions')
+ assert.equal(prioritizeTitles('推免工作小组负责什么？',scoped,['committee'])[0],'committee')
+ assert.equal(prioritizeTitles('奖学金申请条件有哪些？',scoped,['other'])[0],'other')
+ assert.equal(prioritizeTitles('推免有哪些申请条件？',scoped.filter(c=>c.id!=='conditions'),['committee'])[0],'committee')
+ assert.ok(!prioritizeTitles('推免有哪些申请条件？',scoped,['committee']).includes('outside'))
+})
+
+
+test('eligibility retrieval keeps important exceptions and restrictions alongside the main rule', async () => {
+ const {prioritizeTitles}=await import('./index.js')
+ const c=[{id:'tr-main',title:'本科生转专业工作管理办法',excerpt:'学生第一学年初修课程无不及格记录，可申请转专业。'}, {id:'tr-exception',title:'本科生转专业工作管理办法',excerpt:'符合下列情形之一的学生，转专业不受接收名额限制。'}, {id:'tr-limit',title:'本科生转专业工作管理办法',excerpt:'有下列情形之一的，不得申请转专业：'}, {id:'award-main',title:'本科生国家奖学金评审办法',excerpt:'国家奖学金的基本申请条件如下：'}, {id:'award-exception',title:'本科生国家奖学金评审办法',excerpt:'对于加权平均成绩和综合测评成绩没有进入前10%，但达到前30%的学生，符合额外条件可申请。'}, {id:'unrelated',title:'其他办法',excerpt:'普通内容'}]
+ assert.deepEqual(prioritizeTitles('转专业需要符合什么条件？',c,['unrelated']).slice(0,3),['tr-main','tr-exception','tr-limit'])
+ assert.deepEqual(prioritizeTitles('国家奖学金资格要求是什么？',c,['unrelated']).slice(0,2),['award-main','award-exception'])
+ assert.equal(prioritizeTitles('国家奖学金什么时候发放？',c,['unrelated'])[0],'unrelated')
+ assert.equal(prioritizeTitles('转专业怎么办理？',c,['unrelated'])[0],'unrelated')
+})
+
+
+test('corpus status counts user-approved reference-only documents as pending substantive verification', async () => {
+ const {corpusStatus}=await import('./index.js'), dir=fs.mkdtempSync(path.join(os.tmpdir(),'rag-status-')), previous=process.env.RAG_DATA_DIR
+ process.env.RAG_DATA_DIR=dir
+ try { fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify({chunks:[{documentId:'policy',reviewedAt:'2026-01-01'},{documentId:'reference',reviewed:true,referenceOnly:true},{documentId:'reference',reviewed:true,referenceOnly:true}]})); const status=corpusStatus(); assert.equal(status.documents,2); assert.equal(status.pendingDocuments,1) }
+ finally { if(previous===undefined) delete process.env.RAG_DATA_DIR; else process.env.RAG_DATA_DIR=previous; fs.rmSync(dir,{recursive:true}) }
+})

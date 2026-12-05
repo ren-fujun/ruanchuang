@@ -46,7 +46,6 @@ export function PortalShell({ role }: { role: PortalRole }) {
         ["insights", "协同洞察", ChartNoAxesColumn],
         ["knowledge", "知识纠错", BookOpen],
         ["dorm-check", "宿舍查寝", House],
-        ["profile", "我的", UserRound],
       ] as const);
   const dock = items.filter(([path]) =>
     student
@@ -86,9 +85,9 @@ export function PortalShell({ role }: { role: PortalRole }) {
           <Link aria-label="消息" to={root + "/messages"}>
             <Bell />
           </Link>
-          <Link aria-label="我的" to={root + "/profile"}>
+          {student && <Link aria-label="我的" to={root + "/profile"}>
             <UserRound />
-          </Link>
+          </Link>}
         </header>
         <div className="c-outlet">
           <Outlet />

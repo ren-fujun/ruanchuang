@@ -14,7 +14,7 @@ export default function portal(id, port) {
       host: "127.0.0.1",
       port,
       strictPort: true,
-      fs: { allow: [repo] },
+      fs: { allow: [repo], deny: ["**/.env", "**/.env.*", "**/.git/**", "**/server/**", "**/docs/**", "**/scripts/**"] },
       proxy: {
         "/api": {
           target: process.env.PORTAL_API_URL || "http://127.0.0.1:8787",
@@ -25,3 +25,4 @@ export default function portal(id, port) {
     build: { outDir: path.join(repo, "dist-portals", id), emptyOutDir: true },
   });
 }
+

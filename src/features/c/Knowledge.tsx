@@ -66,7 +66,7 @@ export function KnowledgeCorrections() {
         }}>
           {([["title", "文件名称"], ["source", "文件来源"], ["department", "责任部门"], ["validUntil", "有效期"]] as const).map(([key, label]) => <label key={key}>{label}<input required maxLength={300} type={key === "validUntil" ? "datetime-local" : "text"} value={imported[key]} onChange={(e) => setImported({ ...imported, [key]: e.target.value })} /></label>)}
           <label>文件正文<textarea required maxLength={20000} value={imported.text} onChange={(e) => setImported({ ...imported, text: e.target.value })} /></label>
-          <p>最多20段，每段最多4000字。当前支持粘贴文本，请勿将虚构示例当作学校规定发布。</p>
+          
           {action.feedback}
           <button className="c-primary" disabled={action.busy || !(Date.parse(imported.validUntil) > Date.now())}>生成待完善草稿</button>
         </form>

@@ -1,0 +1,33 @@
+.ticket-assist { background: #fff; border: 1px solid #dce8dc; border-radius: 18px; padding: 20px; margin: 18px 0; color: #263b30; }
+.ticket-assist header, .ticket-assist-chat-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.ticket-assist h2, .ticket-assist h3 { margin: 0 0 8px; }
+.ticket-assist h2 { font-size: 1.1rem; }.ticket-assist h3 { font-size: .95rem; margin-top: 16px; }
+.ticket-assist p { line-height: 1.6; white-space: pre-wrap; margin: 7px 0; overflow-wrap: anywhere; }
+.ticket-assist small { color: #617668; overflow-wrap: anywhere; }.ticket-assist button { border: 1px solid #93ae98; background: #f5faf5; color: #285538; padding: 8px 12px; border-radius: 9px; cursor: pointer; }.ticket-assist button:disabled { opacity: .5; cursor: not-allowed; }
+.ticket-assist-buttons { display: flex; flex-wrap: wrap; gap: 8px; }.ticket-assist-result, .ticket-assist-chat { margin-top: 16px; border-top: 1px solid #e4ebe4; padding-top: 16px; }.ticket-assist-notice { background: #fff6e2; padding: 10px; border-radius: 8px; }.ticket-assist blockquote { margin: 8px 0; padding: 8px 12px; background: #f5f8f4; border-left: 3px solid #88a78d; }.ticket-assist details { padding: 7px 0; }.ticket-assist summary { cursor: pointer; }.ticket-assist-thread { max-height: 320px; overflow-y: auto; background: #f7faf6; padding: 12px; border-radius: 10px; margin: 8px 0; }.ticket-assist-thread article { padding: 8px; border-bottom: 1px solid #e5ede4; }.ticket-assist form label { display: block; font-weight: 600; margin: 12px 0 6px; }.ticket-assist textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 10px; border: 1px solid #adc0b0; border-radius: 8px; font: inherit; }
+
+.consult-memory { margin: 16px 0; padding: 16px; border: 1px solid #ded9f6; border-radius: 14px; background: #faf9ff; }
+.consult-memory > p { color: #656579; line-height: 1.6; }
+.consult-memory-item { margin-top: 12px; padding: 12px; background: white; border-radius: 10px; }
+.consult-memory-item small { color: #666779; line-height: 1.5; }
+.consult-memory-item ul { padding-left: 20px; line-height: 1.8; }
+.consult-memory-item button + button { margin-left: 10px; }
+.consult-memory-mark { margin-top: 18px; line-height: 1.7; }
+.consult-memory-mark input { margin-right: 8px; }
+
+.consult-memory-suggestions { margin:16px 0; padding:16px; border-radius:14px; background:#f4f1fc; border-left:3px solid #8b70cc; }
+.consult-memory-suggestions h3 { margin:0 0 12px; font-size:15px; }
+.consult-memory-suggestions p { margin:12px 0 5px; line-height:1.65; }
+.consult-memory-suggestions small { display:block; color:#676477; line-height:1.65; overflow-wrap:anywhere; }
+.consult-summary-evidence { margin:12px 0; font-size:13px; color:#656276; line-height:1.7; }
+.consult-summary-evidence summary { cursor:pointer; }
+.consult-summary-evidence p { padding:10px; border-radius:8px; background:#f8f7fb; }
+
+.counselor-detail-page .ticket-assist-buttons button { padding:9px 14px; border:1px solid #cfc4ed; background:#f4f0ff; color:#5f42a6; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; }
+.counselor-detail-page .ticket-assist-buttons button:disabled { opacity:.55; cursor:wait; }
+.counselor-detail-page .ticket-assist { border-color:#e3dcf3; color:#302946; }
+.counselor-detail-page .ticket-assist button { border-color:#d4c8ec; background:#f7f4ff; color:#6347a1; }
+.counselor-detail-page .ticket-assist textarea { border-color:#d6cce9; }
+.counselor-detail-page .ticket-assist textarea:focus { outline:2px solid #b8a3e4; outline-offset:2px; }
+.counselor-detail-page .ticket-assist-thread { background:#faf9fd; }
+@media(max-width:480px) { .consult-memory { padding:12px; } .consult-memory-item { padding:12px; } .consult-memory-item button { margin-top:8px; } }

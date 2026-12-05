@@ -29,6 +29,7 @@ import { formatDate, formatDateTime, formatTime, relativeTime } from '../../lib/
 import type { TicketDetailData, TimelineEvent } from '../../types'
 import { PageHeader } from '../../components/layout/AppShell'
 import { StudentTicketIcon } from './StudentTicketIcon'
+import { TicketConversation } from './TicketConversation'
 import {
   DeptAvatar,
   EmptyState,
@@ -163,7 +164,7 @@ export function StudentTicketDetail() {
         : ticket.status === 'processing'
           ? '部门正在处理，有进展会通知你。'
           : ticket.status === 'awaiting_confirm'
-            ? '请确认问题是否解决。'
+            ? ''
             : ticket.rating
               ? '感谢你的评价。'
               : '工单已归档。'
@@ -191,10 +192,10 @@ export function StudentTicketDetail() {
               <RiskBadge risk={ticket.risk} label={ticket.risk === 'low' ? '常规跟进' : ticket.risk === 'high' ? '优先关注' : '需关注'} />
             </div>
             <h1>{statusTitle}</h1>
-            <p>{statusCaption}</p>
-            <div className="detail-sla-row">
+            {statusCaption&&<p>{statusCaption}</p>}
+            {ticket.status!=='awaiting_confirm'&&<div className="detail-sla-row">
               <SlaCountdown ticket={ticket} />
-            </div>
+            </div>}
           </div>
           <ProgressRing
             value={ticket.progress}
@@ -299,6 +300,8 @@ export function StudentTicketDetail() {
           </section>
         )}
 
+        <TicketConversation key={ticket.id} id={ticket.id} studentId={ticket.studentId} canRead={ticket.chat?.canRead === true} canSend={ticket.chat?.canSend === true} />
+
         <section className="detail-section card timeline-card">
           <div className="card-head">
             <h2>办理动态</h2>
@@ -341,30 +344,24 @@ export function StudentTicketDetail() {
                     <strong>{department.name}</strong>
                     <span>{department.contact}</span>
                   </div>
-                  <a href={`tel:${department.phone.replace(/[^0-9]/g, '')}`} className="contact-call" aria-label={`联系${department.name}`}>
+                  {department.phone && <a href={`tel:${department.phone.replace(/[^0-9]/g, '')}`} className="contact-call" aria-label={`联系${department.name}`}>
                     <Phone size={15} />
-                  </a>
+                  </a>}
                 </div>
               ))}
             </div>
-            <div className="privacy-note">
-              <Zap size={13} />
-              联系方式仅对经办人可见
-            </div>
+
           </section>
         )}
 
-        <footer className="detail-footer">
-          <Sparkles size={13} />
-          AI 辅助整理 · 隐私严格保护
-        </footer>
+
       </div>
 
       {data.permissions.canConfirm && (
         <div className="detail-action-bar">
           <div className="action-bar-copy">
             <strong>问题解决了吗？</strong>
-            <span>确认后将为本次办理评价</span>
+            <span>确认后评价</span>
           </div>
           <button className="primary-button" onClick={() => openRating('confirm')}>确认办结</button>
         </div>
@@ -396,7 +393,7 @@ export function StudentTicketDetail() {
       <section className="c-panel student-detail-followup">
         <h2>继续处理</h2>
         {ticket.status !== 'completed' && <Link className="c-outline" to={'/student/tickets/'+id+'/supplement'}>补充材料</Link>}
-        {['completed','awaiting_confirm'].includes(ticket.status) && <Link className="c-outline" to={'/student/tickets/'+id+'/reopen'}>不满意，申请重新办理</Link>}
+        {['completed','awaiting_confirm'].includes(ticket.status) && <Link className="c-outline" to={'/student/tickets/'+id+'/reopen'}>申请重办</Link>}
       </section>
 
       <Sheet

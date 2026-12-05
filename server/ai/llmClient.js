@@ -1,3 +1,4 @@
+import { anonymousValue, competitionMode, policyPayload } from '../competition-corpus.js'
 /**
  * B 部分 · 大模型调用链路加固（基础任务 1）
  *
@@ -210,7 +211,7 @@ function recordProviderUsage(usage, totals) {
 
 const callOnce = async ({ prompt, payload, temperature, cfg, onDispatch }) => {
   const { apiKey, baseUrl, model, timeoutMs } = cfg
-  const built = prompt.build(payload)
+  const built = prompt.build(anonymousValue(payload))
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   const totals = runtime.providerUsage
@@ -330,6 +331,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     return { ok: false, reason, error: error?.message || '', degraded: true, meta: { latencyMs, accounting: accounting() } }
   }
 
+  if(competitionMode()&&process.env.ANONYMOUS_POLICY_ONLY==='true'){if(prompt?.id!=='consult.grounded')return fail('anonymous-policy-only');payload=policyPayload(payload)}
   if (typeof prompt?.build !== 'function') return fail('bad-prompt')
   if (!apiKey) return fail('no-api-key')
 
@@ -479,3 +481,5 @@ export const resetLlmRuntime = () => {
 }
 
 export const FAULT_MODE_LIST = [...FAULT_MODES]
+
+
