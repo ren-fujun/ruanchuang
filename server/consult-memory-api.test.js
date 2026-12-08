@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -20,7 +21,7 @@ test('safe extraction, matching and levels', () => {
 })
 
 test('isolated API: ownership, reference, hide, disable, reopen and new resolution', {timeout:30000}, async t => {
-  const dir = await mkdtemp('D:/知行桥/运行/consult-memory-test-'), file=path.join(dir,'store.json')
+  const dir = await mkdtemp(path.join(tmpdir(), 'consult-memory-test-')), file=path.join(dir,'store.json')
   let child
   t.after(async()=>{if(child && child.exitCode===null){const done=once(child,'exit');child.kill();await done}await rm(dir,{recursive:true,force:true})})
   const db=seedData()

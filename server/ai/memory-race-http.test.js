@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
@@ -9,7 +10,7 @@ import {createMemoryDemo} from './consult-memory-demo.js'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 async function until(fn){for(let n=0;n<150;n++){if(await fn())return;await sleep(30)}throw Error('timed out')}
 test('delayed provider with real HTTP changes cannot restore invalidated memory',{timeout:25000},async t=>{
- const directory=await fs.mkdtemp('D:/知行桥/运行/memory-race-http-'),file=path.join(directory,'store.json'),{db,target}=createMemoryDemo()
+ const directory=await fs.mkdtemp(path.join(tmpdir(), 'memory-race-http-')),file=path.join(directory,'store.json'),{db,target}=createMemoryDemo()
  for(let n=0;n<4;n++)db.tickets.push({...structuredClone(target),id:'RACE-'+n})
  await fs.writeFile(file,JSON.stringify(db))
  const waiting=[]

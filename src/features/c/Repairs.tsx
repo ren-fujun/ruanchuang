@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 import { ArrowLeft, Plus, Wrench, Search, SlidersHorizontal } from "lucide-react";
 import "./student-repairs.css";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -68,7 +69,15 @@ export function RepairList({ role }: { role: PortalRole }) {
     ) || [];
   return (
     <div className={"c-page" + (role === "student" ? " student-repairs" : role === "counselor" ? " counselor-repair-supervision" : "")}>
-      <header className={role === "student" ? "student-service-header" : undefined}><h1>{role === "student" && <Wrench size={28} aria-hidden="true"/>}{role === "student" ? "我的报修" : "报修监督"}</h1>{role === "student" && <Link className="student-service-home" to="/student/progress"><ArrowLeft size={18} aria-hidden="true"/>返回进度总览</Link>}</header>
+      {role === "student" ? <StudentPageIntro service="repairs" title="我的报修">
+        <p>查看后勤处理进度和维修结果。</p>
+      </StudentPageIntro> : <h1>报修监督</h1>}
+      {role === "student" && (
+        <div className="c-actions">
+          <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
+          <Link className="c-primary" to="/student/repairs/new">提交报修</Link>
+        </div>
+      )}
 
       {(role !== "student" || (resource.data?.items.length ?? 0) > 0) && <Panel title="筛选报修">
         {role === "counselor" && <p className="repair-filter-help">查看所带学生的报修进度，筛出需要协调的事项。</p>}
@@ -212,7 +221,9 @@ export function RepairCreate() {
   }, [campus, meta.data?.locations]);
   return (
     <div className="c-page student-repairs student-repair-create">
-      <header className="student-service-header"><h1>提交报修</h1><Link className="student-service-home" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link></header>
+      <StudentPageIntro service="repairs" title="提交报修">
+        <p>说明故障位置和情况，提交后由后勤处理。</p>
+      </StudentPageIntro>
       <Panel title="故障信息">
         <LoadState resource={meta}>
           <form
@@ -380,7 +391,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
   return (
     <div className="c-page">
       <Link to={"/" + role + "/repairs"}>← 返回报修列表</Link>
-      <h1>报修进度</h1>
+      {role === "student" ? <StudentPageIntro service="repairs" title="报修进度" /> : <h1>报修进度</h1>}
       <LoadState resource={resource}>
         {r && (
           <>

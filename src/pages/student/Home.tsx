@@ -24,10 +24,10 @@ import { useApi } from '../../lib/useApi'
 import type { StudentHomeData } from '../../types'
 
 const services = [
-  { name: '宿舍报修', description: '漏水、照明、门锁', icon: 'repair', to: '/student/repairs/new' },
-  { name: '心理咨询', description: '聊聊困扰，寻求支持', icon: 'support', to: `/student/new?category=${encodeURIComponent('心理支持')}` },
-  { name: '学籍证明', description: '在读证明和学籍材料', icon: 'records', to: `/student/new?category=${encodeURIComponent('学籍教务')}` },
-  { name: '校园网络', description: '连不上网、网络不稳', icon: 'network', to: `/student/new?category=${encodeURIComponent('网络服务')}` },
+  { name: '宿舍报修', description: '漏水、照明、门锁', kind: 'repair', to: '/student/repairs/new' },
+  { name: '心理咨询', description: '聊聊困扰，寻求支持', kind: 'support', to: `/student/new?category=${encodeURIComponent('心理支持')}` },
+  { name: '学籍证明', description: '在读证明和学籍材料', kind: 'records', to: `/student/new?category=${encodeURIComponent('学籍教务')}` },
+  { name: '校园网络', description: '连不上网、网络不稳', kind: 'network', to: `/student/new?category=${encodeURIComponent('网络服务')}` },
 ]
 
 const personalLinks = [
@@ -81,15 +81,14 @@ export function StudentHome() {
             {unread > 0 && <span aria-hidden="true" />}
           </Link>
           <Link className="campus-profile" to="/student/profile" aria-label="个人中心">
-            <Avatar name={user.name} tone={user.avatarTone} size={39} />
+            <Avatar name={user.name} tone={user.avatarTone} size={44} />
           </Link>
         </div>
       </header>
 
       <section className="campus-hero" aria-labelledby="campus-welcome">
-        <img className="campus-hero-photo" src="/student-campus/campus-morning.jpg" alt="" fetchPriority="high" />
         <div className="campus-hero-content">
-          <p className="campus-dateline">{todayLabel()}<span>{greeting()}，{user.name.slice(-2)}</span></p>
+          <p className="campus-dateline"><span>{todayLabel()}</span><span>{greeting()}，{user.name.slice(-2)}</span></p>
           <h1 id="campus-welcome">校园里的大小事，<br />在这里办。</h1>
           <p>报修、请假、约谈，从这里开始。</p>
           <div className="campus-hero-actions">
@@ -99,14 +98,18 @@ export function StudentHome() {
             <Link className="campus-start" to="/student/new"><Plus size={17} aria-hidden="true" /> 发起诉求</Link>
           </div>
         </div>
+        <div className="campus-hero-visual" aria-hidden="true">
+          <img className="campus-hero-photo" src="/student-campus/campus-morning.jpg" alt="" fetchPriority="high" />
+          <img className="campus-hero-art" src="/student-campus/campus-bridge-lavender.webp" alt="" />
+        </div>
       </section>
 
       <section className="campus-section" aria-labelledby="campus-services">
         <h2 id="campus-services">快速发起</h2>
         <div className="campus-service-grid">
-          {services.map(({ name, description, icon, to }) => (
-            <Link className={`campus-service campus-service--${icon}`} key={icon} to={to}>
-              <span className={`campus-service-art campus-service-art--${icon}`} aria-hidden="true" />
+          {services.map(({ name, description, kind, to }) => (
+            <Link className={`campus-service campus-service--${kind}`} key={kind} to={to}>
+              <span className={`campus-service-art campus-service-art--${kind}`} aria-hidden="true" />
               <ArrowUpRight className="campus-service-arrow" size={17} aria-hidden="true" />
               <strong>{name}</strong>
               <span>{description}</span>
@@ -130,8 +133,8 @@ export function StudentHome() {
             <div className="campus-stats-head"><strong>我的诉求</strong><span>近 14 天</span></div>
             <div className="campus-stats">
               <Link to="/student/tickets?filter=active"><strong>{stats.active}</strong><span>办理中</span></Link>
-              <Link to="/student/tickets?filter=awaiting_confirm"><strong>{stats.awaiting}</strong><span>待确认</span></Link>
-              <Link to="/student/tickets?filter=completed"><strong>{stats.completed}</strong><span>已办结</span></Link>
+              <Link to="/student/tickets?filter=awaiting_confirm"><strong>{stats.awaiting}</strong><span className="campus-stat-warning">待确认</span></Link>
+              <Link to="/student/tickets?filter=completed"><strong>{stats.completed}</strong><span className="campus-stat-success">已办结</span></Link>
             </div>
             {stats.awaiting > 0 && <Link className="campus-reminder" to="/student/tickets?filter=awaiting_confirm">
               <ClipboardCheck size={17} aria-hidden="true" /><span>{aiTip}</span><ChevronRight size={14} aria-hidden="true" />

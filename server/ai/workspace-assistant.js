@@ -170,7 +170,23 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
  const schools=[...new Set(roster.map(u=>u.school).filter(Boolean))]
  const school=actor.school || (schools.length===1?schools[0]:undefined)
  const trackingOnly=(/收件|收齐|回执|收没收到|办理进度/.test(facts.text)||(['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&['checklist','short-answer','message-short','next-step'].includes(facts.task)))&&!/资格|申请条件|申请流程|条款|规定原文/.test(facts.text)
- if(retrieve&&!urgent&&!(mode==='reply'&&clauseTopic(facts.text))&&facts.plan.facet&&mode!=='summary'&&facts.task!=='message-draft'&&!facts.plan.crossScope&&!trackingOnly)try{const r=await beforeDeadline(()=>retrieve(policyRetrievalQuestion(facts.text,{topic:facts.policyTopic,facet:facts.plan.facet}),{scope:{school,college:actor.college||undefined,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined},includeReferences:false}),{},deadline);evidence=(r.citations||[]).filter(c=>c.reviewed!==false&&!c.referenceOnly&&(consultationFacet(c.title)||(/智育分|体育分|德美劳素质分|CSP认证加分|四六级、志愿服务等不直接加分|礼仪、新闻、新媒体及CSP/.test(c.title)?'综测':consultationFacet(c.excerpt)))===facts.plan.facet).slice(0,5);retrievalEngine=r.engine}catch{retrievalEngine='unavailable'}
+ const selectionMode = process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED === 'constrained'
+ const useDirectClause = mode === 'reply' && !selectionMode && clauseTopic(facts.text)
+ if (retrieve && !urgent && !useDirectClause && facts.plan.facet && mode !== 'summary' && facts.task !== 'message-draft' && !facts.plan.crossScope && !trackingOnly) {
+  try {
+   const query = policyRetrievalQuestion(facts.text, { topic: facts.policyTopic, facet: facts.plan.facet })
+   const scope = { school, college: actor.college || undefined, grade: facts.ledger.grade?.status === 'reported' ? String(facts.ledger.grade.value).replace(/\D/g, '') : undefined }
+   const r = await beforeDeadline(() => retrieve(query, { scope, includeReferences: false }), {}, deadline)
+   evidence = (r.citations || []).filter(c => {
+    const assessmentTitle = /智育分|体育分|德美劳素质分|计分构成|CSP认证加分|四六级、志愿服务等不直接加分|礼仪、新闻、新媒体及CSP/.test(c.title)
+    const facet = assessmentTitle ? '综测' : consultationFacet(c.title) || consultationFacet(c.excerpt)
+    return c.reviewed !== false && !c.referenceOnly && facet === facts.plan.facet
+   }).slice(0, 5)
+   retrievalEngine = r.engine
+  } catch {
+   retrievalEngine = 'unavailable'
+  }
+ }
  const asksCurrentChange=/(?:今年|本年度|当前)/.test(facts.text)&&/已(?:经)?修改|变更|新版|更新|新规定|新标准/.test(facts.text);
  const thisYear=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Shanghai',year:'numeric'}).format(new Date()));
  const onlyHistoricalVersions=evidence.length>0&&evidence.every(e=>{const y=String(e.title||'').match(/20\d{2}/)?.[0];return y&&Number(y)<thisYear&&(!e.effectiveFrom||new Date(e.effectiveFrom).getFullYear()<thisYear)});
@@ -183,7 +199,7 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
  if(mode==='reply'){
   const route=chooseWorkspaceRoute(facts.text)
   const scope={school,college:actor.college,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined}
-  const clause=retrieve && !facts.plan.crossScope ? await beforeDeadline(()=>counselorClauseAnswer({text:facts.text,scope,retrieve}),{},deadline).catch(()=>null) : null
+  const clause=retrieve && useDirectClause && !facts.plan.crossScope ? await beforeDeadline(()=>counselorClauseAnswer({text:facts.text,scope,retrieve}),{},deadline).catch(()=>null) : null
   if(clause?.text)return {...base,...clause,route:'policy',askedQuestion:null}
   const useAdvice=route.id!=='receipt' && !(route.id==='history'&&memory.items.length) && (!facts.focus || !['receipt','receipt-and-paper','paper-copy'].includes(facts.focus) || route.id!=='general')
   if(useAdvice && (process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='natural'||route.fixed)){
@@ -227,7 +243,7 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
   const safeText=(unknownChannel?'当前适用条款没有指明这个单位是办理渠道。请先查看本次通知的办理入口，或向通知发布方核实，再提交材料。':null)||(facts.ledger?.submitted?.status==='reported'&&facts.ledger.submitted.value===false?'材料尚未提交，先核对本次适用的正式要求和原提交渠道，准备后再提交。可询问：“请问本次适用哪份通知、应通过什么方式提交？”提交之后，再保留提交凭证并按实际情况核对收件。':null)||scenarioFallback(facts)||(audience==='student'&&['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&facts.plan.submitted?'你提到材料已经提交，目前还需要核对接收情况和是否缺项。我会先核对后再反馈；如有需要补充的内容，再按确认后的要求准备。':audience==='student'?'目前缺少适用的当期通知或核实结果，还不能据此确认本次资格、金额或时限。你可以先保留现有资料和问题，我会协助核对负责渠道及当期要求，再告诉你需要准备或确认的具体内容。':fallback);
   return {...base,text:safeText,engine:'source-fallback',reason:checked.reason||'source-changed',notes:[...base.notes,'自然生成暂不可用，已保留基础整理。']}
  }
- if(process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='constrained'){
+ if(selectionMode){
   const sentences=mode==='reply'?[objective.core,objective.next,...(historyHint?[historyHint.text]:[])]:[fallback,'建议核对本次陈述与适用通知，处理结果仍由老师确认。'];
   const visibleEvidence=evidence.slice(0,3).map((e,i)=>({alias:'s'+(i+1),original:e}));
   const policySelection=visibleEvidence.length>0;
@@ -236,10 +252,24 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
   const selectionPayload=policySelection?{question:[policyTopicText(facts.policyTopic),facts.text].filter(Boolean).join('；'),evidence:visibleEvidence.map(e=>({id:e.alias,title:e.original.title,excerpt:e.original.excerpt.slice(0,650)}))}:{current:contextQuery,task:facts.task,known:facts.known,sentences,evidence:[]};
   let response=await callTrackedModel({db,save,actorId:actor.id,traceId,prompt:selectPrompt,callOptions:{deadline},payload:selectionPayload,generate});
 
-  let repairAttempted=false;
-
-
-  const selected=policySelection?[0,1]:response.data?.selected,citationIds=response.data?.citationIds||[];const citationsValid=(!policySelection||Array.isArray(response.data?.citationIds))&&Array.isArray(citationIds)&&citationIds.length<=2&&new Set(citationIds).size===citationIds.length&&citationIds.every(id=>visibleEvidence.some(e=>e.alias===id));const selectedClaims=citationsValid?citationIds.map(id=>{const e=visibleEvidence.find(e=>e.alias===id).original;return {text:e.excerpt.slice(0,650),citationIds:[e.id],support:[{citationId:e.id,quote:e.excerpt.slice(0,650)}],kind:'source-excerpt',sourceTitle:e.title,documentId:e.documentId,clauseId:e.clauseId,scope:e.scope}}):[];
+  const validCitationIds = data => Array.isArray(data?.citationIds) && data.citationIds.length <= 2 &&
+   new Set(data.citationIds).size === data.citationIds.length &&
+   data.citationIds.every(id => visibleEvidence.some(e => e.alias === id))
+  const repairAttempted = policySelection && response.ok && !validCitationIds(response.data)
+  if (repairAttempted) {
+   response = await callTrackedModel({
+    db, save, actorId: actor.id, traceId, prompt: selectPrompt, callOptions: { deadline },
+    payload: { ...selectionPayload, repair: '只返回给定的片段编号，最多选择两个，不重复。' }, generate
+   })
+  }
+  const selected = policySelection ? [0, 1] : response.data?.selected
+  const citationIds = response.data?.citationIds ?? []
+  const citationsValid = policySelection ? validCitationIds(response.data) : Array.isArray(citationIds) && citationIds.length === 0
+  const selectedClaims = citationsValid ? citationIds.map(id => {
+   const e = visibleEvidence.find(candidate => candidate.alias === id).original
+   const quote = e.excerpt.slice(0, 650)
+   return { text: quote, citationIds: [e.id], support: [{ citationId: e.id, quote }], kind: 'source-excerpt', sourceTitle: e.title, documentId: e.documentId, clauseId: e.clauseId, scope: e.scope }
+  }) : []
   const valid=response.ok&&citationsValid&&Array.isArray(selected)&&selected.length>=2&&selected.length<=3&&selected[0]===0&&selected[1]===1&&new Set(selected).size===selected.length&&selected.every(i=>Number.isInteger(i)&&i>=0&&i<sentences.length);
   base.selectionRepair={attempted:repairAttempted,accepted:repairAttempted&&valid};
   const latest=workspaceMemory(db,actor,contextQuery,methodOptions);

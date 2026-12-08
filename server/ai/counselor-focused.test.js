@@ -1,5 +1,31 @@
-import test from'node:test';import assert from'node:assert/strict';import{buildFocusedContext,composeFocusedAnswer}from'./counselor-focused.js';
-const f=(text,states={})=>({text,mode:'reply',ledger:Object.fromEntries(Object.entries(states).map(([k,value])=>[k,{value,status:'reported'}]))});
-test('focused context preserves unknown approval and omits unrelated evidence for receipt',()=>{const p=buildFocusedContext(f('已经提交，接收方确认收到，审核未知',{submitted:true,received:true}),[{id:'x',title:'综测加分规定',excerpt:'公示结束后不受理'}],[]);assert.equal(p.policy.length,0);assert.equal(p.states.approved,null);assert.match(p.summary,/审核结果尚未确认/)})
-test('contradicted approval sentence is removed while useful suggestion remains',()=>{const p=buildFocusedContext(f('材料已签收，审核未知',{received:true}),[],[]);const r=composeFocusedAnswer({text:'审核未通过。可向原接收方询问是否缺项，以及如何查询审核进度。'},p);assert.doesNotMatch(r.text,/审核未通过/);assert.match(r.text,/审核进度/);assert.equal(r.filteredSentences.length,1)})
-test('policy original including alternatives is preserved without paraphrase',()=>{const quote='班级测评小组由班导师、班长、团支书和学生代表或全体学生组成。';const p=buildFocusedContext(f('请解释2024版综测条款：测评小组有哪些人'),[{id:'p',title:'综测组织2024版',excerpt:quote}],[]);const r=composeFocusedAnswer({text:'可对照原文核对成员范围，并保留条款版本。'},p);assert.ok(r.text.includes(quote));assert.equal(r.claims[0].support[0].quote,quote)})
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { counselorClauseAnswer } from './counselor-clause-answer.js'
+import { formalTicketState, protectWorkspaceResult } from './formal-ticket-state.js'
+
+test('a receipt alone cannot establish approval or rejection', () => {
+  const state = formalTicketState({
+    timeline: [{ id: 'receipt', actor: 'test-actor', at: '2026-12-01T09:00:00Z', type: 'receipt', title: '材料签收' }]
+  })
+  const reply = protectWorkspaceResult(
+    { text: '审核未通过。请向接收方核对进度。', engine: 'model', claims: [{ text: '审核未通过' }] },
+    state,
+    '本工单已签收，审核结果是什么？'
+  )
+  assert.equal(state.receiptRef, 'receipt')
+  assert.equal(state.review, 'unknown')
+  assert.doesNotMatch(reply.text, /审核未通过/)
+  assert.match(reply.text, /没有审核结果/)
+  assert.match(reply.text, /核对/)
+  assert.deepEqual(reply.claims, [])
+})
+
+test('a directly reviewed membership rule preserves every option in its source quote', async () => {
+  const quote = '班级测评小组由班导师、班长、团支书和学生代表或全体学生组成。'
+  const reply = await counselorClauseAnswer({
+    text: '请解释2024版综测条款：测评小组有哪些人？',
+    retrieve: async () => ({ citations: [{ id: 'p', title: '综测组织2024版', excerpt: quote, reviewed: true }] })
+  })
+  assert.equal(reply.text, quote)
+  assert.deepEqual(reply.claims[0].support, [{ citationId: 'p', quote }])
+})

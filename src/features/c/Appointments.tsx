@@ -11,6 +11,7 @@ import { request } from "../../lib/api";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppointmentChat, useAppointmentActivity } from "./AppointmentChat";
 import { AppointmentWeek } from "./AppointmentWeek";
+import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 
 type Advice = { category: AppointmentCategory | "unknown"; minutes: number | null; reason: string; engine: "rule" | "model" };
 const categoryNames: Record<AppointmentCategory, string> = { consultation: "普通沟通", signature: "签字或盖章", academic: "学业面谈" };
@@ -137,10 +138,13 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
     setBookingMode("exclusive");
     key.current = operationId();
   }
-  return <div className={"c-page c-appointments"+(student?" student-appointments":"")}>
-    <header className={student?"student-service-header":undefined}><h1>{student && <CalendarDays size={27} aria-hidden="true"/>}{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>{student&&<Link className="student-service-home" to={historyOnly?"/student/progress":"/student/home"}><ArrowLeft size={18} aria-hidden="true"/>{historyOnly?"返回进度总览":"返回首页"}</Link>}</header>
-
-    {!historyOnly && student && <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
+  return <div className={ "c-page c-appointments" + (student ? " student-appointments" : "") }>
+    {student ? <StudentPageIntro service="appointments" title={historyOnly ? "预约沟通进度" : "申请预约"} /> : <h1>{historyOnly ? "预约沟通进度" : "预约与排班"}</h1>}
+    {historyOnly && <div className="c-actions">
+      <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
+      <Link className="c-primary" to="/student/appointments">查看周课表</Link>
+    </div>}
+    {!historyOnly && student && <Panel title="选择预约时段">
       <p>已开放时段有空位即可预约成功，满额自动候补，无需辅导员再次确认。</p>
       <form className="c-form" onSubmit={e => {
         e.preventDefault();

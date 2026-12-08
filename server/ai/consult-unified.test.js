@@ -53,3 +53,24 @@ test('unified consultation gives a relevant follow-up when knowledge is unavaila
  const aid=await service.consult(user,{text:'我能不能保证拿到助学金？'})
  assert.match(aid.answer,/无法保证/)
 })
+test('a direct denial of self-harm does not lock ordinary consultation, including older false alerts', async () => {
+ const options = { db: {}, save() {}, retrieve: async () => ({ citations: [] }), generate: async () => ({ ok: false }) }
+ const service = createConsultService(options)
+ const reply = await service.consult(user, { text: '我没有想自杀，只想问心理咨询怎么预约。' })
+ assert.notEqual(reply.action, 'urgent_handoff')
+ // Simulate an older session misclassified by the keyword-only rule.
+ options.db.aiConsultations[0].turns[0].result.action = 'urgent_handoff'
+ const followUp = await service.consult(user, { sessionId: reply.sessionId, text: '我只是想问预约入口，没有自伤想法。' })
+ assert.notEqual(followUp.action, 'urgent_handoff')
+})
+
+test('a denial does not hide a separate current crisis or clear a genuine earlier urgent turn', async () => {
+ const service = createConsultService({ db: {}, save() {}, retrieve: offline, generate: offline })
+ const urgent = await service.consult(user, { text: '我不想自杀，但我现在想伤害自己。' })
+ assert.equal(urgent.action, 'urgent_handoff')
+ assert.equal(urgent.actionDraft, null)
+ const followUp = await service.consult(user, { sessionId: urgent.sessionId, text: '我只是想问预约入口。' })
+ assert.equal(followUp.action, 'urgent_handoff')
+ const anotherPerson = await service.consult(user, { text: '我没有想自杀，但是室友有自杀计划。' })
+ assert.equal(anotherPerson.action, 'urgent_handoff')
+})

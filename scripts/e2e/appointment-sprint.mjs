@@ -94,12 +94,24 @@ try{
   const completed=(await call(`/appointments/${mixedList[0].id}/complete`,teacher,{version:mixedList[0].version,outcome:'虚构帮扶结果：材料已核对'},200,'PATCH')).item
   assert.equal(completed.status,'completed');checks++
   await call(`/appointments/${mixedList[0].id}/complete`,teacher,{version:mixedList[0].version,outcome:'旧版本重复'},409,'PATCH')
-  const prioritySlot=await open(180,20), priorityItems=[]
-  for(let i=0;i<2;i++)priorityItems.push((await call('/appointments',tokens[i],{slotIds:[prioritySlot.id],topic:'期限优先测试',minutes:20,requestId:crypto.randomUUID()},201)).item)
-  await call(`/appointments/${priorityItems[1].id}/confirm-deadline`,teacher,{version:priorityItems[1].version,deadlineAt:new Date(t+240*60000).toISOString()},200,'PATCH')
-  await call('/appointments/batch',teacher,{slotId:prioritySlot.id})
-  const prioritized=(await call('/appointments',teacher)).items.find(x=>x.id===priorityItems[1].id)
-  assert.equal(prioritized.status,'scheduled');checks++
+  const prioritySlot = await open(180, 20), priorityItems = []
+  for (let i = 0; i < 3; i++) {
+    priorityItems.push((await call('/appointments', tokens[i], {
+      slotIds: [prioritySlot.id], topic: '期限优先测试', minutes: 20, requestId: crypto.randomUUID()
+    }, 201)).item)
+  }
+  assert.deepEqual(priorityItems.map(item => item.status), ['scheduled', 'waitlisted', 'waitlisted'])
+  await call(`/appointments/${priorityItems[2].id}/confirm-deadline`, teacher, {
+    version: priorityItems[2].version, deadlineAt: new Date(t + 240 * 60000).toISOString()
+  }, 200, 'PATCH')
+  await call('/appointments/batch', teacher, { slotId: prioritySlot.id })
+  const bookingsBeforeCancellation = (await call('/appointments', teacher)).items
+  assert.equal(bookingsBeforeCancellation.find(item => item.id === priorityItems[0].id).startsAt, priorityItems[0].startsAt)
+  await call(`/appointments/${priorityItems[0].id}/cancel`, tokens[0], { version: priorityItems[0].version })
+  const bookingsAfterCancellation = (await call('/appointments', teacher)).items
+  assert.equal(bookingsAfterCancellation.find(item => item.id === priorityItems[2].id).status, 'scheduled')
+  assert.equal(bookingsAfterCancellation.find(item => item.id === priorityItems[1].id).status, 'waitlisted')
+  checks += 4
   const shared = await open(420, 10, true)
   const independent = await open(450, 15)
   const submit = async (student, slot, category, minutes, bookingMode, status = 201) => {
@@ -143,7 +155,7 @@ try{
   schedule = await getAppointments()
   assert.equal(schedule.get(replacement.id).status, 'scheduled')
   assert.equal(Date.parse(schedule.get(replacement.id).startsAt), startsAt + 3 * 60000)
-  assert.equal(schedule.get(talk.id).version, talk.version + 1)
+  assert.equal(schedule.get(talk.id).version, talk.version)
   const privateWindow = await open(480, 15, true)
   const privateTalk = await submit(6, privateWindow, 'academic', 10, 'exclusive')
   await call('/appointments/batch', teacher, { slotId: privateWindow.id })

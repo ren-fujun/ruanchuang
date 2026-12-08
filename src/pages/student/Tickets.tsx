@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ClipboardList, MessagesSquare } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ClipboardList } from 'lucide-react'
 import { useApi } from '../../lib/useApi'
 import type { Ticket } from '../../types'
 import { PageHeader } from '../../components/layout/AppShell'
@@ -41,9 +41,8 @@ const changeFilter = (next: string) => {
 
   return (
     <div className="page tickets-page student-tickets-page student-request-list">
-      <header className="student-service-header"><PageHeader title="我的诉求" /><Link className="student-service-home" to="/student/progress">返回进度总览</Link></header>
-
-
+      <PageHeader title="我的诉求" icon={MessagesSquare} />
+      <p><Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link></p>
 
 
       <div className="filter-bar" role="group" aria-label="按办理状态筛选">

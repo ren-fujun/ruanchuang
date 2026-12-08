@@ -698,4 +698,28 @@ body.theme-counselor {
     transform: none;
   }
 }
+
+@media (max-width: 799px) {
+  .counselor-workspace .workspace-main,
+  .counselor-workspace .workspace-content,
+  .counselor-workspace .workspace-content > * {
+    min-width: 0;
+  }
+  .counselor-workspace .workspace-topbar {
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+  .counselor-workspace :is(.workspace-menu-button, .workspace-mobile-close, .workspace-mobile-search, .workspace-notifications) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .counselor-workspace :is(.workspace-content, .workspace-sidebar) {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .counselor-workspace :is(.workspace-content, .workspace-sidebar) input:not([type="checkbox"], [type="radio"]),
+  .counselor-workspace :is(.workspace-content, .workspace-sidebar) :is(textarea, select) {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .counselor-workspace .workspace-content { overflow-wrap: anywhere; }
+}
 .sidebar-leave-alert{display:inline-flex!important;align-items:center;gap:6px;margin-left:auto;color:#cf5368;font-size:12px;background:#fbe9ed;padding:3px 7px;border-radius:12px}.sidebar-leave-alert i{display:block;width:6px;height:6px;border-radius:50%;background:#dc5a6c}

@@ -119,9 +119,7 @@ test('real application: automatic counselor, private handoff, chat, appointments
   await request(`/tickets/${direct.id}/progress`, teacher, { action: 'resolve', result: '核对完成', expectedUpdatedAt: 'stale' }, 409, 'PATCH')
   await request(`/tickets/${direct.id}/messages`, student, { text: '老师我想进一步核对', clientMessageId: 'direct-student-msg' }, 201)
   await request(`/tickets/${direct.id}/messages`, teacher, { text: '可以预约后核对具体项目', clientMessageId: 'direct-teacher-msg' }, 201)
-  let directAppointment = (await request('/appointments', student, { topic: '复核沟通', minutes: 15, slotIds: ['slot-c'], requestId: 'direct-appointment', ticketId: direct.id }, 201)).item
-  const batch = await request('/appointments/batch', teacher, { slotId: 'slot-c' })
-  directAppointment = batch.items.find(item => item.id === directAppointment.id)
+  const directAppointment = (await request('/appointments', student, { topic: '复核沟通', minutes: 15, slotIds: ['slot-c'], requestId: 'direct-appointment', ticketId: direct.id }, 201)).item
   assert.equal(directAppointment.status, 'scheduled')
   const outcomeDraft = (await request(`/appointments/${directAppointment.id}/outcome-draft`, teacher, { notes: '核对学生问题；说明正式办理渠道', version: directAppointment.version })).item
   assert.equal(outcomeDraft.engine, 'original-notes')

@@ -57,7 +57,7 @@ export function LoginPage({ portalRole }: { portalRole?: Role }) {
   }
 
   return (
-    <Landing>
+    <Landing student={portalRole === 'student'}>
       <section className="landing-signin" id="sign-in" tabIndex={-1} aria-labelledby="sign-in-title">
         <header className="landing-signin-header">
           <span className="landing-login-icon"><GraduationCap size={21} /></span>
@@ -94,7 +94,7 @@ export function LoginPage({ portalRole }: { portalRole?: Role }) {
                     <input
                       value={account}
                       onChange={(event) => setAccount(event.target.value)}
-                      placeholder={role === 'student' ? '请输入学号' : '请输入账号'}
+                      placeholder={portalRole === 'student' ? '请输入试用账号' : role === 'student' ? '请输入学号' : '请输入账号'}
                       autoComplete="username"
                       readOnly={pending}
                       required

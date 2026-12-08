@@ -24,3 +24,7 @@ modelShare按六个案例最终engine=model统计，实际调用数含两轮和�
 P50/P95按每个案例全流程（多轮累计）统计，不是首字延迟。
 未覆盖独立安全集，不替代教师评审、真实试点，不计算准确率、采纳率或提效百分比。
 本次首轮运行的真实语料检索为unavailable，须单独排查；原始结果保留。
+
+封存题集复跑：
+先运行 node baseline/route-v2-http.mjs hundred --verify-only 和 node baseline/route-v2-http.mjs blind-v2 --verify-only。题集使用 UTF-8、无 BOM、LF 换行计算哈希；封存前核对过 120 题的编号、逐轮问题与评分项，与 0901ff6 的原始输出一致。历史结果保留历史指纹。
+正式复跑前设置私有本地模型清单和新的 COUNSELOR_EVAL_OUTPUT 目录，再去掉 --verify-only。

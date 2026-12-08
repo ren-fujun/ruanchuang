@@ -1,0 +1,40 @@
+body.theme-counselor,
+body.staff-portal {
+  --workspace-bg: #f7f5ff;
+  --surface: #fff;
+  --surface-muted: #f1edfc;
+  --text: #211b3a;
+  --text-secondary: #746d89;
+  --border: #e9e3f4;
+  --accent: #6c5ce7;
+  --paper-2: #fbfaff;
+  --ink-soft: #4d4765;
+  --muted-2: #9289a6;
+  --line-strong: #d6cdef;
+  --forest-deep: #2e2364;
+  --forest-soft: #eeeafe;
+  --lime: #a78bfa;
+  --lime-soft: #f0ebff;
+  --lime-deep: #7c5cfa;
+  --mint: #65a68f;
+  --mint-soft: #e6f8f2;
+  --blue: #7eb8ea;
+  --blue-soft: #eaf4ff;
+  --lavender: #a78bfa;
+  --radius-lg: 25px;
+  --radius-md: 18px;
+  --radius-sm: 13px;
+  --shadow-card: 0 12px 32px rgb(83 66 160 / 6%);
+  --mark-core: #d6ccff;
+  --staff-hero: linear-gradient(120deg, #eee7ff, #f5f3ff 62%, #eaf4ff);
+  --staff-sidebar: #fdfcff;
+  --staff-field: #fcfbff;
+  --staff-primary: linear-gradient(125deg, #8b78ed, #6c5ce7);
+  --staff-primary-hover: linear-gradient(125deg, #806be5, #6150d7);
+  --staff-primary-shadow: 0 7px 18px #6c5ce723;
+  --staff-nav-fill: #eee9ff;
+  --staff-nav-text: #6250cf;
+  --staff-nav-border: #e1d8ff;
+  --staff-brand-fill: linear-gradient(135deg, #9c8af1, #6c5ce7);
+  background: var(--workspace-bg);
+}

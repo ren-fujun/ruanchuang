@@ -73,7 +73,7 @@ try {
   const starts = Math.ceil((Date.now() + 3600000) / 300000) * 300000
   const slot = (await request('open-window', '/appointments/slots', teacher, { startsAt: new Date(starts).toISOString(), endsAt: new Date(starts + 3600000).toISOString() }, 'POST', 201)).item
   const appointment = (await request('create-appointment', '/appointments', student, { slotIds: [slot.id], topic: '综测办理流程核对', minutes: 15, requestId: 'journey-appointment-request', ticketId: ticket.id }, 'POST', 201)).item
-  const scheduled = (await request('schedule', '/appointments/batch', teacher, { slotId: slot.id })).items.find(a => a.id === appointment.id)
+  const scheduled = (await request('verify-scheduled', '/appointments', student)).items.find(a => a.id === appointment.id)
   assert.equal(scheduled.status, 'scheduled')
   const outcome = (await request('organize-notes', `/appointments/${appointment.id}/outcome-draft`, teacher, { version: scheduled.version, notes: '核对学生描述的问题；说明正式办理渠道与人工核实边界' })).item
   report.outcome = { engine: outcome.engine, draft: outcome.draft }

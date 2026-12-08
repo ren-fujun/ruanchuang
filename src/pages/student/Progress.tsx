@@ -1,4 +1,5 @@
 import { CalendarDays, ChevronRight, ClipboardCheck, GraduationCap, MessageSquareText, Wrench } from "lucide-react";
+import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 import { Link } from "react-router-dom";
 import { leaveStatusLabels, type LeaveRecord } from "../../features/b/Leaves";
 import type { AcademicCase, Appointment } from "../../features/c/api";
@@ -76,14 +77,14 @@ export function StudentProgress() {
 
   const cards = [
     {
-      name: "后勤报修", icon: Wrench, tone: "mint",
+      name: "后勤报修", icon: Wrench, tone: "peach",
       to: repairsToConfirm.length ? "/student/repairs?status=awaiting_feedback" : "/student/repairs",
       summary: summaryState(repairs, repairsToConfirm.length ? `${repairsToConfirm.length} 项待确认`
         : repairsInProgress ? `${repairsInProgress} 项正在处理`
         : repairItems.length ? `${repairItems.length} 条报修记录` : "暂无报修记录"),
     },
     {
-      name: "请假审批", icon: ClipboardCheck, tone: "peach", to: "/student/progress/leaves",
+      name: "请假审批", icon: ClipboardCheck, tone: "butter", to: "/student/progress/leaves",
       summary: summaryState(leaves, waitingLeaves ? `${waitingLeaves} 项待审批`
         : newestLeave ? `最近一条 · ${leaveStatusLabels[newestLeave.status]}` : "暂无请假记录"),
     },
@@ -110,7 +111,9 @@ export function StudentProgress() {
 
   return (
     <div className="c-page student-progress">
-      <header className="student-service-header"><h1>我的进度</h1></header>
+      <StudentPageIntro service="progress" title="我的进度">
+        <p>按事项查看办理记录，待你处理的会优先显示。</p>
+      </StudentPageIntro>
       {actions.length > 0 && (
         <section className="student-progress-attention" aria-labelledby="progress-attention">
           <h2 id="progress-attention">需要你处理 <span>{pendingTotal}</span></h2>

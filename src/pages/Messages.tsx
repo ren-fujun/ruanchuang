@@ -143,6 +143,7 @@ export function MessagesPage() {
     <div className={`page messages-page${isStudent ? ' student-personal-page student-personal-messages' : ''}`}>
       <PageHeader
         title="消息"
+        icon={isStudent ? Bell : undefined}
         right={
           <button className="text-button subtle" onClick={markAll} disabled={!unread}>
             <CheckCheck size={15} />
@@ -180,7 +181,9 @@ export function MessagesPage() {
         />
       ) : notifications.length === 0 ? (
         <EmptyState
-          icon={<Inbox size={24} />}
+          icon={isStudent
+            ? <img className="student-empty-art" src="/student-campus/inbox.webp" alt="" />
+            : <Inbox size={24} />}
           title={filter === 'unread' ? '没有未读消息' : '这里还很安静'}
           body="工单有进展时，消息会出现在这里。"
         />

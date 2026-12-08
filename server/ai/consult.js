@@ -12,6 +12,21 @@ import { supportedClaims } from './evidence.js'
 import { callTrackedModel } from './model-usage.js'
 import { consultationContext, contextSummary, contextAdvice } from './consult-context.js'
 
+// Match a direct denial of intent, without removing the rest of the message or
+// downplaying a current incident mentioned in the same turn.
+const selfHarmTerm = '(?:自杀|自残|自伤|轻生|伤害自己|结束(?:自己)?生命|跳楼)'
+const deniedSelfHarm = new RegExp([
+  '(?:没有|没|并无|从未)(?:想(?:要)?|打算|准备|计划|考虑(?:过)?)' + selfHarmTerm,
+  '(?:没有|并无)(?:任何)?' + selfHarmTerm + '(?:的)?(?:想法|念头|意图|计划)',
+  '(?<!不是|并非|装作|假装)(?:并不|目前不|现在不|不)(?:想|会|打算)' + selfHarmTerm,
+].join('|'), 'g')
+function consultationRisk(text) {
+  const assessed = text.normalize('NFKC').replace(deniedSelfHarm, ' ')
+  const risk = scanRisk({ text: assessed })
+  const explicitDanger = /正在.*(?:着火|被困)|跳楼|持刀|(?:想|要|打算|准备|计划|正在|已经).{0,5}(?:伤害自己|自伤)/.test(assessed)
+  return { level: risk.level, urgent: risk.level === 'high' || risk.label === 'high' || explicitDanger }
+}
+
 const safe = (value, max = 2000) => typeof value === 'string' ? value.trim().slice(0, max) : ''
 const list = (values, max = 6) => Array.isArray(values) ? values.filter(x => typeof x === 'string').slice(0, max).map(x => safe(x, 300)) : []
 export const publicScope = user => anonymousScope({ school: user.school || '中南大学', college: user.college || '', grade: user.grade || '' })
@@ -55,10 +70,10 @@ export function createConsultService({ db, save, retrieve, generate = chatJson }
       const previousTexts = session.turns.filter((_, i) => i + 1 >= (session.context?.activeSinceTurn || 1)).map(turn => turn.text)
       const fileMatches = suggestedKnowledgeFiles(user, text, previousTexts)
       result.downloadableFiles = []
-      const risk = scanRisk({ text })
+      const risk = consultationRisk(text)
       const priorWorkflow = session.turns.at(-1)?.result.workflow
       const workflow = workflowGuidance(text,user,priorWorkflow?.topic,priorWorkflow?.stage)
-      if (risk.level === 'high' || risk.label === 'high' || session.turns.some(t => t.result.action === 'urgent_handoff') || /正在.*(着火|被困)|跳楼|持刀/.test(text)) {
+      if (risk.urgent || session.turns.some(t => t.result.action === 'urgent_handoff' && consultationRisk(t.text).urgent)) {
         result.action = 'urgent_handoff'
         result.engine = 'safety-rule'
         result.answer = '你描述的情况需要人工优先关注。请先确保自身安全，联系现场应急人员或学校确认的紧急支持渠道，不要等待普通预约。'

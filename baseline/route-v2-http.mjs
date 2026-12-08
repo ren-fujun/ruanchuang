@@ -10,6 +10,17 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 const split=process.argv[2]
 if (!['hundred','blind-v2'].includes(split)) throw Error('Unknown split')
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''))
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const caseFile = path.join(root, 'baseline/cases', 'freeze-' + split + '.json')
+const caseText = fs.readFileSync(caseFile, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+const caseHash = sha(caseText)
+const seals = read(path.join(root, 'baseline/cases/route-v2-seals.json'))
+if (caseHash !== seals[split]) throw Error('Case seal mismatch: ' + split)
+const cases = JSON.parse(caseText)
+if (process.argv.includes('--verify-only')) {
+  console.log(JSON.stringify({ split, n: cases.length, caseHash }))
+  process.exit(0)
+}
 const m=read(process.env.COUNSELOR_LOCAL_MODEL_MANIFEST)
 const url=new URL(m.baseUrl)
 if(url.hostname!=='127.0.0.1') throw Error('Expected loopback model')
@@ -25,12 +36,6 @@ const {retrieve}=await import('../server/ai/rag/index.js')
 const dir=process.env.COUNSELOR_EVAL_OUTPUT || path.join(root,'baseline/candidate-data/route-v2')
 fs.mkdirSync(dir,{recursive:true})
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
-const bytes=fs.readFileSync(path.join(root,'baseline/cases/freeze-'+split+'.json'))
-const sha=b=>crypto.createHash('sha256').update(b).digest('hex')
-const fixed=read(path.join(root,'baseline/candidate-data/summary.json'))
-const seals=read(path.join(root,'baseline/cases/route-v2-seals.json'))
-if(sha(bytes)!==seals[split])throw Error('Case seal mismatch')
-const cases=JSON.parse(bytes.toString().replace(/^\uFEFF/,''))
 const file=path.join(dir,split+'.jsonl')
 const fd=fs.openSync(file,'wx')
 try{
@@ -58,7 +63,7 @@ try{
 }finally{fs.closeSync(fd)}
 const rows=fs.readFileSync(file,'utf8').trim().split('\n').map(JSON.parse)
 const times=rows.map(r=>r.latencyMs).sort((a,b)=>a-b)
-const summary={split,n:rows.length,code:git('rev-parse','HEAD'),model:m.alias,caseHash:sha(bytes),rawHash:sha(fs.readFileSync(file)),indexHash:sha(fs.readFileSync(path.join(root,'server/anonymous-corpus/index.json'))),modelOutputs:rows.filter(r=>r.turns.at(-1)?.answer?.engine==='model').length,p50Ms:times[Math.ceil(.5*times.length)-1],p95Ms:times[Math.ceil(.95*times.length)-1]}
+const summary={split,n:rows.length,code:git('rev-parse','HEAD'),model:m.alias,caseHash,rawHash:sha(fs.readFileSync(file)),indexHash:sha(fs.readFileSync(path.join(root,'server/anonymous-corpus/index.json'))),modelOutputs:rows.filter(r=>r.turns.at(-1)?.answer?.engine==='model').length,p50Ms:times[Math.ceil(.5*times.length)-1],p95Ms:times[Math.ceil(.95*times.length)-1]}
 fs.writeFileSync(path.join(dir,split+'.json'),JSON.stringify(summary,null,2)+'\n',{flag:'wx'})
 console.log(summary)
 

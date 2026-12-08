@@ -75,6 +75,13 @@ async function swipeTimetable(page) {
 
 const folder = await mkdtemp(path.join(tmpdir(), 'zhixing-student-android-'))
 const dataFile = path.join(folder, 'store.json')
+const demoPassword = 'Zhixing-demo-2026!'
+const staffPortals = [
+  { role: 'academic', login: '登录', heading: '教务处 · 名单批次', section: '正式结果回写' },
+  { role: 'logistics', login: '进入后勤维修台', heading: '后勤维修工作台', section: '异议与监督' },
+  { role: 'mentor', login: '登录', heading: '学业跟进', section: '请假审批' },
+]
+const staffPreviews = []
 let child, frontend, counselorFrontend, browser
 try {
   const fixture = bTrialFixture()
@@ -99,6 +106,12 @@ try {
   counselorFrontend = await preview({ configFile: 'apps/counselor/vite.config.mjs', preview: { port: await freePort(), strictPort: true } })
   const origin = `http://127.0.0.1:${frontend.httpServer.address().port}`
   const counselorOrigin = `http://127.0.0.1:${counselorFrontend.httpServer.address().port}`
+  for (const portal of staffPortals) {
+    staffPreviews.push(await preview({
+      configFile: 'apps/' + portal.role + '/vite.config.mjs',
+      preview: { port: await freePort(), strictPort: true },
+    }))
+  }
   browser = await chromium.launch({ channel: 'msedge', headless: true })
 
   for (const [index, name] of ['Galaxy S8', 'Pixel 7'].entries()) {
@@ -117,7 +130,7 @@ try {
     try {
       await page.goto(origin)
       await page.getByLabel('账号', { exact: true }).fill('20230118')
-      await page.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
+      await page.getByLabel('密码', { exact: true }).fill(demoPassword)
       await page.getByRole('button', { name: '登录', exact: true }).tap()
       await page.getByRole('heading', { name: /校园里的大小事/ }).waitFor()
       const viewport = await page.locator('meta[name="viewport"]').getAttribute('content')
@@ -140,7 +153,7 @@ try {
       await duration.fill('15')
       assert.equal(await duration.inputValue(), '15')
       await page.getByRole('button', { name: /提交申请/ }).tap()
-      await page.getByText('申请已提交，等待辅导员排班', { exact: true }).waitFor()
+      await page.getByText('已提交：有空位自动预约，满额进入候补，请查看下方结果', { exact: true }).waitFor()
       await assertMobileLayout(page, device.viewport.width)
 
       await page.getByRole('link', { name: '首页', exact: true }).tap()
@@ -164,7 +177,7 @@ try {
       counselor.setDefaultTimeout(8000)
       await counselor.goto(counselorOrigin)
       await counselor.getByLabel('账号', { exact: true }).fill('chenyuan')
-      await counselor.getByLabel('密码', { exact: true }).fill('Zhixing-demo-2026!')
+      await counselor.getByLabel('密码', { exact: true }).fill(demoPassword)
       await counselor.getByRole('button', { name: '登录', exact: true }).tap()
       await counselor.getByRole('heading', { name: '工作概览', exact: true }).waitFor()
       const counselorViewport = await counselor.locator('meta[name="viewport"]').getAttribute('content')
@@ -174,7 +187,7 @@ try {
       await mobileCounselor()
       await counselor.getByRole('button', { name: '打开导航' }).tap()
       await counselor.getByRole('navigation', { name: '辅导员主导航' })
-        .getByRole('link', { name: '预约与排班', exact: true }).tap()
+        .locator('a[href="/counselor/appointments"]').tap()
       await counselor.getByRole('heading', { name: '预约与排班', exact: true }).waitFor()
       await mobileCounselor()
       for (const [target, root, role] of [[page, origin, 'student'], [counselor, counselorOrigin, 'counselor']]) {
@@ -188,7 +201,7 @@ try {
       const counselorAuth = await auth(counselor)
       const record = (await (await page.request.get(api + '/api/appointments', { headers: studentAuth })).json())
         .items.find(item => item.slotId === 'android-duration-' + index)
-      assert(record, 'Submitted appointment is available for chat')
+      assert.equal(record?.status, 'scheduled', 'The submitted appointment is scheduled and available for chat')
       const messagePath = api + '/api/appointments/' + record.id + '/messages'
       const sendChat = async (target, headers, text) => {
         const response = await target.request.post(messagePath, { headers, data: { text, requestId: crypto.randomUUID() } })
@@ -234,14 +247,44 @@ try {
       await counselor.locator('.message-item').filter({ hasText: '学生主动标记高危' }).first().tap()
       await counselor.getByText('高危（学生主动标记）', { exact: true }).waitFor()
       await mobileCounselor()
-      console.log(`PASS ${name}: two mobile portals, timetable, 2-way chat tones and high-risk tone, notification deep links`)
+      for (const [staffIndex, portal] of staffPortals.entries()) {
+        const staff = await context.newPage()
+        const port = staffPreviews[staffIndex].httpServer.address().port
+        await staff.goto('http://127.0.0.1:' + port)
+        const login = staff.getByRole('button', { name: portal.login, exact: true })
+        await login.waitFor()
+        const assertStaffWidth = async () => {
+          const dimensions = await staff.evaluate(() => ({
+            width: document.documentElement.clientWidth,
+            content: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+          }))
+          assert.equal(dimensions.width, device.viewport.width, portal.role + ' viewport')
+          assert.ok(dimensions.content <= dimensions.width + 1, portal.role + ' overflow: ' + dimensions.content)
+        }
+        await assertStaffWidth()
+        await staff.getByLabel('账号', { exact: true }).fill(portal.role)
+        await staff.getByLabel('密码', { exact: true }).fill(demoPassword)
+        const staffLogin = staff.waitForResponse(response => response.url().endsWith('/api/auth/login') && response.request().method() === 'POST')
+        await login.tap()
+        assert.equal((await staffLogin).status(), 200, portal.role + ' login')
+        await staff.getByRole('heading', { name: portal.heading, exact: true }).waitFor()
+        if (portal.role === 'academic') {
+          await staff.getByRole('heading', { name: portal.section, exact: true }).scrollIntoViewIfNeeded()
+        } else {
+          await staff.getByRole('button', { name: portal.section, exact: true }).first().tap()
+          await staff.getByRole('heading', { name: portal.section }).first().waitFor()
+        }
+        await assertStaffWidth()
+        await staff.close()
+      }
+      console.log(`PASS ${name}: five mobile portals, timetable, chat and priority alerts, notification links`)
     } finally {
       await context.close()
     }
   }
 } finally {
   await browser?.close()
-  for (const server of [frontend, counselorFrontend]) {
+  for (const server of [frontend, counselorFrontend, ...staffPreviews]) {
     if (!server) continue
     server.httpServer.closeAllConnections()
     await new Promise(resolve => server.httpServer.close(resolve))
