@@ -1,11 +1,12 @@
+import {permittedChannel} from './workspace-policy.js'
 // Grounding only: never infer institutional departments or claim effectiveness from memory exposure.
 export const splitSentences=text=>String(text||'').match(/[^。！？\n]+[。！？]?|\n/g)?.filter(x=>x.trim())||[];
 const value=(facts,key)=>facts.ledger?.[key]?.status==='reported'?facts.ledger[key].value:null;
-const channels=text=>[...new Set(String(text).match(/教务处(?:学籍科)?|学院教务办|学籍科|教务系统|学校官网|学生工作办公室|学工办|资助中心|辅导员办公室/g)||[])];
+const channels=text=>[...new Set(String(text).match(/教务办公室|信息中心|学工部|教务处(?:学籍科)?|学院教务办|学籍科|教务系统|学校官网|学生工作办公室|学工办|资助中心|辅导员办公室/g)||[])];
 export function nextStep(facts,evidence=[]){
  const submitted=value(facts,'submitted'),received=value(facts,'received');const supplied=facts.text||'';
- let channel='',channelSource=null;const direct=channels(supplied)[0];
- if(direct){channel=direct;channelSource={kind:'input'}}else{const e=evidence.find(e=>channels(e.excerpt).length);if(e){channel=channels(e.excerpt)[0];channelSource={kind:'policy',id:e.id}}}
+ const route=permittedChannel(supplied,evidence);
+ let channel=route?.name||'',channelSource=route?{kind:'policy',id:route.sourceRef,channelId:route.id}:null;
  if(!channel&&/接收方|收件方|办公室|老师|提交/.test(supplied)){channel=submitted===false?'原提交渠道':'已知接收方或原提交渠道';channelSource={kind:'input',qualification:'泛指输入对应的接收方，不推断具体部门'}}
  return {nextAction:submitted===false?'核对适用的正式要求与提交方式，准备后再提交':received===true?'保留收件确认，询问缺项、审核进度及结果查询方式':submitted===true?'核对已知接收方的接收记录与缺项':'先问清是否提交，再按实际环节处理',channel,channelSource,inquiry:submitted===false?'请问本次适用哪份正式要求，应通过什么方式提交？':received===true?'这份材料已取得签收确认，请问还缺什么、后续怎样查询审核结果？':'请问这份已提交材料是否收到、是否缺项？'};
 }
@@ -17,11 +18,11 @@ export function validateMemory(data,facts){
  return {ok:true,claims};
 }
 export function groundingIssue(data,facts,evidence=[]){
- const supplied=[facts.text,...evidence.map(e=>e.excerpt||'')].join('\n');
+
  for(const sentence of splitSentences(data.text)){
   // Conditional future branches are allowed; they do not assert a current state.
   if(value(facts,'submitted')===false&&!/如果|若|待.{0,6}提交|提交后|提交之后|之后提交/.test(sentence)&&/(?:已|已经)提交|(?:请|建议|先|需要).{0,24}(?:核对|确认|询问).{0,8}是否.{0,4}(?:收到|收件)/.test(sentence))return{reason:'unsubmitted-current-receipt-action',sentence};
-  const unknown=channels(sentence).find(c=>!supplied.includes(c));if(unknown)return{reason:'ungrounded-channel',sentence,channel:unknown};
+  const unknown=channels(sentence).find(c=>!permittedChannel(facts.text,evidence)?.name.includes(c));if(unknown)return{reason:'ungrounded-channel',sentence,channel:unknown};
  }
  const memory=validateMemory(data,facts);return memory.ok?null:{reason:memory.reason,sentence:memory.sentence||memory.claim?.text};
 }

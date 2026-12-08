@@ -16,7 +16,7 @@ export function checkTaskOutput(data,facts,evidence){
  if(/不是已经审核/.test(facts.text)&&/已明确进入审核/.test(text))return 'contradicted-review';
  if(/审核通过了吗/.test(facts.text)&&!/(?:不能|不可|不代表)/.test(text.split(/[。\n]/)[0]))return 'approval-not-answered';
  if(!Array.isArray(claims))return 'invalid-policy-claims';
- for(const c of claims){const e=evidence.find(x=>x.id===c.citationId);if(!e||!data.citationIds.includes(c.citationId)||typeof c.quote!=='string'||c.quote.length<4||!e.excerpt.includes(c.quote)||typeof c.claim!=='string'||!text.includes(c.claim))return 'unsupported-policy-claim'}
+ for(const c of claims){const e=evidence.find(x=>x.id===c.citationId);if(!e||!data.citationIds.includes(c.citationId)||typeof c.quote!=='string'||c.quote.length<4||!e.excerpt.includes(c.quote)||typeof c.claim!=='string'||!c.claim.trim()||!c.quote.includes(c.claim)||!text.includes(c.claim))return 'unsupported-policy-claim'}
  if(/(?:必须|需要|需|要|应当)(?:准备|提交|携带|提供)|(?:需要|准备|提交).{0,8}(?:照片|申请表|身份证|校园卡)/.test(text)&&/材料|补办|申请/.test(facts.text)&&!claims.length)return 'unsupported-material-requirement';
  if(!facts.ledger?.reviewed&&/(?:请|接下来|目前|现在).{0,6}等待.{0,4}审核|已进入审核/.test(text))return 'unestablished-review';
  if(/(?:我们|我)会及时通知|我们将尽快/.test(text))return 'unprovided-followup-promise';
