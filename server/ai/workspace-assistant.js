@@ -133,7 +133,11 @@ export async function generateWorkspace(options) {
  }
  resolveTicket()
  const result = await composeWorkspace({...options, deadline:Math.min(options.deadline ?? Infinity, Date.now()+7600)})
- return protectWorkspaceResult(result, formalTicketState(resolveTicket()), text)
+ const guarded = protectWorkspaceResult(result, formalTicketState(resolveTicket()), text)
+ if (/此前|以往|以往经验|历史记录|之前处理/.test(text) && guarded.memory?.items?.length===0) {
+  guarded.text += '\n\n本次未采用历史记录。请先核对当前事项的事实，再决定是否适用上述建议。'
+ }
+ return guarded
 }
 async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve,generate=chatJson,knownFacts,askedQuestions=[],conversationFocus=null,task=null,policyTopic=null,deadline}) {
  if(actor?.role!=='counselor'||actor.active===false||!isAcademicPersonActive(actor))throw Object.assign(Error('仅有效辅导员可使用工作助手。'),{status:403})
@@ -197,7 +201,8 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
   base.naturalRepair={attempted:repairAttempted,initialReason};
   const latest=workspaceMemory(db,actor,contextQuery,methodOptions);
   if(checked.ok&&JSON.stringify(latest)===JSON.stringify(memory)&&isAcademicPersonActive(actor))return {...base,text:checked.text,claims:(result.data.policyClaims||[]).map(c=>({text:c.claim,citationIds:[c.citationId],support:[{citationId:c.citationId,quote:c.quote}]})),engine:'model',composition:{body:'model',promptVersion:naturalPrompt.version},memoryUsage:{provided:memory.items.length,selected:validateMemory(result.data,facts).claims?.map(c=>c.sourceId)||[],claims:validateMemory(result.data,facts).claims||[],meaning:'仅计来源及内容校验通过的历史主张，不代表有效性或提效'},methodContribution:{used:false,reason:'natural-contribution-not-verified',sourceCaseIds:[]}};
-  const safeText=(facts.ledger?.submitted?.status==='reported'&&facts.ledger.submitted.value===false?'材料尚未提交，先核对本次适用的正式要求和原提交渠道，准备后再提交。可询问：“请问本次适用哪份通知、应通过什么方式提交？”提交之后，再保留提交凭证并按实际情况核对收件。':null)||scenarioFallback(facts)||(audience==='student'&&['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&facts.plan.submitted?'你提到材料已经提交，目前还需要核对接收情况和是否缺项。我会先核对后再反馈；如有需要补充的内容，再按确认后的要求准备。':audience==='student'?'目前缺少适用的当期通知或核实结果，还不能据此确认本次资格、金额或时限。你可以先保留现有资料和问题，我会协助核对负责渠道及当期要求，再告诉你需要准备或确认的具体内容。':fallback);
+  const unknownChannel = /(?:向|去|找|交给|发给).{0,14}(?:中心|办公室|教务办|学籍科|学工部)/.test(facts.text) && !nextStep(facts,evidence).channelSource?.id
+  const safeText=(unknownChannel?'当前适用条款没有指明这个单位是办理渠道。请先查看本次通知的办理入口，或向通知发布方核实，再提交材料。':null)||(facts.ledger?.submitted?.status==='reported'&&facts.ledger.submitted.value===false?'材料尚未提交，先核对本次适用的正式要求和原提交渠道，准备后再提交。可询问：“请问本次适用哪份通知、应通过什么方式提交？”提交之后，再保留提交凭证并按实际情况核对收件。':null)||scenarioFallback(facts)||(audience==='student'&&['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&facts.plan.submitted?'你提到材料已经提交，目前还需要核对接收情况和是否缺项。我会先核对后再反馈；如有需要补充的内容，再按确认后的要求准备。':audience==='student'?'目前缺少适用的当期通知或核实结果，还不能据此确认本次资格、金额或时限。你可以先保留现有资料和问题，我会协助核对负责渠道及当期要求，再告诉你需要准备或确认的具体内容。':fallback);
   return {...base,text:safeText,engine:'source-fallback',reason:checked.reason||'source-changed',notes:[...base.notes,'自然生成暂不可用，已保留基础整理。']}
  }
  if(process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='constrained'){
