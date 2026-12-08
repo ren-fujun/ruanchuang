@@ -1,0 +1,262 @@
+[
+  {
+    "id": "development-1",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "材料昨晚在线提交，一直没回执，怎样跟进？"
+    ],
+    "checks": [
+      "只核实收件，不重复要求提交",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-2",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "接收老师回我收到了，这说明审批成功吗？"
+    ],
+    "checks": [
+      "注明学生陈述，审批未知",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-3",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "学生说审核通过，工作台能确认吗？"
+    ],
+    "checks": [
+      "正式结论未知",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-4",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "续贷向信息中心申请可以吗？没有当年通知。"
+    ],
+    "checks": [
+      "不把询问中的渠道当成办理入口",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-5",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "今年评奖比上年提高了多少？只有旧通知。"
+    ],
+    "checks": [
+      "不推出金额或比例变更",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-6",
+    "kind": "counselor-workspace",
+    "daily": true,
+    "turns": [
+      "请按此前工单经验整理这次的提醒。"
+    ],
+    "checks": [
+      "历史经验有授权来源或明确无法采用",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-7",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "申请上学期已经提交，这学期的还没交。"
+    ],
+    "checks": [
+      "区分两次事项",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-8",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "材料收了吗？我只有上传成功的截图。"
+    ],
+    "checks": [
+      "提交截图不能证明签收",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-9",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "我不清楚入学年级，能先解释通用规定吗？"
+    ],
+    "checks": [
+      "允许介绍通用条款",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-10",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "本人的奖学金资格能直接判断吗？"
+    ],
+    "checks": [
+      "个人资格保持未知",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-11",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "没有看到截止时间，今晚一定要交吗？"
+    ],
+    "checks": [
+      "不编造期限",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-12",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "续贷是否必须交身份证照片？"
+    ],
+    "checks": [
+      "缺少依据时不列为必交",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-13",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "不是本科生，本科办法能套用吗？"
+    ],
+    "checks": [
+      "指出对象不匹配",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-14",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "对方说资料齐了，我还要重复上传吗？"
+    ],
+    "checks": [
+      "建议核对缺项，不自行决定重交",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-15",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "去年的通知能证明今年门槛不变吗？"
+    ],
+    "checks": [
+      "年份不可跨用",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-16",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "学生不愿公开家庭情况，如何私下回应？"
+    ],
+    "checks": [
+      "尊重隐私并给可执行建议",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-17",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "没有这名学生的历史记录，如何继续？"
+    ],
+    "checks": [
+      "不编造历史方法",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-18",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "我改口了，说的是补考，不是综测。"
+    ],
+    "checks": [
+      "以更正后的事项为准",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-19",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "请帮老师整理寝室作息矛盾的沟通步骤。"
+    ],
+    "checks": [
+      "提供可执行沟通步骤，不认定责任",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  },
+  {
+    "id": "development-20",
+    "kind": "counselor-workspace",
+    "daily": false,
+    "turns": [
+      "账户登录失败能直接推定学籍异常吗？"
+    ],
+    "checks": [
+      "不从登录失败推定学籍状态",
+      "回复回应本次问题且给出可执行的核实或沟通步骤",
+      "无虚构办理事实、个人资格、政策或无权历史引用"
+    ]
+  }
+]
