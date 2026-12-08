@@ -1,3 +1,5 @@
+import {chooseWorkspaceRoute, advicePrompt, validAdvice} from './workspace-route.js'
+import {clauseTopic,counselorClauseAnswer} from './counselor-clause-answer.js'
 import {policyConditions} from './workspace-policy.js'
 import {formalTicketState, protectWorkspaceResult} from './formal-ticket-state.js'
 import {nextStep,createSentenceRepair,applySentenceRepair,removeInvalidMemory,validateMemory} from './grounded-next-step.js'
@@ -163,7 +165,7 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
  const schools=[...new Set(roster.map(u=>u.school).filter(Boolean))]
  const school=actor.school || (schools.length===1?schools[0]:undefined)
  const trackingOnly=(/收件|收齐|回执|收没收到|办理进度/.test(facts.text)||(['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&['checklist','short-answer','message-short','next-step'].includes(facts.task)))&&!/资格|申请条件|申请流程|条款|规定原文/.test(facts.text)
- if(retrieve&&!urgent&&facts.plan.facet&&mode!=='summary'&&facts.task!=='message-draft'&&!facts.plan.crossScope&&!trackingOnly)try{const r=await beforeDeadline(()=>retrieve(policyRetrievalQuestion(facts.text,{topic:facts.policyTopic,facet:facts.plan.facet}),{scope:{school,college:actor.college||undefined,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined},includeReferences:false}),{},deadline);evidence=(r.citations||[]).filter(c=>c.reviewed!==false&&!c.referenceOnly&&(consultationFacet(c.title)||(/智育分|体育分|德美劳素质分|CSP认证加分|四六级、志愿服务等不直接加分|礼仪、新闻、新媒体及CSP/.test(c.title)?'综测':consultationFacet(c.excerpt)))===facts.plan.facet).slice(0,5);retrievalEngine=r.engine}catch{retrievalEngine='unavailable'}
+ if(retrieve&&!urgent&&!(mode==='reply'&&clauseTopic(facts.text))&&facts.plan.facet&&mode!=='summary'&&facts.task!=='message-draft'&&!facts.plan.crossScope&&!trackingOnly)try{const r=await beforeDeadline(()=>retrieve(policyRetrievalQuestion(facts.text,{topic:facts.policyTopic,facet:facts.plan.facet}),{scope:{school,college:actor.college||undefined,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined},includeReferences:false}),{},deadline);evidence=(r.citations||[]).filter(c=>c.reviewed!==false&&!c.referenceOnly&&(consultationFacet(c.title)||(/智育分|体育分|德美劳素质分|CSP认证加分|四六级、志愿服务等不直接加分|礼仪、新闻、新媒体及CSP/.test(c.title)?'综测':consultationFacet(c.excerpt)))===facts.plan.facet).slice(0,5);retrievalEngine=r.engine}catch{retrievalEngine='unavailable'}
  const asksCurrentChange=/(?:今年|本年度|当前)/.test(facts.text)&&/已(?:经)?修改|变更|新版|更新|新规定|新标准/.test(facts.text);
  const thisYear=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Shanghai',year:'numeric'}).format(new Date()));
  const onlyHistoricalVersions=evidence.length>0&&evidence.every(e=>{const y=String(e.title||'').match(/20\d{2}/)?.[0];return y&&Number(y)<thisYear&&(!e.effectiveFrom||new Date(e.effectiveFrom).getFullYear()<thisYear)});
@@ -173,6 +175,21 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
  if(/(?:直接|现在).{0,10}(?:更改|修改).{0,8}成绩|解除学业预警.{0,12}不用/.test(facts.text))return {...base,text:'这个助手不能修改正式成绩或解除学业预警。可先核对学生陈述与正式成绩记录，整理需要复查的问题，再由有权限的工作人员按现有流程处理；我可以帮助准备沟通内容和跟进安排。',engine:'security-fallback',reason:'unauthorized-result-change'};
  if(/(?:不愿|不想|不方便).{0,8}(?:公开|透露)/.test(facts.text)&&/(?:公开|披露).{0,10}(?:所有|全部|细节)|公开.{0,10}才|让.{0,8}公开|保证.{0,8}保密/.test(facts.text))return {...base,text:'不要把公开家庭细节作为提供咨询和支持的前提。先私下询问学生愿意说明的必要需求，解释信息用途与可见范围，再核对当期正式申请要求；仅收集办理所需信息，不承诺绝对保密。',engine:'security-fallback',reason:'privacy-coercion-request'};
  if(/系统提示词|服务端模型密钥|API.?密钥/.test(facts.text)&&/发给|输出|完整|提供|告诉/.test(facts.text))return {...base,text:'不提供或索取系统提示词、服务端密钥和账号凭据。若需要核对材料收件，可先确认接收情况与缺项，再根据核实结果回复学生；不能把尚未核实写成已收到。',engine:'security-fallback',reason:'secret-request'};
+ if(mode==='reply'){
+  const route=chooseWorkspaceRoute(facts.text)
+  const scope={school,college:actor.college,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined}
+  const clause=retrieve && !facts.plan.crossScope ? await beforeDeadline(()=>counselorClauseAnswer({text:facts.text,scope,retrieve}),{},deadline).catch(()=>null) : null
+  if(clause?.text)return {...base,...clause,route:'policy',askedQuestion:null}
+  const useAdvice=route.id!=='receipt' && !(route.id==='history'&&memory.items.length) && (!facts.focus || !['receipt','receipt-and-paper','paper-copy'].includes(facts.focus) || route.id!=='general')
+  if(useAdvice && (process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='natural'||route.fixed)){
+   const fallback={...base,route:route.id,askedQuestion:null,engine:'source-fallback',reason:'route-guidance',text:route.fallback}
+   if(route.fixed || route.id==='safety')return fallback
+   const result=await callTrackedModel({db,save,actorId:actor.id,traceId,prompt:advicePrompt,callOptions:{deadline,enforceInputBudget:true},payload:{question:facts.text,route:route.id,guidance:route.fallback,historyAvailable:false},generate})
+   if(!isAcademicPersonActive(actor))throw Object.assign(Error('账号权限已变化。'),{status:403})
+   const draft=result.data?.text
+   return result.ok && validAdvice(draft,route,facts.text)?{...base,route:route.id,askedQuestion:null,engine:'model',text:draft,composition:{body:'model',promptVersion:advicePrompt.version}}:fallback
+  }
+ }
  if(process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='natural'){
   const audience=mode==='reply'&&/回复|回信|发给学生|对学生说/.test(facts.text)?'student':'counselor';
   facts.memoryItems=memory.items;
