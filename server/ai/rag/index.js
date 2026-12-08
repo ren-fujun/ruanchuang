@@ -173,6 +173,18 @@ export function corpusStatus() {
     return { available: enabled, testOnly: Boolean(snapshot.testOnly), documents: docs.size, chunks: snapshot.chunks.length, pendingDocuments: [...docs.values()].filter(v => v === false).length }
   } catch { return { available: false, testOnly: false, documents: 0, chunks: 0, pendingDocuments: 0 } }
 }
+export function retrievalDiagnostics(snapshot,{scope={},policyCatalog=[],includeReferences=false,isolatedTest=false}={}){
+ const policies=buildPolicyState(snapshot,policyCatalog).policies;let rows=snapshot.chunks;const counts={indexTotal:rows.length},excluded={};
+ const stage=(name,predicate)=>{const before=rows.length;rows=rows.filter(predicate);counts[name]=rows.length;excluded[name]=before-rows.length};
+ stage('reviewEligible',c=>isolatedTest||((c.reviewed!==false||includeReferences&&c.referenceOnly===true)&&(!c.referenceOnly||includeReferences)));
+ stage('testEligible',c=>!c.testOnly||isolatedTest);
+ stage('policyActive',c=>!policies[c.documentId]?.retired&&!policies[c.documentId]?.clauses[c.clauseId]?.retired);
+ stage('schoolEligible',c=>c.scope.school===scope.school);
+ stage('collegeEligible',c=>!c.scope.college||c.scope.college===scope.college);
+ stage('gradeEligible',c=>!Array.isArray(c.scope.grades)||!c.scope.grades.length||c.scope.grades.some(g=>String(g).replace(/\D/g,'')===String(scope.grade||'').replace(/\D/g,'')));
+ stage('finalCandidates',c=>permitted(c,scope));
+ return {scope,counts,excluded};
+}
 export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid', includeReferences = false } = {}) {
   let snapshot
   try { snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
@@ -182,14 +194,15 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
   const isolatedTest = snapshot.testOnly === true && process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production'
   let policyCatalog=[];try{policyCatalog=JSON.parse(fs.readFileSync(path.join(dataDir(),'catalog.json'),'utf8'))}catch{}
   const policyState=buildPolicyState(snapshot,policyCatalog).policies
+  const diagnostics=retrievalDiagnostics(snapshot,{scope,policyCatalog,includeReferences,isolatedTest});
   const candidates = snapshot.chunks.filter(c => !policyState[c.documentId]?.retired && !policyState[c.documentId]?.clauses[c.clauseId]?.retired && (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))
   const byCandidateId = new Set(candidates.map(c => c.id))
-  if (!candidates.length) return { citations: [], engine: 'unavailable', reason: 'no-applicable-reviewed-documents' }
+  if (!candidates.length) return { citations: [], engine: 'unavailable', reason: 'no-applicable-reviewed-documents',diagnostics }
   const lexical = lexicalSearch(query, candidates), started = Date.now()
   if (mode === 'lexical') {
     const byId = new Map(candidates.map(c => [c.id, c]))
     const citations = prioritizeTitles(query,candidates,lexical.map(row=>row.id)).map(id => { const c = byId.get(id); return { ...c, clauseId: c.clauseId || `${c.documentId}:${c.position}` } })
-    return { citations, engine: 'bm25-baseline', usage: null, cacheHit: false, rankedCandidates: citations.map((c,i) => ({id:c.id, clauseId:c.clauseId, rank:i+1})), stages: {embeddingMs:0,searchMs:0} }
+    return { diagnostics,citations, engine: 'bm25-baseline', usage: null, cacheHit: false, rankedCandidates: citations.map((c,i) => ({id:c.id, clauseId:c.clauseId, rank:i+1})), stages: {embeddingMs:0,searchMs:0} }
   }
   let dense = [], engine = 'hybrid', reason = null, usage = null
   try {
@@ -224,7 +237,7 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
   const ranked = prioritizeTitles(query,candidates,fuse(lexical, dense.filter(c => byId.has(String(c.id))))), citations = ranked.map(id => byId.get(id))
   const rankedCandidates = citations.map((c, i) => ({ rank: i + 1, id: c.id, clauseId: c.clauseId || `${c.documentId}:${c.position}` }))
   const stages = { embeddingMs: telemetry?.embeddingMs || 0, searchMs: telemetry?.searchMs || 0 }
-  return { citations: citations.map(c => c.clauseId ? c : { ...c, clauseId: `${c.documentId}:${c.position}` }), engine, reason, usage, cacheHit: telemetry?.cacheHit || false, stages, rankedCandidates,
+  return { diagnostics,citations: citations.map(c => c.clauseId ? c : { ...c, clauseId: `${c.documentId}:${c.position}` }), engine, reason, usage, cacheHit: telemetry?.cacheHit || false, stages, rankedCandidates,
     telemetry: { ...(telemetry || { cacheHit: false, embeddingMs: 0, searchMs: 0 }), latencyMs: Date.now() - started, rankedCandidates } }
 }
 

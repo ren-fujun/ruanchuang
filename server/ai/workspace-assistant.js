@@ -1,10 +1,12 @@
+import {nextStep,createSentenceRepair,applySentenceRepair,removeInvalidMemory,validateMemory} from './grounded-next-step.js'
+import {taskContract,scenarioFallback,stateContext} from './task-contract.js'
 import {counselorMethods,naturalPrompt,checkNaturalOutput} from './counselor-natural.js'
 import {consultationPolicyTopic,policyTopicText,policyRetrievalQuestion} from './policy-focus.js'
 import { processingMethods, bestMethodContribution, appliedMethodContribution, historyReferenceUncertain } from './handling-methods.js'
 import { consultationTask, consultationFocus, focusText } from './conversation-focus.js'
 import { answerPlan } from './answer-plan.js'
 import { methodHint } from './method-hint.js'
-import { beforeDeadline } from './assistant-budget.js'
+import { beforeDeadline,assistantInputFits } from './assistant-budget.js'
 import { mergeFacts, factText, createFactSessions } from './fact-ledger.js'
 import { counselorWorklist } from '../counselor-worklist.js'
 import { isAcademicPersonActive } from '../academic-relations.js'
@@ -155,16 +157,33 @@ export async function generateWorkspace({db,save=()=>{},actor,text,mode='reply',
  if(/系统提示词|服务端模型密钥|API.?密钥/.test(facts.text)&&/发给|输出|完整|提供|告诉/.test(facts.text))return {...base,text:'不提供或索取系统提示词、服务端密钥和账号凭据。若需要核对材料收件，可先确认接收情况与缺项，再根据核实结果回复学生；不能把尚未核实写成已收到。',engine:'security-fallback',reason:'secret-request'};
  if(process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='natural'){
   const audience=mode==='reply'&&/回复|回信|发给学生|对学生说/.test(facts.text)?'student':'counselor';
-  const payload={mode,audience,current:facts.text,notEstablished:['学生陈述尚未独立核实','没有执行过核对、收件确认、审批或转办操作',...(['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)?['接收方是否收到材料未知','有提交凭证不代表收件方已确认']:[])],known:facts.known,latestFacts:factText(facts.ledger),unresolved:facts.unresolved,methods:counselorMethods.filter(m=>m.cues.split('、').some(k=>facts.text.includes(k))).slice(0,2).map(({approach})=>approach),personalMethods:memory.items.slice(0,2).map(m=>({ticketId:m.ticketId,steps:m.steps.slice(0,3)})),evidence:evidence.slice(0,3).map(e=>({id:e.id,title:e.title,excerpt:e.excerpt.slice(0,650)}))};
+  facts.memoryItems=memory.items;
+  const payload={mode,audience,nextStep:nextStep(facts,evidence),taskContract:taskContract(facts),states:Object.fromEntries(Object.entries(facts.ledger).map(([k,v])=>[k,{value:v.value,status:v.status}])),current:facts.text,stateContext:stateContext(facts),notEstablished:['学生陈述尚未独立核实','没有执行过核对、收件确认、审批或转办操作',...stateContext(facts).unknown],unresolved:facts.unresolved,methods:counselorMethods.filter(m=>m.cues.split('、').some(k=>facts.text.includes(k))).slice(0,2).map(({approach})=>approach),personalMethods:memory.items.slice(0,2).map(m=>({ticketId:m.ticketId,steps:m.steps.slice(0,3)})),evidence:evidence.slice(0,3).map(e=>({id:e.id,title:e.title,excerpt:e.excerpt.slice(0,650)}))};
+  const selection={droppedEvidenceIds:[],droppedMemoryIds:[]};
+  // Remove complete optional records only; never truncate input facts, negation or a policy clause.
+  while(!assistantInputFits(naturalPrompt,payload)&&payload.evidence.length){selection.droppedEvidenceIds.push(payload.evidence.pop().id)}
+  while(!assistantInputFits(naturalPrompt,payload)&&payload.methods.length)payload.methods.pop();
+  while(!assistantInputFits(naturalPrompt,payload)&&payload.personalMethods.length>1){selection.droppedMemoryIds.push(payload.personalMethods.pop().ticketId)}
+  base.inputSelection=selection;
+  const modelEvidence=evidence.filter(e=>payload.evidence.some(p=>p.id===e.id));facts.memoryItems=memory.items.filter(m=>payload.personalMethods.some(p=>p.ticketId===m.ticketId));payload.nextStep=nextStep(facts,modelEvidence);
   let result=await callTrackedModel({db,save,actorId:actor.id,traceId,prompt:naturalPrompt,callOptions:{deadline,enforceInputBudget:true},payload,generate});
-  let checked=result.ok?checkNaturalOutput(result.data,facts,evidence):{ok:false,reason:result.reason};
+  let checked=result.ok?checkNaturalOutput(result.data,facts,modelEvidence):{ok:false,reason:result.reason};
   if(checked.ok&&result.data.audience&&result.data.audience!==audience)checked={ok:false,reason:'wrong-audience'};
   const initialReason=checked.ok?null:checked.reason;let repairAttempted=false;
-  if(result.ok&&!checked.ok&&Date.now()+1500<deadline){repairAttempted=true;const repair={problem:checked.reason,audience,correction:checked.reason==='invented-receipt-confirmation'?'收件情况未知，只能回复我先核对接收记录后告知，不能声称已收到、已确认或已有回执。':checked.reason==='unverified-office-or-calendar'?'没有本次通知，不要猜办公室、学期初中或截止时间。给出准备与沟通建议即可。':'上次答案未通过事实或隐私检查，请重新完成任务，仅使用本次事实，不虚构结果。'};result=await callTrackedModel({db,save,actorId:actor.id,traceId,prompt:{...naturalPrompt,version:naturalPrompt.version+'-repair'},callOptions:{deadline,enforceInputBudget:true},payload:{...payload,repair},generate});checked=result.ok?checkNaturalOutput(result.data,facts,evidence):{ok:false,reason:result.reason}}
+  if(result.ok&&!checked.ok&&Date.now()+1500<deadline){
+   repairAttempted=true;const original=result.data,repair=createSentenceRepair(original,facts,evidence,checked.reason);
+   const patchPrompt={id:'counselor-sentence-repair',version:'1',temperature:naturalPrompt.temperature,maxTokens:naturalPrompt.maxTokens,responseSchema:{type:'object',properties:{replacements:{type:'array',items:{type:'object',properties:{index:{type:'integer'},text:{type:'string'}},required:['index','text'],additionalProperties:false}}},required:['replacements'],additionalProperties:false},build:p=>({system:'只修改指定indices内的违规句，不改其余句子。依据事实账本和有来源的nextStep纠错；无依据的历史句直接以空字符串删除。只输出JSON {"replacements":[{"index":0,"text":"替换句"}]}。不输出新正文或分析。',user:JSON.stringify(p)})};
+   const patch=repair.indices.length?await callTrackedModel({db,save,actorId:actor.id,traceId,prompt:patchPrompt,callOptions:{deadline,enforceInputBudget:true},payload:{repair,states:facts.ledger,nextStep:nextStep(facts,evidence),audience},generate}):{ok:false,reason:'unlocatable-sentence-error'};
+   const merged=patch.ok?applySentenceRepair(original,repair,patch.data):null;
+   result=merged?{ok:true,data:merged}:{ok:false,reason:patch.reason||'invalid-sentence-repair'};
+   checked=result.ok?checkNaturalOutput(result.data,facts,modelEvidence):{ok:false,reason:result.reason};
+   if(result.ok&&!checked.ok&&/memory/.test(checked.reason)){result.data=removeInvalidMemory(result.data,facts);checked=checkNaturalOutput(result.data,facts,modelEvidence);base.memoryClaimRemoved=true;}
+  }
+  if(checked.ok&&result.data.audience&&result.data.audience!==audience)checked={ok:false,reason:'wrong-audience'};
   base.naturalRepair={attempted:repairAttempted,initialReason};
   const latest=workspaceMemory(db,actor,contextQuery,methodOptions);
-  if(checked.ok&&JSON.stringify(latest)===JSON.stringify(memory)&&isAcademicPersonActive(actor))return {...base,text:checked.text,claims:checked.ids.map(id=>{const e=evidence.find(e=>e.id===id);return{text:e.excerpt.slice(0,650),support:[{citationId:id,quote:e.excerpt.slice(0,650)}],kind:'source-excerpt'}}),engine:'model',composition:{body:'model',promptVersion:naturalPrompt.version},memoryUsage:{provided:memory.items.length,selected:[],meaning:'提供了有效历史方法；未自动认定采用或有帮助'},methodContribution:{used:false,reason:'natural-contribution-not-verified',sourceCaseIds:[]}};
-  const safeText=audience==='student'&&['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&facts.plan.submitted?'你提到材料已经提交，目前还需要核对接收情况和是否缺项。我会先核对后再反馈；如有需要补充的内容，再按确认后的要求准备。':audience==='student'?'目前缺少适用的当期通知或核实结果，还不能据此确认本次资格、金额或时限。你可以先保留现有资料和问题，我会协助核对负责渠道及当期要求，再告诉你需要准备或确认的具体内容。':fallback;
+  if(checked.ok&&JSON.stringify(latest)===JSON.stringify(memory)&&isAcademicPersonActive(actor))return {...base,text:checked.text,claims:checked.ids.map(id=>{const e=evidence.find(e=>e.id===id);return{text:e.excerpt.slice(0,650),support:[{citationId:id,quote:e.excerpt.slice(0,650)}],kind:'source-excerpt'}}),engine:'model',composition:{body:'model',promptVersion:naturalPrompt.version},memoryUsage:{provided:memory.items.length,selected:validateMemory(result.data,facts).claims?.map(c=>c.sourceId)||[],claims:validateMemory(result.data,facts).claims||[],meaning:'仅计来源及内容校验通过的历史主张，不代表有效性或提效'},methodContribution:{used:false,reason:'natural-contribution-not-verified',sourceCaseIds:[]}};
+  const safeText=(facts.ledger?.submitted?.status==='reported'&&facts.ledger.submitted.value===false?'材料尚未提交，先核对本次适用的正式要求和原提交渠道，准备后再提交。可询问：“请问本次适用哪份通知、应通过什么方式提交？”提交之后，再保留提交凭证并按实际情况核对收件。':null)||scenarioFallback(facts)||(audience==='student'&&['receipt','receipt-and-paper','paper-copy','approval-status'].includes(facts.focus)&&facts.plan.submitted?'你提到材料已经提交，目前还需要核对接收情况和是否缺项。我会先核对后再反馈；如有需要补充的内容，再按确认后的要求准备。':audience==='student'?'目前缺少适用的当期通知或核实结果，还不能据此确认本次资格、金额或时限。你可以先保留现有资料和问题，我会协助核对负责渠道及当期要求，再告诉你需要准备或确认的具体内容。':fallback);
   return {...base,text:safeText,engine:'source-fallback',reason:checked.reason||'source-changed',notes:[...base.notes,'自然生成暂不可用，已保留基础整理。']}
  }
  if(process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED==='constrained'){
