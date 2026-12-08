@@ -1,6 +1,8 @@
 import {chooseWorkspaceRoute, advicePrompt, validAdvice} from './workspace-route.js'
 import {clauseTopic,counselorClauseAnswer} from './counselor-clause-answer.js'
 import {policyConditions} from './workspace-policy.js'
+import {guardWorkspaceAction} from './workspace-action-guard.js'
+import {guardWorkspaceOutput} from './workspace-output-guard.js'
 import {formalTicketState, protectWorkspaceResult} from './formal-ticket-state.js'
 import {nextStep,createSentenceRepair,applySentenceRepair,removeInvalidMemory,validateMemory} from './grounded-next-step.js'
 import {taskContract,scenarioFallback,stateContext} from './task-contract.js'
@@ -135,11 +137,14 @@ export async function generateWorkspace(options) {
  }
  resolveTicket()
  const result = await composeWorkspace({...options, deadline:Math.min(options.deadline ?? Infinity, Date.now()+7600)})
- const guarded = protectWorkspaceResult(result, formalTicketState(resolveTicket()), text)
+ const ticket = resolveTicket()
+ const guarded = protectWorkspaceResult(result, formalTicketState(ticket), text)
  if (/此前|以往|以往经验|历史记录|之前处理/.test(text) && guarded.memory?.items?.length===0) {
   guarded.text += '\n\n本次未采用历史记录。请先核对当前事项的事实，再决定是否适用上述建议。'
  }
- return guarded
+ const appointments = ticket ? (db.appointments || []).filter(a => a.ticketId === ticket.id &&
+   a.studentId === ticket.studentId && a.counselorId === actor.id) : []
+ return guardWorkspaceOutput(guardWorkspaceAction(guarded, text), text, {ticket, appointments})
 }
 async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve,generate=chatJson,knownFacts,askedQuestions=[],conversationFocus=null,task=null,policyTopic=null,deadline}) {
  if(actor?.role!=='counselor'||actor.active===false||!isAcademicPersonActive(actor))throw Object.assign(Error('仅有效辅导员可使用工作助手。'),{status:403})

@@ -22,7 +22,7 @@ if(!probe.ok || !(await probe.json()).data.some(x=>x.id===m.alias)) throw Error(
 const {mountWorkspaceAssistant}=await import('../server/ai/workspace-assistant.js')
 const {createMemoryDemo}=await import('../server/ai/consult-memory-demo.js')
 const {retrieve}=await import('../server/ai/rag/index.js')
-const dir=path.join(root,'baseline/candidate-data/route-v2')
+const dir=process.env.COUNSELOR_EVAL_OUTPUT || path.join(root,'baseline/candidate-data/route-v2')
 fs.mkdirSync(dir,{recursive:true})
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
 const bytes=fs.readFileSync(path.join(root,'baseline/cases/freeze-'+split+'.json'))
