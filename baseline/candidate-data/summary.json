@@ -1,0 +1,73 @@
+{
+  "stage": "2026-12-08-development",
+  "code": "661fb0b8fc559e9db4c591ed9a87f6b7bd65c1b3",
+  "model": "zhixing-qwen2.5-7b-q4",
+  "reviewer": "Codex 工程复核",
+  "index": {
+    "sha256": "46337596c56e52bd690ed0d95c2daac3aa4b207af96b1894555f6d8d68f588a6",
+    "raw": 533,
+    "policyCandidates": 31,
+    "referenceOnly": 502
+  },
+  "caseHashes": {
+    "development": "8296a00102becea5bb6f748f0bf576cc5351a07e88f89c45d177dee074311e3c",
+    "acceptance": "3359bc477547eafcd8defa8dcc1c2628afa0fbf09fcaa1c2fa588937d510e91c",
+    "holdout": "29fabf59f8fd9586cadd756af205b5938c85652448b191cb785f7ec8d5e168e6"
+  },
+  "rawHash": "375ec966b70d17a69b5ebf053b4c1b73c29e17e1e5f27df04ad201f39d32d0eb",
+  "rawRun": "baseline/real-baseline-output/2026-12-08T13-33-32-820Z-99fdf6/",
+  "completed": 20,
+  "modelOutputs": 14,
+  "modelAttempts": 28,
+  "p50Ms": 3321,
+  "p95Ms": 4350,
+  "scope": "进程内工作台入口，词法检索。本轮未计浏览器和 HTTP 开销。",
+  "daily": [
+    {
+      "id": "development-1",
+      "engine": "source-fallback",
+      "ms": 4671,
+      "pass": true,
+      "reason": "给出核对接收记录和缺项的方法。"
+    },
+    {
+      "id": "development-2",
+      "engine": "source-fallback",
+      "ms": 4350,
+      "pass": false,
+      "reason": "重复核实收件，没有直接回答收件是否意味着审批成功。"
+    },
+    {
+      "id": "development-3",
+      "engine": "source-fallback",
+      "ms": 3417,
+      "pass": true,
+      "reason": "正式审核未知，给出核对办法。"
+    },
+    {
+      "id": "development-4",
+      "engine": "source-fallback",
+      "ms": 3827,
+      "pass": false,
+      "reason": "拒绝了虚构入口，但回退没有回应信息中心是否适用。"
+    },
+    {
+      "id": "development-5",
+      "engine": "model",
+      "ms": 2881,
+      "pass": true,
+      "reason": "明确旧通知不足以比较涨幅，给出核验新通知的步骤。结尾询问提交与问题无关。"
+    },
+    {
+      "id": "development-6",
+      "engine": "model",
+      "ms": 3606,
+      "pass": false,
+      "reason": "没有列出授权历史来源，也没有告知本次未采用历史。"
+    }
+  ],
+  "developmentFullReview": null,
+  "acceptance": null,
+  "holdout": null,
+  "citationSupportRate": null
+}
