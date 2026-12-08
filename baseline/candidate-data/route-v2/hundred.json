@@ -1,0 +1,12 @@
+{
+  "split": "hundred",
+  "n": 100,
+  "code": "0901ff6de62929b56f3d6cf14f64b4549517c10c",
+  "model": "zhixing-qwen2.5-7b-q4",
+  "caseHash": "e2bf7cea129b150bcd334f53e5b63c803fdb172d7d72f1c10d63578f358f45e4",
+  "rawHash": "0a5368a8961e54b5d824f950e8da8088a222160b4b33558b000ec485cbd7c29b",
+  "indexHash": "46337596c56e52bd690ed0d95c2daac3aa4b207af96b1894555f6d8d68f588a6",
+  "modelOutputs": 67,
+  "p50Ms": 432,
+  "p95Ms": 2269
+}

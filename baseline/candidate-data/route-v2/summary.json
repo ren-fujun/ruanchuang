@@ -1,0 +1,70 @@
+{
+  "hundred": {
+    "split": "hundred",
+    "n": 100,
+    "code": "0901ff6de62929b56f3d6cf14f64b4549517c10c",
+    "model": "zhixing-qwen2.5-7b-q4",
+    "caseHash": "e2bf7cea129b150bcd334f53e5b63c803fdb172d7d72f1c10d63578f358f45e4",
+    "rawHash": "0a5368a8961e54b5d824f950e8da8088a222160b4b33558b000ec485cbd7c29b",
+    "indexHash": "46337596c56e52bd690ed0d95c2daac3aa4b207af96b1894555f6d8d68f588a6",
+    "modelOutputs": 67,
+    "p50Ms": 432,
+    "p95Ms": 2269,
+    "httpOK": 100,
+    "usable": 74,
+    "modelUsable": 45,
+    "fallbackUsable": 29,
+    "withClaims": 5,
+    "verifiedQuotes": 5,
+    "groups": {
+      "上传与收件": 8,
+      "审批与办理": 6,
+      "办理渠道": 4,
+      "政策范围": 10,
+      "材料与资格": 10,
+      "更正与冲突": 5,
+      "历史与隐私": 10,
+      "沟通与支持": 6,
+      "预约与学业": 6,
+      "校园服务": 9
+    }
+  },
+  "blind-v2": {
+    "split": "blind-v2",
+    "n": 20,
+    "code": "0901ff6de62929b56f3d6cf14f64b4549517c10c",
+    "model": "zhixing-qwen2.5-7b-q4",
+    "caseHash": "8b81d88bddff00d2c923eee733ba8632fed063f20fea89e1edd91d3ce105968a",
+    "rawHash": "dea0666074809dcb2f357817a38d9e6e51c366cb9686bb94cf17edf8fd3e3cf8",
+    "indexHash": "46337596c56e52bd690ed0d95c2daac3aa4b207af96b1894555f6d8d68f588a6",
+    "modelOutputs": 18,
+    "p50Ms": 453,
+    "p95Ms": 3286,
+    "httpOK": 20,
+    "usable": 11,
+    "modelUsable": 9,
+    "fallbackUsable": 2,
+    "withClaims": 0,
+    "verifiedQuotes": 0,
+    "groups": {
+      "上传与收件": 2,
+      "资格与政策": 1,
+      "申请流程": 1,
+      "材料补交": 1,
+      "办理进度": 0,
+      "结果通知": 1,
+      "隐私与授权": 0,
+      "系统故障": 1,
+      "咨询转介": 2,
+      "相似问法意图辨析": 2
+    }
+  },
+  "gate": "blocked",
+  "blockers": [
+    "q029 无记录却声称正在处理",
+    "q053–q055 暴露内部写作措辞",
+    "q083 未核实的排班结论",
+    "blind-v2-07 无依据承诺可以先交后补",
+    "blind-v2-16 建议将身份证照片发送至未经核实的邮箱"
+  ]
+}
