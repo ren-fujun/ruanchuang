@@ -1,3 +1,4 @@
+import { ReviewDemoGuide } from './ReviewDemoGuide'
 import { WorkspaceAssistant } from './WorkspaceAssistant'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -153,4 +154,4 @@ function CounselorOverview() {
   )
 }
 
-export function CounselorHome(){return <><div className="page"><WorkspaceAssistant /></div><CounselorOverview /></>}
+export function CounselorHome(){return <><div className="page"><ReviewDemoGuide /><WorkspaceAssistant /></div><CounselorOverview /></>}

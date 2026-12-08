@@ -1,0 +1,262 @@
+[
+  {
+    "id": "retrieval-1",
+    "question": "综测材料如何核对？",
+    "facet": "综测",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-2",
+    "question": "奖学金材料如何核对？",
+    "facet": "奖学金",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-3",
+    "question": "助学金材料如何核对？",
+    "facet": "助学金",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-4",
+    "question": "困难认定材料如何核对？",
+    "facet": "困难认定",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-5",
+    "question": "贷款材料如何核对？",
+    "facet": "贷款",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-6",
+    "question": "转专业材料如何核对？",
+    "facet": "转专业",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-7",
+    "question": "学生证材料如何核对？",
+    "facet": "学生证",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-8",
+    "question": "在读证明材料如何核对？",
+    "facet": "在读证明",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-9",
+    "question": "校园卡材料如何核对？",
+    "facet": "校园卡",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  },
+  {
+    "id": "retrieval-10",
+    "question": "请假材料如何核对？",
+    "facet": "请假",
+    "judgments": [
+      {
+        "rank": 1,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 2,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      },
+      {
+        "rank": 3,
+        "candidateId": null,
+        "label": null,
+        "reason": null
+      }
+    ],
+    "humanReview": "pending"
+  }
+]

@@ -11,3 +11,7 @@ test('redacts before model',async()=>{let payload;await selectMemory({...input,i
 test('empty reply insufficient',async()=>{const c=await selectMemory({...input,result:''},{generate:offline});assert.equal(c.status,'insufficient')})
 test('valid selection uses originals',async()=>{const {candidates}=buildCandidates(input);const c=await selectMemory(input,{generate:async()=>({ok:true,data:{finalQuestionIds:[candidates[0].id],supplementIds:[],replyIds:[candidates[1].id]}})});assert.equal(c.method,'model');assert.equal(c.replies[0].text,input.result)})
 test('timeout falls back',async()=>{const c=await selectMemory(input,{generate:()=>new Promise(()=>{}),timeoutMs:5});assert.equal(c.fallbackReason,'timeout')})
+
+
+test('unsent drafts and failed messages are excluded from remembered replies',async()=>{const c=await selectMemory({...input,result:'',messages:[{id:'draft',ticketId:'t',senderId:'c',text:'已批准，保证通过。',status:'draft'},{id:'failed',ticketId:'t',senderId:'c',text:'已批准。',deliveryStatus:'failed'}]},{generate:offline});assert.equal(c.status,'insufficient');assert.equal(c.replies.length,0)})
+test('result and actually persisted sent reply have different provenance',async()=>{const c=await selectMemory({...input,messages:[{id:'sent',ticketId:'t',senderId:'c',seq:1,text:'建议先核对收件记录。',status:'sent'}]},{generate:offline});assert.ok(c.replies.some(x=>x.kind==='sent-reply'));assert.ok(c.replies.some(x=>x.kind==='resolution-result'))})

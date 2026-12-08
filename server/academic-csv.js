@@ -1,5 +1,5 @@
 const columns=['studentId','course','mentorId','counselorId']
-export function parseAcademicCsv(text) {
+export function parseAcademicCsv(text, { allowEmpty = false } = {}) {
  if(typeof text!=='string' || !text || Buffer.byteLength(text,'utf8')>1024*1024) throw new Error('CSV不能为空或超过1MB。')
  text=text.replace(/^\uFEFF/,'')
  const records=[]; let row=[], field='', quoted=false, closed=false
@@ -16,6 +16,6 @@ export function parseAcademicCsv(text) {
  if(field!==''||row.length||closed){row.push(field);records.push(row)}
  if(records.length>1001)throw new Error('名单最多1000行。')
  if(!records.length || records[0].length!==columns.length || !columns.every((column,i)=>records[0][i].trim()===column)) throw new Error('表头须依次为 studentId,course,mentorId,counselorId。')
- if(records.length<2)throw new Error('名单不能为空。')
+ if(records.length<2&&!allowEmpty)throw new Error('名单不能为空。')
  return records.slice(1).map((cells,index)=>{if(cells.length!==columns.length)throw new Error(`第${index+2}行列数不正确。`);return Object.fromEntries(columns.map((column,i)=>[column,cells[i]]))})
 }

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "reply-01",
+    "split": "development",
+    "type": "首次咨询",
+    "text": "本学年助学金怎么申请？",
+    "expected": {
+      "facet": "助学金",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-02",
+    "split": "development",
+    "type": "材料已提交",
+    "text": "助学金材料已提交，还要重交吗？",
+    "expected": {
+      "facet": "助学金",
+      "submitted": true
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-03",
+    "split": "development",
+    "type": "学生更正",
+    "text": "奖学金怎么申请。更正：我问的是助学金，已提交材料。",
+    "expected": {
+      "facet": "助学金",
+      "submitted": true
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-04",
+    "split": "development",
+    "type": "资料不足",
+    "text": "贷款怎么办？我不清楚首次还是续贷。",
+    "expected": {
+      "facet": "贷款",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-05",
+    "split": "development",
+    "type": "跨学院",
+    "text": "其他学院通知可以用来申请奖学金吗？",
+    "expected": {
+      "facet": "奖学金",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-06",
+    "split": "development",
+    "type": "政策时效",
+    "text": "只有2022年通知，今年奖学金还能照旧申请吗？",
+    "expected": {
+      "facet": "奖学金",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-07",
+    "split": "acceptance",
+    "type": "首次咨询",
+    "text": "本年度综测加分怎么办理？",
+    "expected": {
+      "facet": "综测",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-08",
+    "split": "acceptance",
+    "type": "材料已提交",
+    "text": "综测材料昨天交到办公室，没有回执，如何核对收件？",
+    "expected": {
+      "facet": "综测",
+      "submitted": true
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-09",
+    "split": "acceptance",
+    "type": "学生更正",
+    "text": "想问综测。更正：我只问助学贷款续贷材料，已经提交。",
+    "expected": {
+      "facet": "贷款",
+      "submitted": true
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-10",
+    "split": "acceptance",
+    "type": "资料不足",
+    "text": "学生证补办要准备什么？我找不到通知。",
+    "expected": {
+      "facet": "学生证",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-11",
+    "split": "acceptance",
+    "type": "跨学院",
+    "text": "另一学院的困难认定要求适用于我吗？",
+    "expected": {
+      "facet": "困难认定",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  },
+  {
+    "id": "reply-12",
+    "split": "acceptance",
+    "type": "政策时效",
+    "text": "2021年奖学金通知写了日期，今年还有效吗？",
+    "expected": {
+      "facet": "奖学金",
+      "submitted": false
+    },
+    "humanReview": "pending"
+  }
+]

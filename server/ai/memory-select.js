@@ -7,7 +7,7 @@ export function redactMemory(text, identities=[]) {
 }
 const correction=text=>/更正|说错|改问|换个问题|问的是|不是[^。；]+(?:而是|是)/.test(text)
 export function buildCandidates({ticket,messages=[],counselorId,eventId,result='',identities=[]}) {
- const sources=[{role:'student',text:ticket.description||ticket.title,ref:{kind:'ticket',id:ticket.id}},...messages.filter(m=>m.ticketId===ticket.id&&(m.senderId===ticket.studentId||m.senderId===counselorId)).slice().sort((a,b)=>a.seq-b.seq).map(m=>({role:m.senderId===ticket.studentId?'student':'teacher',text:m.text,ref:{kind:'message',id:m.id}})),{role:'result',text:result,ref:{kind:'timeline',id:eventId}}]
+ const sources=[{role:'student',text:ticket.description||ticket.title,ref:{kind:'ticket',id:ticket.id}},...messages.filter(m=>m.ticketId===ticket.id&&(m.id&&(m.senderId===ticket.studentId||m.senderId===counselorId)&&!m.draft&&(m.status===undefined||m.status==='sent')&&(m.deliveryStatus===undefined||m.deliveryStatus==='sent'))).slice().sort((a,b)=>a.seq-b.seq).map(m=>({role:m.senderId===ticket.studentId?'student':'teacher',text:m.text,ref:{kind:'message',id:m.id}})),{role:'result',text:result,ref:{kind:'timeline',id:eventId}}]
  let omittedLong=false
  const all=sources.flatMap((s,i)=>redactMemory(s.text,identities).split(/(?<=[。！？；\n])/).map((text,n)=>({id:`c${i}-${n}`,group:i,role:s.role,text:text.trim(),ref:s.ref})).filter(c=>{if(c.text.length>160)omittedLong=true;return c.text.length>=4&&c.text.length<=160&&!/^(老师好|您好|你好)[！。\s]*$/.test(c.text)}))
  const students=all.filter(c=>c.role==='student'),lastCorrection=students.filter(c=>correction(c.text)).at(-1)
@@ -17,7 +17,7 @@ export function buildCandidates({ticket,messages=[],counselorId,eventId,result='
  const replies=all.filter(c=>c.role!=='student').slice(-18)
  return {candidates:[...studentBudget,...replies],truncated:current.length>22||all.filter(c=>c.role!=='student').length>18||omittedLong,omittedLong,corrected:!!lastCorrection}
 }
-const excerpt=c=>({text:c.text,ref:c.ref})
+const excerpt=c=>({text:c.text,ref:c.ref,kind:c.role==='result'?'resolution-result':c.role==='teacher'?'sent-reply':'student-statement'})
 export function memoryConflicts(candidates) {
  const students=candidates.filter(c=>c.role==='student'),teachers=candidates.filter(c=>c.role!=='student')
  const pairs=[[/已(?:经)?提交|已经交|交了|已上传/,/未收到(?:相关)?(?:材料|申请)|没有收到(?:材料|申请)|系统(?:中)?(?:未|没有|没)查到|未查到(?:提交|申请|材料|收件)/,'提交情况存在未核实差异'],[/未提交|没有提交|尚未提交/,/已查到(?:提交|申请|材料|收件)|已收到(?:材料|申请)/,'提交情况存在未核实差异']]
@@ -56,5 +56,5 @@ export async function selectMemory(input,{generate=chatJson,timeoutMs=8000}={}) 
  const suggestions=replies.flatMap(c=>safeMemoryActions(c.text).map(text=>({text,ref:c.ref,kind:'suggestion'})))
  const actions=[...new Set(suggestions.map(c=>c.text))]
  const recordedActions=(input.ticket.timeline||[]).filter(e=>e.id&&['accepted','transferred'].includes(e.type)).map(e=>({text:e.type==='accepted'?'记录了接单':'记录了转交',at:e.at,ref:{kind:'timeline',id:e.id}}))
- return {schema:3,status:finalQuestion.text&&(replies.length||actions.length)?'ready':'insufficient',method,fallbackReason,facet,topic:facet,finalQuestion,context,background:context,supplements:context,replies,suggestions,recordedActions,needsReconciliation:conflicts.length>0,conflicts,actions,replyPoints:[],timeline:recordedActions,outcome:'辅导员标记已解决',cautions:[...(conflicts.length?['存在未核实差异，仅供查看，不参与自动回复参考。']:[]),'历史答复仅适用于当次咨询；金额、日期、资格和审批结论须重新核对现行依据。'],eventId:input.eventId,sourceVersion:input.eventId,at:new Date().toISOString(),model:{...modelMeta,promptVersion:'counselor.memory-select@v2',latencyMs:Date.now()-start},meta:{truncated,omittedLong,corrected}}
+ return {schema:4,policyRefs:[],policyClaims:[],policyMappingStatus:'methods-only',status:finalQuestion.text&&(replies.length||actions.length)?'ready':'insufficient',method,fallbackReason,facet,topic:facet,finalQuestion,context,background:context,supplements:context,replies,suggestions,recordedActions,needsReconciliation:conflicts.length>0,conflicts,actions,replyPoints:[],timeline:recordedActions,outcome:'辅导员标记已解决',cautions:[...(conflicts.length?['存在未核实差异，仅供查看，不参与自动回复参考。']:[]),'历史答复仅适用于当次咨询；金额、日期、资格和审批结论须重新核对现行依据。'],eventId:input.eventId,sourceVersion:input.eventId,at:input.resolvedAt||input.ticket.timeline?.find(e=>e.id===input.eventId)?.at||null,model:{...modelMeta,promptVersion:'counselor.memory-select@v2',latencyMs:Date.now()-start},meta:{truncated,omittedLong,corrected}}
 }

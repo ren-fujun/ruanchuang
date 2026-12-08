@@ -1,3 +1,6 @@
+import { AppointmentAdvice } from './AppointmentAdvice';
+import { AvailabilityGrid } from './AvailabilityGrid';
+import './staff-appointments.css';
 import { CalendarDays, ArrowLeft } from "lucide-react";
 import "./student-appointments.css";
 import { useEffect, useRef, useState } from "react";
@@ -53,6 +56,9 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
   const [onlyWaiting, setOnlyWaiting] = useState(false);
   useAppointmentActivity(list.refresh);
   const appointments = list.data?.items || [];
+  const readRequests=useRef(new Set<string>());
+  useEffect(()=>{if(student||!list.data)return;let active=true;const visible=new Set(list.data.items.map(a=>a.id));void request<{notifications:{id:string;type:string;appointmentId?:string;read:boolean}[]}>('/notifications').then(async({notifications})=>{if(!active)return;const fresh=notifications.filter(n=>!n.read&&n.type==='appointment_request'&&visible.has(n.appointmentId||'')&&!readRequests.current.has(n.id));await Promise.all(fresh.map(async n=>{await request('/notifications/'+encodeURIComponent(n.id)+'/read',{method:'POST',body:'{}'});readRequests.current.add(n.id)}));if(active&&fresh.length)window.dispatchEvent(new Event('zhihui:refresh-unread'))}).catch(()=>{});return()=>{active=false}},[student,list.data]);
+
   const waitingCount = appointments.filter(appointment => appointment.needsReply).length;
   const displayed = onlyWaiting ? appointments.filter(appointment => appointment.needsReply || appointment.id === activeChat) : appointments;
   useEffect(() => {
@@ -79,6 +85,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
   const [starts, setStarts] = useState("");
   const [ends, setEnds] = useState("");
   const [reason, setReason] = useState("");
+  const [cancelling,setCancelling]=useState<string|null>(null);
   const [deadline, setDeadline] = useState<Record<string, string>>({});
   const [adviceBusy, setAdviceBusy] = useState(false);
   const [advice, setAdvice] = useState<Advice | null>(null);
@@ -133,7 +140,8 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
   return <div className={"c-page c-appointments"+(student?" student-appointments":"")}>
     <header className={student?"student-service-header":undefined}><h1>{student && <CalendarDays size={27} aria-hidden="true"/>}{historyOnly ? "预约沟通进度" : student ? "申请预约" : "预约与排班"}</h1>{student&&<Link className="student-service-home" to={historyOnly?"/student/progress":"/student/home"}><ArrowLeft size={18} aria-hidden="true"/>{historyOnly?"返回进度总览":"返回首页"}</Link>}</header>
 
-    {!historyOnly && <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
+    {!historyOnly && student && <Panel title={student ? "选择预约时段" : "生成接待窗口"}>
+      <p>已开放时段有空位即可预约成功，满额自动候补，无需辅导员再次确认。</p>
       <form className="c-form" onSubmit={e => {
         e.preventDefault();
         if (student ? !validRequest : !validTime) return;
@@ -141,7 +149,7 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
           () => student
             ? write("/appointments", { slotIds: selected, topic, minutes: estimate, category, bookingMode, ...(consultationSessionId ? { consultationSessionId, consultationSummary, consultationTurn } : {}), ...(ticketId ? { ticketId } : {}), requestId: key.current })
             : write("/appointments/slots", { startsAt: new Date(starts).toISOString(), endsAt: new Date(ends).toISOString(), allowQuickSigning }),
-          student ? "申请已提交，等待辅导员排班" : "预约窗口已开放",
+          student ? "已提交：有空位自动预约，满额进入候补，请查看下方结果" : "预约窗口已开放",
           () => {
             key.current = operationId();
             setTopic("");
@@ -212,14 +220,8 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
         {action.feedback}<button className="c-primary" disabled={action.busy || (student ? !validRequest : !validTime)}>{student ? "提交申请（" + selected.length + "/2）" : "开放预约窗口"}</button>
       </form>
     </Panel>}
-    {!student && <Panel title="接待时间周视图"><LoadState resource={slots}><AppointmentWeek slots={slotItems} selected={[]} onToggle={()=>{}} readOnly/>
-      {slotItems.map(slot => <div className="c-row" key={slot.id}>
-        <span className="c-grow">{date(slot.startsAt)}–{clock(slot.endsAt)}
-          <small>{slot.available ? (slot.full ? "普通时段已满" : "开放预约") : "已结束"} · {slot.allowQuickSigning ? "允许穿插签字" : "独立安排"}</small>
-        </span>
-        <button disabled={action.busy || !slot.available} onClick={() => void action.run(() => write("/appointments/batch", { slotId: slot.id }), "排班已生成")}>生成排班</button>
-      </div>)}
-      {!slotItems.length && <p>尚未开放窗口。</p>}
+    {student&&!historyOnly&&<details className="student-busy-overview"><summary>查看老师公开的忙碌时段</summary><AvailabilityGrid slots={slotItems} readOnly onSaved={()=>{}}/></details>}
+    {!student && <Panel title="接待时间 · 半小时排班"><LoadState resource={slots}><AvailabilityGrid slots={slotItems} appointments={appointments} onSaved={()=>slots.reload()}/>
     </LoadState></Panel>}
     <Panel title={student ? "预约沟通记录" : "预约申请与排班结果"}><LoadState resource={list}>
       {historyOnly && action.feedback}
@@ -227,31 +229,26 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
         <button type="button" aria-pressed={!onlyWaiting} onClick={() => setOnlyWaiting(false)}>全部预约</button>
         <button type="button" aria-pressed={onlyWaiting} onClick={() => setOnlyWaiting(true)}>待回复（{waitingCount}）</button>
       </div>}
-      {displayed.length > 0 && <label>取消说明<input className="c-input" maxLength={200} value={reason} onChange={e => setReason(e.target.value)} /></label>}
+
       {displayed.map(a => {
         const peerName = student ? a.ownerName : a.studentName;
         const chatOpen = activeChat === a.id;
-        return <div className="c-appointment-entry" key={a.id}>
+        return <div className="c-appointment-entry booking-simple" key={a.id}>
           <div className="c-row">
             <span className="c-grow">
-              <strong>{a.topic}</strong>
-              <small>{date(a.startsAt)}{a.startsAt && a.endsAt ? "–" + clock(a.endsAt) : ""} · {peerName} · {statusLabel(a.status)}</small>
-              <small>{bookingDetails(a)}</small>
+              <strong className="booking-topic">{a.topic}</strong>
+              <div className="booking-time"><CalendarDays size={18}/>{date(a.startsAt)}{a.startsAt && a.endsAt ? "–"+clock(a.endsAt):""}</div><small>{peerName} · {statusLabel(a.status)}</small>
+
             </span>
-            {!student && (a.status === "pending" || a.status === "waitlisted") && <div className="c-appointment-actions">
-              <input aria-label="办理截止时间" type="datetime-local" value={deadline[a.id] || ""} onChange={e => setDeadline(v => ({ ...v, [a.id]: e.target.value }))} />
-              <button disabled={action.busy || !deadline[a.id]} onClick={() => void action.run(
-                () => write("/appointments/" + a.id + "/confirm-deadline", { deadlineAt: new Date(deadline[a.id]).toISOString(), version: a.version, requestId: operationId() }, "PATCH"),
-                "办理期限已设置")}>确认办理期限</button>
-            </div>}
-            {(a.status === "pending" || a.status === "scheduled" || a.status === "waitlisted") && <button disabled={action.busy} onClick={() => void action.run(
-              () => write("/appointments/" + a.id + "/cancel", { version: a.version, reason, requestId: key.current }),
-              "预约已取消", () => { key.current = operationId(); setReason(""); })}>取消预约</button>}
+
+            {['pending','scheduled','waitlisted'].includes(a.status)&&<button type="button" className="appointment-cancel-trigger" onClick={()=>{setCancelling(cancelling===a.id?null:a.id);setReason('')}}>取消预约</button>}
           </div>
-          {(a.status === "pending" || a.status === "waitlisted" || a.confirmDeadlineAt) && <p>办理截止时间：{a.confirmDeadlineAt ? date(a.confirmDeadlineAt) : "待辅导员设置"}</p>}
+          {cancelling===a.id&&<div className="appointment-cancel-box"><strong>取消本次预约</strong><label>原因说明（选填）<textarea maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} placeholder="向对方说明时间变动或其他原因"/></label><div><button type="button" disabled={action.busy} onClick={()=>void action.run(()=>write('/appointments/'+a.id+'/cancel',{version:a.version,reason,requestId:key.current}),'预约已取消',()=>{key.current=operationId();setReason('');setCancelling(null)})}>确认取消</button><button type="button" onClick={()=>setCancelling(null)}>保留预约</button></div></div>}
+
           {!student && a.consultationSummary && <section className="c-consultation-summary"><strong>学生确认的咨询交接摘要</strong><p>学生陈述：{a.consultationSummary.studentStatement}</p>{a.consultationSummary.goal&&<p>希望获得的帮助：{a.consultationSummary.goal}</p>}{a.consultationSummary.policyReferences?.map((r,i)=><p key={i}>依据：{r.title} · {r.source}</p>)}{a.consultationSummary.materials?.map((m,i)=><p key={`material-${i}`}>依据中的材料要求：{m.text}</p>)}{a.consultationSummary.questions?.length ? <p>待确认问题：{a.consultationSummary.questions.join("；")}</p> : null}</section>}
+          {(a as Appointment & {cancelReason?:string}).cancelReason&&<p className="appointment-cancel-reason">取消原因：{(a as Appointment & {cancelReason?:string}).cancelReason}</p>}
           {student && a.outcome && <p>帮扶结果：{a.outcome}</p>}
-          {!student && a.status === "scheduled" && <OutcomeEditor appointment={a} onSaved={list.reload} />}
+          {!student&&<AppointmentAdvice appointment={a}/>}
           <div className="c-appointment-chat-actions">
             <button type="button" aria-expanded={chatOpen} aria-controls={chatOpen ? "appointment-chat-" + a.id : undefined}
               onClick={() => toggleChat(a.id)}>

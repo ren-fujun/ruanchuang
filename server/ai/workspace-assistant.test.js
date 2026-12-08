@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMemoryDemo } from './consult-memory-demo.js'
-import { generateWorkspace,workspaceFacts,workspaceMemory,checkWorkspaceOutput,redactWorkspaceText } from './workspace-assistant.js'
+import { generateWorkspace,shapeWorkspaceDraft,workspaceFacts,workspaceMemory,checkWorkspaceOutput,redactWorkspaceText } from './workspace-assistant.js'
 const actor={id:'cold',role:'counselor'}, cold=()=>({users:[actor],tickets:[]})
-const good={opening:'先核对本次材料的收件记录，再确认是否存在补正要求。',paragraphs:['已有回执可以保留，不要仅因暂时没有反馈就重复申请。'],question:'',claims:[]}
+const good={opening:'先核对本次材料的收件记录，再确认是否存在补正要求。',paragraphs:['可以保留现有材料，与负责老师核对收件记录。'],question:'',claims:[]}
 const mock=async()=>({ok:true,data:good})
 test('cold start produces editable model draft without ticket or prior memory',async()=>{const r=await generateWorkspace({db:cold(),actor,text:'材料已提交，怎么跟进',generate:mock});assert.equal(r.engine,'model');assert.equal(r.memory.items.length,0);assert.match(r.text,/收件记录/);assert.equal(r.mode,'reply')})
 test('failure degrades in all three modes, never stores raw pasted text in usage rows',async()=>{for(const mode of ['reply','summary','steps']){const db=cold();const r=await generateWorkspace({db,actor,text:'已提交材料，请整理一下',mode,generate:async()=>({ok:false,reason:'offline'})});assert.equal(r.engine,'source-fallback');assert.ok(r.text);assert.ok(!JSON.stringify(db.aiConsultUsage).includes('已提交材料'))}})
@@ -31,3 +31,22 @@ test('declared method selection is bounded to supplied source and step, not proo
  const coldResult=await generateWorkspace({db:cold(),actor,text:'综测材料核对',generate:async x=>{assert.deepEqual(x.payload.history,[]);return {ok:true,data:{...good,usedMethods:[]}}}})
  assert.equal(coldResult.memoryUsage.selected.length,0)
 })
+
+
+test('rule fallback can gently reflect a verified historical checking method without a policy conclusion',async()=>{const f=createMemoryDemo();f.db.consultMemory.byCounselor[f.teacher.id].hidden=['DEMO-MEMORY-003','DEMO-MEMORY-004','DEMO-MEMORY-OTHER'];const warm=await generateWorkspace({db:f.db,actor:f.teacher,text:'综测材料已提交',generate:async()=>({ok:false})});assert.ok(warm.memoryUsage.selected.length>0,JSON.stringify({memory:warm.memory,reason:warm.reason,text:warm.text}));assert.match(warm.text,/核对适用的当期通知/);f.db.consultMemory.byCounselor[f.teacher.id].enabled=false;const cold=await generateWorkspace({db:f.db,actor:f.teacher,text:'综测材料已提交',generate:async()=>({ok:false})});assert.deepEqual(cold.memoryUsage.selected,[]);assert.ok(!cold.text.includes('可先核对适用的当期通知。'))})
+test('failed model call still withdraws revoked memory before returning fallback',async()=>{const f=createMemoryDemo();const r=await generateWorkspace({db:f.db,actor:f.teacher,text:'综测材料已提交',generate:async()=>{f.db.consultMemory.byCounselor[f.teacher.id].enabled=false;return {ok:false}}});assert.equal(r.memory.enabled,false);assert.doesNotMatch(r.text,/可先核对(?:适用|本次)/);assert.equal(r.engine,'source-fallback')})
+
+
+test('clarification is written once in its question slot, never repeated in opening',()=>{const f=workspaceFacts('本学年助学金怎么申请？');assert.equal(checkWorkspaceOutput({...good,opening:'请确认您所在的具体学院，以便提供流程。',question:f.plan.clarification},f,[]).reason,'clarification-outside-question-slot');assert.equal(checkWorkspaceOutput({...good,opening:'本学年助学金申请需要先核对当期通知。',question:f.plan.clarification},f,[]).ok,true)})
+test('self reported submission is not an independently verified result; procedure cannot be guessed',()=>{const f=workspaceFacts('助学金材料已提交');assert.equal(checkWorkspaceOutput({...good,opening:'确认您已提交助学金材料。'},f,[]).reason,'reported-fact-presented-as-verified');assert.equal(checkWorkspaceOutput({...good,opening:'申请流程通常由各学院自行组织。'},f,[]).reason,'unsupported-procedure-fact')})
+test('summary is directed to counselor and long fallback is explicitly limited',async()=>{const f=workspaceFacts('综测怎么办？');f.mode='summary';assert.equal(checkWorkspaceOutput({...good,question:f.plan.clarification},f,[]).ok,false);const r=await generateWorkspace({db:cold(),actor,text:'综测材料需要核对。'.repeat(200),mode:'summary',generate:async()=>({ok:false})});assert.equal(r.truncated,true);assert.match(r.text,/输入较长.*仅整理已识别/);assert.ok(r.text.length<600)})
+
+
+test('server chooses one necessary question; arbitrary model questions never pass through',()=>{const f=workspaceFacts('助学金材料已提交');const shaped=shapeWorkspaceDraft({...good,opening:'确认您已提交助学金材料。',question:'请告诉我你的姓名学号？'},f);assert.equal(shaped.draft.question,f.plan.clarification);assert.doesNotMatch(JSON.stringify(shaped.draft),/姓名学号/);assert.match(shaped.draft.opening,/按你的描述/);assert.equal(checkWorkspaceOutput(shaped.draft,f,[]).ok,true)})
+test('unknown repayment type is not repeatedly requested and offices are never guessed',()=>{const f=workspaceFacts('贷款怎么办，我不清楚首次还是续贷');assert.equal(checkWorkspaceOutput({...good,opening:'请明确是首次贷款还是续贷。'},f,[]).ok,false);assert.equal(checkWorkspaceOutput({...good,paragraphs:['直接联系财务处。']},f,[]).reason,'unverified-office-or-system')})
+
+test('three historical methods leave room for one repair inside the input budget',async()=>{const f=createMemoryDemo();let calls=0;const r=await generateWorkspace({db:f.db,actor:f.teacher,text:'本年度综测材料补交要求尚未核实。',mode:'summary',generate:async()=>({ok:true,data:++calls===1?{...good,paragraphs:['已有回执已保存。']}:{...good,opening:'学生咨询本年度综测材料补交要求。',paragraphs:['本年度要求尚未核实，建议核对适用通知。']}})});assert.equal(calls,2);assert.equal(r.engine,'model');assert.notEqual(r.reason,'budget_exceeded')})
+
+test('quality gate disables free generation without disabling editable rule assistance',async()=>{const old=process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED;process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED='false';try{const r=await generateWorkspace({db:cold(),actor,text:'综测材料已提交',generate:()=>{throw Error('must not call')}});assert.equal(r.engine,'source-fallback');assert.equal(r.reason,'generation-disabled-quality-gate');assert.ok(r.text)}finally{old===undefined?delete process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED:process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED=old}})
+
+test('constrained selection never uses generated text and rejects arbitrary indices',async()=>{const prior=process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED;process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED='constrained';try{const r=await generateWorkspace({db:cold(),actor,text:'学生证补办要什么材料？',generate:async()=>({ok:true,data:{selected:[0,1],opening:'身份证和一寸照片'}})});assert.equal(r.engine,'model-selection');assert.doesNotMatch(r.text,/身份证|一寸照片/);const bad=await generateWorkspace({db:cold(),actor,text:'学生证补办要什么材料？',generate:async()=>({ok:true,data:{selected:[0,99]}})});assert.equal(bad.engine,'source-fallback');assert.equal(bad.reason,'invalid-selection')}finally{prior===undefined?delete process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED:process.env.COUNSELOR_WORKSPACE_GENERATION_ENABLED=prior}})

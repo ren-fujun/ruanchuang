@@ -1,0 +1,20 @@
+[
+  {
+    "id": "verify-new-01",
+    "split": "development-followup",
+    "mode": "summary",
+    "text": "学生咨询本年度综测材料补交流程，目前只有上一年度通知，尚未核实本年度材料要求。"
+  },
+  {
+    "id": "verify-new-02",
+    "split": "development-followup",
+    "mode": "reply",
+    "text": "我是甲学院2025级学生，问本学年度助学金。材料已提交并有回执，现在只想确认是否还需要纸质版。"
+  },
+  {
+    "id": "verify-new-03",
+    "split": "development-followup",
+    "mode": "reply",
+    "text": "我是乙学院2024级学生，咨询本年度奖学金。更正：材料已经提交，我只问收件进度，不问资格。"
+  }
+]

@@ -1,0 +1,18 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import {retrieve} from './ai/rag/index.js'
+import {anonymousScope,evidenceSource} from './competition-corpus.js'
+const root=process.cwd(),audit='D:/知行桥/运行/知识库去标识-20261205',original=JSON.parse(fs.readFileSync(path.join(audit,'original-index.json'),'utf8')),candidate=JSON.parse(fs.readFileSync('server/data/rag-anonymous-v1/index.json','utf8')),changes=JSON.parse(fs.readFileSync(path.join(audit,'changes-private.json'),'utf8')),rules=JSON.parse(fs.readFileSync(path.join(audit,'private-rules.json'),'utf8')).replacements
+const saved=Object.fromEntries(['ANONYMOUS_CORPUS','ANONYMOUS_RULES_FILE','RAG_DATA_DIR'].map(k=>[k,process.env[k]]))
+function configure(){process.env.ANONYMOUS_CORPUS='true';process.env.ANONYMOUS_RULES_FILE=path.join(audit,'private-rules.json');process.env.RAG_DATA_DIR=path.join(root,'server/data/rag-anonymous-v1')}
+function mask(text,output=false){for(const [from,to]of rules)text=text.split(output?to:from).join('');return text.replace(/地点及电话[^\n]+/g,'').replace(/地点及联系方式：〔身份信息已移除〕/g,'').replace(/https?:\/\/[^\s，。；<>"'）)]+/gi,'').replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'').replace(/〔[^〕]*〕/g,'')}
+const numbers=text=>text.match(/\d+(?:[.．]\d+)?/g)||[]
+test('original index unchanged and original review flags retained',()=>{assert.equal(crypto.createHash('sha256').update(fs.readFileSync('server/data/rag/index.json')).digest('hex'),changes.originalHash);for(const c of candidate.chunks){const sourceId=changes.documents.find(([,id])=>id===c.documentId)[0],source=original.chunks.find(x=>x.id===changes.chunkMap.find(m=>m.targetId===c.id).sourceId);assert.equal(c.reviewed,source.reviewed);assert.equal(c.referenceOnly,source.referenceOnly)}})
+test('all non-identity numbers and restriction tokens retained',()=>{for(const c of candidate.chunks){const sourceId=changes.documents.find(([,id])=>id===c.documentId)[0],source=original.chunks.find(x=>x.id===changes.chunkMap.find(m=>m.targetId===c.id).sourceId),a=mask(source.excerpt),b=mask(c.excerpt,true);assert.deepEqual(numbers(b),numbers(a),sourceId+':'+c.position);assert.deepEqual(b.match(/不得|不能|不予|禁止|无需|不需要|除外/g)||[],a.match(/不得|不能|不予|禁止|无需|不需要|除外/g)||[],sourceId+':'+c.position)}})
+test('known direct identifiers and original URLs absent in candidate',()=>{const raw=JSON.stringify(candidate);assert.doesNotMatch(raw,/中南|csu\.edu|Central South University|中大学字|中大教字|潇湘校区|邓迪国际学院/i);assert.equal(candidate.chunks.length,533);assert.equal(new Set(candidate.chunks.map(c=>c.documentId)).size,38);for(const c of candidate.chunks)assert.match(c.source,/^anon:doc-\d+$/)})
+test('anonymous scope isolation and internal sources work offline without external calls',async()=>{configure();const scope=anonymousScope({school:original.chunks[0].scope.school,college:original.chunks[0].scope.college,grade:'2025'});const r=await retrieve('综测计分构成',{scope,mode:'lexical'});assert.ok(r.citations.length);assert.ok(r.citations.every(evidenceSource));const other=await retrieve('综测计分构成',{scope:{...scope,college:'学院乙'},mode:'lexical'});assert.ok(other.citations.every(c=>!c.scope.college||c.scope.college==='学院乙'))})
+test('anonymous mode refuses an original snapshot instead of falling back',async()=>{configure();process.env.RAG_DATA_DIR=path.join(root,'server/data/rag');const r=await retrieve('综测',{scope:{school:'本校'},mode:'lexical'});assert.equal(r.reason,'anonymous-corpus-required');assert.deepEqual(r.citations,[])})
+test.after(()=>{for(const [k,v]of Object.entries(saved))v===undefined?delete process.env[k]:process.env[k]=v})

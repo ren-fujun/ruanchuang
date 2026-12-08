@@ -1,3 +1,4 @@
+import './ticket-detail-layout.css'
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -269,7 +270,7 @@ export function CounselorTicketDetail() {
 
   const statusTitle =
     ticket.status === 'pending_review'
-      ? '等待你审核与分派'
+      ? '待处理 · 可直接答复或审核分派'
       : ticket.status === 'assigned'
         ? '已分派，等待部门接单'
         : ticket.status === 'processing'
@@ -291,7 +292,7 @@ export function CounselorTicketDetail() {
           <button className="icon-button on-dark" onClick={() => navigate(-1)} aria-label="返回">
             <ArrowLeft size={19} />
           </button>
-          <span>REQUEST · {ticket.id}</span>
+          <span>诉求编号 · {ticket.id}</span>
           <button className="icon-button on-dark" onClick={() => setMoreOpen(true)} aria-label="更多操作">
             <MoreHorizontal size={19} />
           </button>
@@ -312,7 +313,7 @@ export function CounselorTicketDetail() {
           <Avatar name={ticket.studentName} tone="peach" size={38} />
           <div>
             <strong>{ticket.studentName}</strong>
-            <span>{ticket.college} · 2023 级 · 第 {data.student.historyCount} 次求助</span>
+            <span>{ticket.college} · {data.student.grade} · 历史 {data.student.historyCount} 单</span>
           </div>
 
         </div>
@@ -329,7 +330,48 @@ export function CounselorTicketDetail() {
         <span className="detail-hero-glow counselor-glow" />
       </section>
 
+      {['pending_review', 'assigned', 'processing', 'awaiting_confirm'].includes(ticket.status) && (
+        <div className="detail-action-bar counselor-action-bar">
+          {ticket.status === 'assigned' && (
+            <button className="icon-action-button" onClick={() => setUrgeOpen(true)} aria-label="催办">
+              <BellRing size={18} />
+            </button>
+          )}
+          {ticket.status === 'processing' && (
+            <button className="icon-action-button" onClick={() => setUrgeOpen(true)} aria-label="催办">
+              <BellRing size={18} />
+            </button>
+          )}
+          {data.permissions.canResolveDirectly && <button className="primary-button direct-resolve-button" onClick={() => setResolveOpen(true)}>直接答复并记录结果</button>}
+          {ticket.status === 'pending_review' ? (
+            <button className="secondary-button" onClick={openReview}>
+              <ClipboardCheck size={17} />
+              审核并分派
+            </button>
+          ) : ticket.status === 'assigned' ? (
+            <button className="primary-button grow" onClick={() => setAcceptOpen(true)}>
+              <CheckCheck size={17} />
+              记录部门接单
+            </button>
+          ) : ticket.status === 'processing' ? (
+            <button className="primary-button grow" onClick={() => setResolveOpen(true)}>
+              <BadgeCheck size={17} />
+              录入处置结果
+            </button>
+          ) : (
+            <button className="primary-button grow" onClick={remindConfirm} disabled={actionLoading}>
+              <Send size={17} />
+              提醒学生确认
+            </button>
+          )}
+          <button className="icon-action-button" onClick={() => setMoreOpen(true)} aria-label="更多">
+            <MoreHorizontal size={19} />
+          </button>
+        </div>
+      )}
+
       <div className="detail-content counselor-detail-content">
+        <div className="ticket-detail-primary">
         {ticket.risk === 'high' && (
           <section className="counselor-risk-banner">
             <span><AlertTriangle size={18} /></span>
@@ -344,8 +386,7 @@ export function CounselorTicketDetail() {
         <section className="counselor-request-card">
           <div className="counselor-request-head">
             <div>
-              <div className="eyebrow">学生原文</div>
-              <h2>{ticket.title}</h2>
+              <h2>学生诉求</h2>
             </div>
             <span className="ticket-id-small">#{ticket.id.slice(-5)}</span>
           </div>
@@ -373,20 +414,21 @@ export function CounselorTicketDetail() {
             <div className="brief-title">
               <span><Sparkles size={15} /></span>
               <div>
-                <div className="eyebrow">AI ASSESSMENT</div>
+
                 <h2>AI 诉求总结</h2>
               </div>
             </div>
             <span className="brief-confidence">老师核对后使用</span>
           </div>
-          {ticket.chat?.canRead && <div className="ticket-assist-buttons" style={{ marginBottom: 16 }}>
+          {ticket.chat?.canRead && <div className="ticket-assist-buttons" style={{ marginBottom: 8 }}>
             <button type="button" disabled={aiBusy} onClick={() => assistRef.current?.generate('summary')}>更新摘要</button>
             <button type="button" disabled={aiBusy || !ticket.chat.canSend} onClick={() => assistRef.current?.generate('reply')}>生成回复草稿</button>
           </div>}
           {updatedSummary.length ? updatedSummary.map((item, index) => <p className="brief-summary" key={index}>{item.section === 'conflict' ? '待核实：' : item.section === 'progress' ? '已有进展：' : ''}{item.text}</p>) : <p className="brief-summary">{ticket.ai.summary}</p>}
-          {currentAssist?.memoryInfo && <p className="muted">{currentAssist.memoryInfo.count ? `本次参考了 ${currentAssist.memoryInfo.count} 条本人历史处理记录，仍需核对是否适用。` : '本次按当前诉求正常总结，暂无适用的个人处理参考。'}</p>}
+          {currentAssist?.memoryInfo && <p className="muted">{currentAssist.memoryInfo.count ? `本次参考了 ${currentAssist.memoryInfo.count} 条本人历史处理记录，仍需核对是否适用。` : '本次按当前诉求整理，未采用历史处理方法。'}</p>}
           {currentAssist && <details className="consult-summary-evidence"><summary>查看总结依据</summary>{currentAssist.summary.map((item,index)=><p key={index}>{item.quote || currentAssist.sources.find(s=>s.id===item.sourceId)?.text || item.text}</p>)}</details>}
           {currentAssist && <p className="muted">AI 辅助整理，请核对后使用。{currentAssist.engine === 'source-extract-fallback' ? '当前使用原文摘录。' : ''}{currentAssist.truncated ? '仅覆盖部分记录。' : ''}</p>}
+          <details className="brief-metadata"><summary>分类与风险提示</summary>
           <div className="brief-risk-line">
             <ShieldLine risk={ticket.risk} />
             <span>{ticket.studentFlaggedHighRisk ? '学生主动标记，请尽快联系学生并核实。' : ticket.ai.riskReason}</span>
@@ -394,13 +436,14 @@ export function CounselorTicketDetail() {
           <div className="brief-grid">
             <div><span>识别类型</span><strong>{ticket.category}</strong></div>
             <div><span>情绪倾向</span><strong>{ticket.ai.sentiment}</strong></div>
-            <div><span>建议部门</span><strong>{ticket.ai.suggestedDepartments.map((item) => departments.find((d) => d.id === item)?.short || item).join(' / ')}</strong></div>
+            <div><span>建议部门</span><strong>{ticket.ai.suggestedDepartments.map((item) => departments.find((d) => d.id === item)?.short || item).join(' / ') || '暂无建议'}</strong></div>
             <div><span>紧急等级</span><strong className={`text-${ticket.urgency}`}>{ticket.urgencyLabel}</strong></div>
           </div>
           <div className="brief-tags">
             {ticket.ai.tags.map((tag) => <span key={tag}>#{tag}</span>)}
 
           </div>
+          </details>
 
         </section>
 
@@ -423,6 +466,8 @@ export function CounselorTicketDetail() {
 
 
 
+        </div>
+        <aside className="ticket-detail-secondary">
         <section className="student-context-card">
           <div className="student-context-head">
             <Avatar name={ticket.studentName} tone="peach" size={44} online />
@@ -446,12 +491,13 @@ export function CounselorTicketDetail() {
         <section className="counselor-timeline-card">
           <div className="card-head">
             <div>
-              <div className="eyebrow">TRACEABLE TIMELINE</div>
+
               <h2>处置轨迹</h2>
             </div>
             <span className="live-label"><i />全程留痕</span>
           </div>
           <div className="timeline">
+            {!timeline.length && <p className="case-empty-state">暂无处置记录。答复、分派或添加备注后，记录会显示在这里。</p>}
             {timeline.map((event: TimelineEvent, index) => {
               const Icon = eventIcons[event.type] || MessageSquare
               const isLast = index === timeline.length - 1
@@ -479,7 +525,7 @@ export function CounselorTicketDetail() {
           <section className="counselor-dept-card">
             <div className="card-head compact">
               <div>
-                <div className="eyebrow">COLLABORATION</div>
+
                 <h2>协同部门</h2>
               </div>
               <button className="text-action" onClick={() => setUrgeOpen(true)}>一键催办<ChevronRight size={13} /></button>
@@ -503,7 +549,7 @@ export function CounselorTicketDetail() {
         {ticket.rating && (
           <section className="counselor-rating">
             <div>
-              <div className="eyebrow">STUDENT FEEDBACK</div>
+
               <h3>学生评价</h3>
             </div>
             <Stars value={ticket.rating.score} size={16} />
@@ -515,7 +561,7 @@ export function CounselorTicketDetail() {
         {ticket.notes.length > 0 && (
           <section className="counselor-notes">
             <div className="card-head compact">
-              <div><div className="eyebrow">INTERNAL NOTES</div><h2>跟进备注</h2></div>
+              <div><h2>跟进备注</h2></div>
             </div>
             {ticket.notes.filter((note) => note.text).map((note) => (
               <div className="note-row" key={note.id}>
@@ -536,47 +582,10 @@ export function CounselorTicketDetail() {
           <Sparkles size={13} />
           所有操作均记录操作人与时间，可追溯审计
         </footer>
+        </aside>
       </div>
 
-      {['pending_review', 'assigned', 'processing', 'awaiting_confirm'].includes(ticket.status) && (
-        <div className="detail-action-bar counselor-action-bar">
-          {ticket.status === 'assigned' && (
-            <button className="icon-action-button" onClick={() => setUrgeOpen(true)} aria-label="催办">
-              <BellRing size={18} />
-            </button>
-          )}
-          {ticket.status === 'processing' && (
-            <button className="icon-action-button" onClick={() => setUrgeOpen(true)} aria-label="催办">
-              <BellRing size={18} />
-            </button>
-          )}
-          {data.permissions.canResolveDirectly && <button className="secondary-button" onClick={() => setResolveOpen(true)}>直接答复</button>}
-          {ticket.status === 'pending_review' ? (
-            <button className="primary-button grow" onClick={openReview}>
-              <ClipboardCheck size={17} />
-              审核并分派
-            </button>
-          ) : ticket.status === 'assigned' ? (
-            <button className="primary-button grow" onClick={() => setAcceptOpen(true)}>
-              <CheckCheck size={17} />
-              记录部门接单
-            </button>
-          ) : ticket.status === 'processing' ? (
-            <button className="primary-button grow" onClick={() => setResolveOpen(true)}>
-              <BadgeCheck size={17} />
-              录入处置结果
-            </button>
-          ) : (
-            <button className="primary-button grow" onClick={remindConfirm} disabled={actionLoading}>
-              <Send size={17} />
-              提醒学生确认
-            </button>
-          )}
-          <button className="icon-action-button" onClick={() => setMoreOpen(true)} aria-label="更多">
-            <MoreHorizontal size={19} />
-          </button>
-        </div>
-      )}
+
 
       <Sheet
         open={reviewOpen}
@@ -760,7 +769,7 @@ export function CounselorTicketDetail() {
           </button>
           <div className="more-context">
             <UserRound size={15} />
-            学生上下文：{data.student.name} · 历史 {data.student.historyCount} 单 · {data.student.tags.join(' / ')}
+            学生上下文：{data.student.name} · 历史 {data.student.historyCount} 单 · {data.student.tags.join(' / ') || '暂无建议'}
           </div>
         </div>
       </Sheet>
@@ -834,6 +843,3 @@ function ShieldLine({ risk }: { risk: string }) {
     </span>
   )
 }
-
-
-

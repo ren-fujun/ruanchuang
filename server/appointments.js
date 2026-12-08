@@ -83,6 +83,25 @@ export function mountAppointments(app, { db, save, requireAuth, generate, onNoti
     const quickSigningAvailable = allowQuickSigning && available && (!full || !!findTime(s, { minutes: 1, bookingMode: 'quick-signing' }, items(), earliest))
     return { ...s, available, full, allowQuickSigning, quickSigningAvailable, ownerName: db.users.find(x=>x.id===s.counselorId)?.name||'辅导员' }
   }
+
+  app.get('/api/appointments/availability',requireAuth,(req,res)=>{
+    if(!['student','counselor'].includes(req.user.role))return res.sendStatus(403)
+    const visible=x=>req.user.role==='counselor'?x.counselorId===req.user.id:appointmentRelationshipActive(db.users,x.counselorId,req.user.id)
+    res.json({items:(db.appointmentBusyTimes||[]).filter(visible).map(({id,counselorId,startsAt,endsAt,publicReason})=>({id,counselorId,startsAt,endsAt,publicReason}))})
+  })
+  app.post('/api/appointments/availability',requireAuth,(req,res)=>{
+    if(req.user.role!=='counselor')return res.sendStatus(403)
+    const {startsAt,kind,publicReason=''}=req.body||{},start=Date.parse(startsAt),end=start+30*minute
+    if(!Number.isFinite(start)||start<=Date.now()||start%1800000||!['free','busy','clear'].includes(kind)||typeof publicReason!=='string'||publicReason.length>80)return bad(res,'请选择未来的半小时时段，公开说明不超过80字。')
+    const range={startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString()};db.appointmentBusyTimes||=[]
+    const occupied=slots().filter(s=>s.counselorId===req.user.id&&overlaps(s,range))
+    if(occupied.some(s=>Date.parse(s.startsAt)!==start||Date.parse(s.endsAt)!==end))return bad(res,'该时段已有较长预约窗口，请保留原窗口安排。',409)
+    if(occupied.some(s=>items().some(a=>['pending','scheduled','waitlisted'].includes(a.status)&&(a.slotIds||[a.slotId]).includes(s.id))))return bad(res,'该窗口已有预约申请，请先处理预约，不能直接覆盖。',409)
+    db.appointmentSlots=slots().filter(s=>!occupied.includes(s));db.appointmentBusyTimes=db.appointmentBusyTimes.filter(s=>s.counselorId!==req.user.id||!overlaps(s,range))
+    if(kind==='free')db.appointmentSlots.push({id:crypto.randomUUID(),counselorId:req.user.id,...range,allowQuickSigning:false})
+    if(kind==='busy')db.appointmentBusyTimes.push({id:crypto.randomUUID(),counselorId:req.user.id,...range,publicReason:publicReason.trim()})
+    save();res.json({saved:true})
+  })
   app.get('/api/appointments/slots', requireAuth, (req, res) => res.json({ items: slots().filter(s => related(req.user, s)).map(slotView) }))
   app.post('/api/appointments/slots', requireAuth, (req, res) => {
     if (req.user.role !== 'counselor') return res.sendStatus(403)
@@ -90,6 +109,7 @@ export function mountAppointments(app, { db, save, requireAuth, generate, onNoti
     if (!Number.isFinite(start) || !Number.isFinite(end) || start <= Date.now() || end <= start || end-start > 12*3600000 || start%300000 || end%300000) return bad(res,'请选择未来的时间窗口，起止时间需按5分钟对齐。')
     if (req.body.allowQuickSigning !== undefined && typeof req.body.allowQuickSigning !== 'boolean') return bad(res, '请选择是否允许穿插签字。')
     const slot={id:crypto.randomUUID(),counselorId:req.user.id,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),allowQuickSigning:req.body.allowQuickSigning === true}
+    if((db.appointmentBusyTimes||[]).some(s=>s.counselorId===req.user.id&&overlaps(s,slot)))return bad(res,'该窗口与已标记的忙碌时间冲突。',409)
     if(slots().some(s=>s.counselorId===req.user.id&&overlaps(s,slot))) return bad(res,'开放时段冲突。',409)
     slots().push(slot);save();res.status(201).json({item:slot})
   })
@@ -132,7 +152,10 @@ export function mountAppointments(app, { db, save, requireAuth, generate, onNoti
       item.consultationSessionId = consultation.id
       item.consultationSummary = structuredClone({ studentStatement: confirmedSummary.trim(), policyReferences: (result.citations || []).map(c => ({ id: c.id, title: c.title, source: c.source, documentId: c.documentId, clauseId: c.clauseId, policyVersion: c.policyVersion })), questions: result.questions || [], materials: result.materials || [], facts: result.context?.facts || [], goal: result.context?.goal && confirmedSummary.includes(result.context.goal) ? result.context.goal : '', evidenceStatus: result.evidenceStatus || 'unverified-legacy', supportedClaims: result.claims || [], sourceTurn: consultation.turns.length, status: 'student-confirmed-draft' })
     }
-    items().push(item);notify(item.counselorId,'appointment_request',item.id,'收到新的预约申请');save();res.status(201).json({item:view(item,req.user)})
+    items().push(item)
+    const queue=items().filter(a=>a.counselorId===item.counselorId&&appointmentRelationshipActive(db.users,a.counselorId,a.studentId)&&['pending','waitlisted'].includes(a.status)&&(a.slotIds||[a.slotId]).some(id=>ids.includes(id))).sort(priority)
+    for(const candidate of queue){const previous=candidate.status;place(candidate);if(candidate.status!==previous)notify(candidate.studentId,candidate.status==='scheduled'?'appointment_scheduled':'appointment_waitlisted',candidate.id,candidate.status==='scheduled'?'预约成功，请按已安排的时间参加':'所选时段暂无空位，已加入候补')}
+    notify(item.counselorId,'appointment_request',item.id,item.status==='scheduled'?'新增预约已自动安排时间':'新增预约已进入候补');save();res.status(201).json({item:view(item,req.user)})
     } catch (error) { if (error.status) res.status(error.status).json({ code: error.code, message: error.message }); else next(error) }
   })
   const place = a => {

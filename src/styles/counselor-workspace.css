@@ -698,3 +698,4 @@ body.theme-counselor {
     transform: none;
   }
 }
+.sidebar-leave-alert{display:inline-flex!important;align-items:center;gap:6px;margin-left:auto;color:#cf5368;font-size:12px;background:#fbe9ed;padding:3px 7px;border-radius:12px}.sidebar-leave-alert i{display:block;width:6px;height:6px;border-radius:50%;background:#dc5a6c}

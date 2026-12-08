@@ -66,3 +66,7 @@ test('past physical handover is not an annual eligibility inquiry, and natural c
  const c=buildReplyPlan(context('想了解2020—2021学年困难补助。','我把年度说错了，只需要问2021—2022学年。'))
  assert.equal(c.facet,'困难补助');assert.ok(!c.text.includes('2020'));assert.ok(c.lead.includes('2021—2022'))
 })
+
+
+test('new verification after frozen correction failures: loan topic is replaced by scholarship',()=>{const p=buildReplyPlan(context('先问贷款。更正：我现在问奖学金，本年度材料已经提交。'));assert.equal(p.facet,'奖学金');assert.equal(p.submitted,true)})
+test('new verification after frozen correction failures: unrelated original topic does not survive',()=>{const p=buildReplyPlan(context('学生证怎么办。更正：我问助学贷款续贷材料，已经交给老师了。'));assert.equal(p.facet,'贷款');assert.equal(p.submitted,true);assert.equal(p.clarification,null)})

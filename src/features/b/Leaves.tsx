@@ -30,7 +30,7 @@ function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: ()
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const act = async (action: string) => {
     setBusy(true); setError('')
-    try { await call(`/b/leaves/${item.id}/decision`, { action, note, version: item.version, requestId: crypto.randomUUID() }); await refresh() }
+    try { await call(`/b/leaves/${item.id}/decision`, { action, note, version: item.version, requestId: crypto.randomUUID() }); await refresh(); window.dispatchEvent(new Event('zhixing:leaves-changed')) }
     catch (e: any) { setError(e.message); await refresh().catch(() => {}) }
     finally { setBusy(false) }
   }
@@ -65,7 +65,7 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHo
   const rangeEnd = Date.parse(endsOn+'T'+endTime+':00+08:00')
   const hours = (rangeEnd-rangeStart)/3600000
   const selectSlot = (value:string) => { setSlot(value); const times:Record<string,string[]>={morning:['08:00','12:00'],afternoon:['14:00','18:00'],all:['00:00','23:59']}; if(times[value]){setStartTime(times[value][0]);setEndTime(times[value][1])} }
-  const visibleItems = leaveId ? items.filter(item => item.id === leaveId) : items
+  const visibleItems = [...(leaveId ? items.filter(item => item.id === leaveId) : items)].sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending') || Date.parse(a.startsAt)-Date.parse(b.startsAt))
   return <div className="b-leaves">
     <header className={studentHome ? 'student-service-header' : undefined}>
       <h2>{historyOnly ? '请假审批进度' : role === 'student' ? '我的请假' : '请假审批'}</h2>
@@ -95,11 +95,11 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHo
       <button className="b-leave-submit" disabled={busy}>{busy ? '正在提交…' : '提交请假申请'}</button>
     </form>}
     {loaded && !visibleItems.length && <div className="b-leave-empty"><ClipboardList size={30} aria-hidden="true"/><div><h3>{leaveId ? '找不到该请假记录' : '暂无请假记录'}</h3><p>{leaveId ? '请返回列表查看其他记录。' : '提交申请后，可在这里查看审批进度。'}</p></div></div>}
-    {visibleItems.map(item => <article className="b-leave-card" key={item.id}>
-      <h3>{historyOnly ? leaveStatusLabels[item.status] : `${item.studentName} · ${leaveStatusLabels[item.status]}`}</h3>
+    {visibleItems.map(item => <article className={'b-leave-card'+(item.status==='pending'?' is-pending':'')} key={item.id}>
+      <h3>{item.status==='pending'&&<i className="pending-leave-dot" aria-label="待审批"/>}{historyOnly ? leaveStatusLabels[item.status] : `${item.studentName} · ${leaveStatusLabels[item.status]}`}</h3>
       <p>{item.educationLevel === 'undergraduate' ? '本科生' : '研究生'} · 审批人：{item.approverName}</p>
-      <p>{item.timePrecision === 'date' ? item.startsOn + ' 至 ' + item.endsOn + '（含当天）' : new Date(item.startsAt).toLocaleString() + ' 至 ' + new Date(item.endsAt).toLocaleString()}</p>
-      <p>原因：{item.reason}</p>
+      <p className="leave-record-time"><CalendarDays size={18}/><span>{item.timePrecision === 'date' ? item.startsOn + ' 至 ' + item.endsOn + '（含当天）' : new Date(item.startsAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) + ' 至 ' + new Date(item.endsAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></p>
+      <div className="leave-record-reason"><span>请假原因</span><p>{item.reason}</p></div>
       {item.decision && <p>审批意见：{item.decision.note}</p>}
       {role !== 'student' && item.status === 'pending' && <Decision item={item} call={call} refresh={refresh} />}
     </article>)}

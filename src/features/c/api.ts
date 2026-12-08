@@ -35,6 +35,8 @@ export interface Slot {
   quickSigningAvailable?: boolean;
 }
 export interface Appointment {
+  slotId?: string;
+  slotIds?: string[];
   id: string;
   version: number;
   status: string;
@@ -53,6 +55,7 @@ export interface Appointment {
   consultationSummary?: { goal?: string; evidenceStatus?: string; studentStatement?: string; sourceTurn?: number; facts?: {text:string;sourceTurn:number}[]; materials?: {text:string;citationIds:string[]}[]; policyReferences?: { id?: string; title: string; source: string; documentId?: string; clauseId?: string; policyVersion?: string }[]; questions?: string[]; status?: string } | null;
 }
 export interface AcademicCase extends CaseItem {
+  examCycle?: {term:string;phase:"final"|"makeup";roundId:string;needsContact:boolean;archived:boolean};
   studentName: string;
   course: string;
   result: { value: 'passed' | 'failed'; source: string; at: string } | null;

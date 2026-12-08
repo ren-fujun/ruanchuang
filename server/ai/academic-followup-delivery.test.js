@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {workspaceFacts}from './workspace-assistant.js';import {answerPlan}from './answer-plan.js';
+test('academic consultation provides concrete conditional follow-up, never invents outcomes or dates',()=>{const p=answerPlan(workspaceFacts('学生高等数学期末未通过，已约好周三与导师谈话。请整理跟进安排，不编造补考日期。'));assert.equal(p.intent,'academic-followup');assert.match(p.next,/薄弱|困难/);assert.match(p.next,/导师/);assert.match(p.next,/正式|教务/);assert.doesNotMatch(p.next,/保证通过|已解除|12月\d+日/)});

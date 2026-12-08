@@ -1,3 +1,4 @@
+import { buildPolicyState } from '../policy-state.js'
 import { competitionMode, anonymousScope, anonymousText, policyQuery } from '../../competition-corpus.js'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -79,6 +80,7 @@ export function loadCorpus(manifest, sourceDir) {
   return chunks
 }
 export function permitted(c, scope, now = Date.now()) {
+  if(c.supersededBy||c.retired===true||['effectiveFrom','effectiveUntil'].some(k=>c[k]&&!Number.isFinite(Date.parse(c[k]))))return false
   if (c.effectiveFrom && Date.parse(c.effectiveFrom) > now || c.effectiveUntil && Date.parse(c.effectiveUntil) <= now) return false
   if (c.scope.school !== scope.school || c.scope.college && c.scope.college !== scope.college) return false
   if (Array.isArray(c.scope.grades) && c.scope.grades.length && !c.scope.grades.some(g => String(g).replace(/\D/g, '') === String(scope.grade || '').replace(/\D/g, ''))) return false
@@ -178,7 +180,9 @@ export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl
   scope=anonymousScope(scope);query=anonymousText(query)
   if (snapshot.testOnly && (process.env.RAG_TEST_MODE !== 'true' || process.env.NODE_ENV === 'production')) return { citations: [], engine: 'unavailable', reason: 'test-corpus-disabled' }
   const isolatedTest = snapshot.testOnly === true && process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production'
-  const candidates = snapshot.chunks.filter(c => (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))
+  let policyCatalog=[];try{policyCatalog=JSON.parse(fs.readFileSync(path.join(dataDir(),'catalog.json'),'utf8'))}catch{}
+  const policyState=buildPolicyState(snapshot,policyCatalog).policies
+  const candidates = snapshot.chunks.filter(c => !policyState[c.documentId]?.retired && !policyState[c.documentId]?.clauses[c.clauseId]?.retired && (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))
   const byCandidateId = new Set(candidates.map(c => c.id))
   if (!candidates.length) return { citations: [], engine: 'unavailable', reason: 'no-applicable-reviewed-documents' }
   const lexical = lexicalSearch(query, candidates), started = Date.now()

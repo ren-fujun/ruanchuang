@@ -1,0 +1,106 @@
+[
+  {
+    "id": "dev-context",
+    "question": "我已经提交综测材料，也保存了回执。学院通知版本不确定，是否需要重交？",
+    "result": "建议先核对收件记录，再核对当期通知。",
+    "facet": "综测",
+    "contains": [
+      "综测",
+      "重交",
+      "回执"
+    ]
+  },
+  {
+    "id": "dev-correction",
+    "question": "综测材料怎么交？",
+    "correction": "更正：我问的是助学金材料，已经提交了，是否需要补充？",
+    "result": "建议先核对助学金当期通知与收件记录。",
+    "facet": "助学金",
+    "contains": [
+      "助学金",
+      "已经提交"
+    ]
+  },
+  {
+    "id": "dev-negation",
+    "question": "贷款材料需要重交吗？",
+    "result": "如果没有收到回执，请先核对收件记录，不要直接重复提交。",
+    "facet": "贷款",
+    "contains": [
+      "不要直接重复提交"
+    ]
+  },
+  {
+    "id": "dev-conflict",
+    "question": "综测材料已经提交，怎么跟进？",
+    "result": "系统未查到提交记录，建议先核实。",
+    "facet": "综测",
+    "conflict": true,
+    "contains": [
+      "已经提交",
+      "未查到"
+    ]
+  },
+  {
+    "id": "dev-question",
+    "question": "奖学金申请材料如何核对？我保存了收件回执。",
+    "result": "建议核对当前通知，再确认相关材料记录。",
+    "facet": "奖学金",
+    "contains": [
+      "奖学金",
+      "回执"
+    ]
+  },
+  {
+    "id": "dev-history",
+    "question": "困难认定材料怎么准备？",
+    "result": "去年的提交截止时间为9月30日。建议核对当期通知。",
+    "facet": "困难认定",
+    "contains": [
+      "去年",
+      "9月30日"
+    ]
+  },
+  {
+    "id": "accept-background",
+    "question": "我问的是学生证补办材料。已保留原办理凭证。现在该找谁核对？",
+    "result": "建议联系负责老师核对办理流程。",
+    "facet": "学生证",
+    "contains": [
+      "学生证",
+      "凭证",
+      "核对"
+    ]
+  },
+  {
+    "id": "accept-denial",
+    "question": "奖学金申请我没有提交，目前怎么办？",
+    "result": "已收到申请材料，需要核对申请人。",
+    "facet": "奖学金",
+    "conflict": true,
+    "contains": [
+      "没有提交",
+      "已收到"
+    ]
+  },
+  {
+    "id": "accept-advice",
+    "question": "续贷信息需要再填吗？",
+    "result": "建议核对续贷通知，之后联系负责老师。",
+    "facet": "贷款",
+    "contains": [
+      "建议核对"
+    ]
+  },
+  {
+    "id": "accept-conditional",
+    "question": "综测材料的回执不见了，是否必须再交？",
+    "result": "如果收件方确认已有记录，则不需要重交；没有记录时先联系负责老师核实，不自动认定申请失效。",
+    "facet": "综测",
+    "contains": [
+      "如果",
+      "不需要重交",
+      "不自动认定"
+    ]
+  }
+]

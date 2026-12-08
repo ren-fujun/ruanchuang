@@ -1,3 +1,6 @@
+import { localCounselorModel } from './local-counselor-model.js'
+import crypto from 'node:crypto'
+import { reserveAssistantCall, assistantInputFits, beforeDeadline } from './assistant-budget.js'
 const active = new WeakMap()
 const finiteEnv = (key, fallback, min = 0) => {
   const raw = process.env[key]
@@ -24,19 +27,25 @@ const safeUsage = usage => {
 }
 export async function callTrackedModel({ db, save, generate, prompt, payload, traceId, actorId = 'anonymous', callOptions = {} }) {
   const rows = db.aiConsultUsage ||= []
+  const bounded=String(prompt?.id||'').startsWith('counselor')
+  const deadline=bounded?Math.min(callOptions.deadline||Infinity,Date.now()+(prompt.id==='counselor-natural-assistant'?20000:8000)):null
+  if(bounded)prompt={...prompt,maxTokens:Math.min(prompt.maxTokens||1024,1024),temperature:prompt.temperature??0}
   let pool = active.get(db)
   if (!pool) { pool = { total: 0, actors: new Map() }; active.set(db, pool) }
   const actor = actorId || 'anonymous'
   const reject = reason => { rows.push({ traceId, purpose: prompt.id, actorId: actor, at: new Date().toISOString(), status: 'rejected', reason, attempts: 0, actualAttempts: 0, usage: null, estimatedCostCny: 0, pricingStatus: 'not-called' }); save(); return { ok: false, reason } }
+  if(bounded&&process.env.ANONYMOUS_CORPUS==='true'&&process.env.ANONYMOUS_POLICY_ONLY==='true'&&!localCounselorModel())return reject('anonymous-policy-only')
+  if(bounded&&typeof prompt.build==='function'&&!assistantInputFits(prompt,payload))return reject('budget_exceeded')
   if (pool.total >= 4 || (pool.actors.get(actor) || 0) >= 1) return reject('concurrency-limit')
   const configuredCalls = finiteEnv('RAG_MAX_GENERATION_CALLS', 400)
   const maxCalls = Number.isSafeInteger(configuredCalls) ? configuredCalls : 400
   const budget = finiteEnv('RAG_BUDGET_CNY', 50)
   const spent = rows.reduce((sum, row) => sum + (Number.isFinite(row.estimatedCostCny) ? row.estimatedCostCny : 0), 0)
-  if (maxCalls === 0 || rows.filter(row => row.status !== 'rejected').length >= maxCalls || spent >= budget) return reject('budget-or-call-limit')
+  if (maxCalls===0 || ((!bounded||process.env.RAG_MAX_GENERATION_CALLS?.trim())&&rows.filter(row => row.status !== 'rejected').length >= maxCalls) || spent >= budget) return reject('budget-or-call-limit')
+  if(bounded&&!reserveAssistantCall(db,actor,save))return reject('budget_exceeded')
   pool.total++
   pool.actors.set(actor, (pool.actors.get(actor) || 0) + 1)
-  const row = { traceId, purpose: prompt.id, at: new Date().toISOString(), status: 'pending', actorId: actor, estimatedCostCny: null, pricingStatus: 'missing-rates-or-usage' }
+  const row = { traceId, purpose: prompt.id, promptVersion:prompt.version||null,promptHash:typeof prompt.build==='function'?crypto.createHash('sha256').update(String(prompt.build)).digest('hex'):null,parameters:{structuredOutput:Boolean(prompt.responseSchema&&String(prompt.id||'').startsWith('counselor')&&localCounselorModel()),responseSchemaHash:prompt.responseSchema?crypto.createHash('sha256').update(JSON.stringify(prompt.responseSchema)).digest('hex'):null,temperature:prompt.temperature??null,maxTokens:prompt.maxTokens??null,timeoutMs:bounded?Math.max(0,deadline-Date.now()):null,maxRetries:bounded?0:null}, at: new Date().toISOString(), status: 'pending', actorId: actor, estimatedCostCny: null, pricingStatus: 'missing-rates-or-usage' }
   rows.push(row)
   let generationStarted = false
   try {
@@ -44,7 +53,7 @@ export async function callTrackedModel({ db, save, generate, prompt, payload, tr
     const started = Date.now()
     generationStarted = true
     let result
-    try { result = await generate({ ...callOptions, prompt, payload, cacheable: callOptions.cacheable ?? false }) }
+    try { const options={ ...callOptions, prompt, payload, cacheable: callOptions.cacheable ?? false };result = bounded?await beforeDeadline(generate,options,deadline):await generate(options) }
     catch (error) { result = { ok: false, reason: error?.reason || 'model-unavailable', meta: error?.meta, attempts: error?.attempts } }
     const accounting = result?.meta?.accounting
     const attemptRecords = Array.isArray(accounting?.attempts) ? accounting.attempts.map(a => ({ number: a.number, dispatched: a.dispatched === true, status: a.status, model: typeof a.model === 'string' ? a.model : null, usage: safeUsage(a.usage), reason: a.reason || null })) : null

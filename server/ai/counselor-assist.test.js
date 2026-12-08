@@ -36,6 +36,10 @@ test('personal memory affects context only while source remains valid and visibl
  const f=fixture();f.db.users[0].educationLevel='undergraduate';f.ticket.category='学籍教务';f.ticket.title='成绩复核申请咨询';f.ticket.description='希望了解成绩复核申请方式';
  const old={...f.ticket,id:'old',status:'awaiting_confirm',resolutionMode:'counselor-direct',timeline:[{id:'resolve1',type:'awaiting_confirm'}]};
  f.db.tickets.push(old);f.db.consultMemory={byCounselor:{c:{enabled:true,hidden:[],records:{old:{eventId:'resolve1',at:'2026',actions:['确认相关材料或提交记录。']}}}}};
+ // Legacy cards remain stored and visible to their owner, but cannot be automatic context.
+ assert.deepEqual(assistContext(f.db,f.ticket,f.actor).handlingMemory,[]);
+ const at=new Date().toISOString();old.timeline[0].at=at;
+ Object.assign(f.db.consultMemory.byCounselor.c.records.old,{schema:4,facet:'成绩复核',at,policyRefs:[],policyClaims:[],policyMappingStatus:'methods-only'});
  const initial=assistContext(f.db,f.ticket,f.actor);assert.equal(initial.handlingMemory.length,1);
  f.db.consultMemory.byCounselor.c.hidden=['old'];const hidden=assistContext(f.db,f.ticket,f.actor);
  assert.deepEqual(hidden.handlingMemory,[]);assert.notEqual(initial.inputVersion,hidden.inputVersion);

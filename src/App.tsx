@@ -1,3 +1,4 @@
+import { MemoryLibrary } from './pages/counselor/MemoryLibrary'
 
 import './features/c/student-handling.css'
 import { RepairList, RepairCreate, RepairDetail } from "./features/c/Repairs";
@@ -190,7 +191,7 @@ export default function App() {
           <Route path="/counselor/leaves" element={<LeavePage />} />
           <Route path="/counselor/insights" element={<CounselorInsights />} />
           <Route path="/counselor/notice-faq" element={<NoticeFaq />} />
-          <Route path="/counselor/memories" element={<Navigate to="/counselor/home" replace />} />
+          <Route path="/counselor/memories" element={<MemoryLibrary />} />
           <Route path="/counselor/messages" element={<MessagesPage />} />
           <Route path="/counselor/profile" element={<Navigate to="/counselor/home" replace />} />
         </Route>

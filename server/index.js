@@ -1,3 +1,5 @@
+import { createPolicyRegistry } from './ai/policy-state.js'
+import { memoryValidity } from './ai/memory-validity.js'
 import { competitionMode, competitionMiddleware } from './competition-corpus.js'
 import { createMemoryJobs } from './ai/memory-jobs.js'
 import { selectMemory, redactMemory } from './ai/memory-select.js'
@@ -399,6 +401,7 @@ app.post('/api/auth/login', (req, res) => {
   }
   loginLimiter.clear(limitKey)
   const token = crypto.randomUUID()
+  for(const session of db.sessions.filter(s=>s.userId===user.id))workspaceSessions.clearAuthSession(session.token,session.userId)
   db.sessions = db.sessions.filter((session) => session.userId !== user.id).slice(-40)
   db.sessions.push({ token, userId: user.id, at: nowIso(), expiresAt:new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(), ...(trialMode ? { trial:true } : {}) })
   save()
@@ -414,6 +417,7 @@ app.post('/api/auth/logout', requireAuth, (req, res) => {
   const header = req.headers.authorization || ''
   const token = header.slice(7)
   notificationAlerts.removeSession(token)
+  workspaceSessions.clearAuthSession(token,req.user.id)
   db.sessions = db.sessions.filter((session) => session.token !== token)
   save()
   res.json({ ok: true })
@@ -431,6 +435,7 @@ app.post('/api/auth/change-password', requireAuth, (req, res) => {
   const currentToken = (req.headers.authorization || '').slice(7)
   req.user.passwordHash = nextHash
   req.user.mustChangePassword = false
+  for(const session of db.sessions.filter(s=>s.userId===req.user.id&&s.token!==currentToken))workspaceSessions.clearAuthSession(session.token,session.userId)
   db.sessions = db.sessions.filter(session => session.userId !== req.user.id || session.token === currentToken)
   loginLimiter.clear(key); save()
   return res.json({ok:true})
@@ -1082,7 +1087,9 @@ const editableMemoryAccount = id => {
   const memory = db.consultMemory ||= { byCounselor: {} }
   return memory.byCounselor[id] ||= { enabled: true, hidden: [], records: {} }
 }
-const { queueMemory } = createMemoryJobs({db,save,canAccess:canAccessTicket,isActive:isAcademicPersonActive})
+const memoryPolicyRegistry=createPolicyRegistry()
+Object.defineProperty(db,'memoryPolicyVersions',{configurable:true,enumerable:false,get:()=>memoryPolicyRegistry.current().policies})
+const { queueMemory } = createMemoryJobs({db,save,canAccess:canAccessTicket,isActive:isAcademicPersonActive,policyRegistry:memoryPolicyRegistry})
 app.get('/api/counselor/consult-memory/cards/:ticketId',requireAuth,requireRole('counselor'),(req,res)=>{
  const t=db.tickets.find(t=>t.id===req.params.ticketId),a=getMemoryAccount(req.user.id),c=a?.records?.[req.params.ticketId]
  if(!isAcademicPersonActive(req.user)||!t||!c||!canAccessTicket(req.user,t))return res.status(404).json({message:'记录不存在或无权查看。'})
@@ -1098,7 +1105,7 @@ app.get('/api/counselor/consult-memory/cards/:ticketId',requireAuth,requireRole(
 app.get('/api/counselor/consult-memory/cards', requireAuth, requireRole('counselor'), (req,res)=>{
  if (!isAcademicPersonActive(req.user)) return res.status(403).json({message:'账号不可用。'})
  const account=getMemoryAccount(req.user.id), records=account?.records||{}
- const items=Object.entries(records).flatMap(([id,card])=>{const t=db.tickets.find(x=>x.id===id);if(!t||!canAccessTicket(req.user,t))return [];const latest=t.timeline?.filter(x=>x.type==='awaiting_confirm').at(-1);const valid=t.resolutionMode==='counselor-direct'&&['awaiting_confirm','completed'].includes(t.status)&&latest?.id===card.eventId;return [{ticketId:id,method:card.method,needsReconciliation:card.needsReconciliation===true,conflicts:card.conflicts||[],context:card.context||[],background:card.background||[],topic:card.topic,finalQuestion:card.finalQuestion,supplements:card.supplements,replies:card.replies,facet:card.facet||null,at:card.at,status:valid?(card.status||'ready'):'inactive',hidden:account.hidden?.includes(id)===true,actions:Array.isArray(card.actions)?card.actions:[],replyPoints:(card.replyPoints||[]).filter(x=>(db.ticketMessages||[]).some(m=>m.id===x.ref?.id&&m.ticketId===id&&m.senderId===req.user.id)),timeline:card.timeline||[],outcome:card.outcome||'辅导员认为已解决'}]});const filtered=items.filter(x=>(!req.query.topic||x.facet===req.query.topic)&&(!req.query.status||x.status===req.query.status)&&(!req.query.q||JSON.stringify([x.finalQuestion,x.context,x.background,x.facet]).includes(String(req.query.q).slice(0,100)))&&(req.query.showHidden!=='false'||!x.hidden)&&(req.query.issues!=='true'||x.status!=='ready'||x.method==='rules'||x.needsReconciliation)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));const limit=Math.min(100,Math.max(1,Number(req.query.limit)||50)),offset=Math.max(0,Number(req.query.offset)||0);res.json({enabled:account?.enabled!==false,total:filtered.length,topics:[...new Set(items.map(x=>x.facet).filter(Boolean))],items:filtered.slice(offset,offset+limit)})
+ const items=Object.entries(records).flatMap(([id,card])=>{const t=db.tickets.find(x=>x.id===id);if(!t||!canAccessTicket(req.user,t))return [];const latest=t.timeline?.filter(x=>x.type==='awaiting_confirm').at(-1);const valid=t.resolutionMode==='counselor-direct'&&['awaiting_confirm','completed'].includes(t.status)&&latest?.id===card.eventId;const policyStatus=memoryValidity(card,{source:t,policies:db.memoryPolicyVersions||{}});return [{ticketId:id,method:card.method,needsReconciliation:card.needsReconciliation===true,conflicts:card.conflicts||[],context:card.context||[],background:card.background||[],topic:card.topic,finalQuestion:card.finalQuestion,supplements:card.supplements,replies:card.replies,facet:card.facet||null,at:card.at,status:valid?(card.status==='ready'&&!policyStatus.automatic?'historical':(card.status||'ready')):'inactive',referenceReason:policyStatus.reason,policyClaims:(card.policyClaims||[]).map(c=>({...c,active:policyStatus.activeClaims.some(x=>x.id===c.id)})),hidden:account.hidden?.includes(id)===true,actions:Array.isArray(card.actions)?card.actions:[],replyPoints:(card.replyPoints||[]).filter(x=>(db.ticketMessages||[]).some(m=>m.id===x.ref?.id&&m.ticketId===id&&m.senderId===req.user.id)),timeline:card.timeline||[],outcome:card.outcome||'辅导员认为已解决'}]});const filtered=items.filter(x=>(!req.query.topic||x.facet===req.query.topic)&&(!req.query.status||x.status===req.query.status)&&(!req.query.q||JSON.stringify([x.finalQuestion,x.context,x.background,x.facet]).includes(String(req.query.q).slice(0,100)))&&(req.query.showHidden!=='false'||!x.hidden)&&(req.query.issues!=='true'||x.status!=='ready'||x.method==='rules'||x.needsReconciliation)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));const limit=Math.min(100,Math.max(1,Number(req.query.limit)||50)),offset=Math.max(0,Number(req.query.offset)||0);res.json({enabled:account?.enabled!==false,total:filtered.length,topics:[...new Set(items.map(x=>x.facet).filter(Boolean))],items:filtered.slice(offset,offset+limit)})
 })
 const memoryRebuildTimes = new Map()
 app.post('/api/tickets/:id/consult-memory/rebuild', requireAuth, requireRole('counselor'), (req,res)=>{const t=db.tickets.find(x=>x.id===req.params.id),account=getMemoryAccount(req.user.id);if(!isAcademicPersonActive(req.user))return res.status(403).json({message:'账号不可用。'});if(!t||!canAccessTicket(req.user,t)||!account?.records?.[t.id])return res.status(404).json({message:'记录不存在或无权查看。'});const event=t.timeline?.filter(x=>x.type==='awaiting_confirm').at(-1);const student=db.users.find(u=>u.id===t.studentId);if(!isConsultationTicket(t)||student?.educationLevel!=='undergraduate'||t.resolutionMode!=='counselor-direct'||!['awaiting_confirm','completed'].includes(t.status)||event?.id!==account.records[t.id].eventId)return res.status(409).json({message:'原诉求已失效，无法重新整理。'});if(account.enabled===false||account.hidden?.includes(t.id))return res.status(409).json({message:'记忆已关闭或隐藏。'});const times=(memoryRebuildTimes.get(req.user.id)||[]).filter(x=>Date.now()-x<60000);if(times.length>=3)return res.status(429).json({message:'请稍后重试。'});times.push(Date.now());memoryRebuildTimes.set(req.user.id,times);queueMemory(t,req.user,event,event.desc||'');save();res.json({status:account.records[t.id].status})})
@@ -1818,6 +1825,10 @@ app.post('/api/academic/batches/:id/dispatch', requireAuth, requireRole('academi
   return res.json({ item:batch, createdCount:created.length })
 })
 
+app.get('/api/counselor/review-demo', requireAuth, (req,res)=>{
+ if(req.user.role!=='counselor')return res.status(403).json({message:'无权访问'});
+ res.json({enabled:db.syntheticReviewDemo===true, synthetic:true});
+})
 mountStudentLearning(app, { db, save, requireAuth })
 
 mountTimetable(app, { db, save, requireAuth })
@@ -1825,7 +1836,7 @@ mountB(app, { db, save, requireAuth, modelFor: trackedFor })
 mountKnowledgeFiles(app, { requireAuth })
 mountConsult(app, { db, save, requireAuth, retrieve })
 mountTicketChat(app, { db, save, requireAuth })
-mountWorkspaceAssistant(app, { db, save, requireAuth, retrieve })
+const workspaceSessions = mountWorkspaceAssistant(app, { db, save, requireAuth, retrieve })
 mountCounselorAssist(app, { db, save, requireAuth, retrieve })
 mountTicketDraft(app, { db, requireAuth })
 mountTrialFeedback(app, {db, save, requireAuth, trialMode})

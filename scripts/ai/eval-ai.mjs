@@ -1,25 +1,8 @@
-// Independent local evaluation: automatic checks and human evidence remain separate.
-import { spawnSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
-import path from 'node:path'
-const temp = path.resolve('D:/知行桥/运行/AI双线证据-20261204/临时目录')
-mkdirSync(temp, { recursive: true })
-const env = { ...process.env, TMP: temp, TEMP: temp, TMPDIR: temp, DEEPSEEK_API_KEY: '', EMBEDDING_API_KEY: '' }
-const tasks = [
-  { name: '辅导员工作台隔离页面', args: ['scripts/e2e/workspace-assistant-ui.mjs'] },
-  { name: '规则基线', args: ['scripts/ai/eval-student-fixed.mjs', '--mode', 'rules'] },
-  { name: '学生隔离接口', args: ['scripts/ai/eval-student-fixed.mjs', '--mode', 'api'] },
-  { name: '辅导员与消息接口', args: ['--test', 'server/ai/workspace-assistant.test.js', 'server/ai/counselor-assist.test.js', 'server/ai/reply-plan.test.js', 'server/consult-memory-api.test.js', 'server/consult-memory-seed.test.js', 'server/ticket-chat.test.js', 'server/ticket-chat-api.test.js'] },
-  { name: '咨询召回（虚构设计预期，待人工确认）', args: ['scripts/ai/eval-counselor-retrieval.mjs'] },
-]
-const results = []
-for (const task of tasks) {
-  const r = spawnSync(process.execPath, task.args, { env, encoding: 'utf8', timeout: 180000, windowsHide: true })
-  results.push({ 项目: task.name, 状态: r.status === 0 ? '完成（见详细输出）' : '失败或未完成', 退出码: r.status ?? '无', 输出: (r.stdout || '').trim(), 错误: (r.stderr || '').trim() || r.error?.message || '' })
-}
-console.log('自动检查（不代表回答准确率）')
-console.table(results.map(({ 输出, 错误, ...row }) => row))
-for (const row of results) console.log(`\n[${row.项目}]\n${row.输出}\n${row.错误}`)
-console.log('\n人工证据：30 案例、30 引用、30 单试点需由审核人填写；本命令不推断其结果。')
-console.log('证据表：D:/知行桥/运行/AI双线证据-20261204；本命令不调用真实模型；已有真实调用结果另见 D:/知行桥/运行/辅导员P0执行证据，不与自动测试合并。')
-if (results.some(row => row.退出码 !== 0)) process.exitCode = 1
+// Fixed evidence layers. No real model or human score is inferred by this command.
+import fs from 'node:fs';import path from 'node:path';import {spawnSync} from 'node:child_process';
+const root=process.cwd(),evidence=process.env.AI_EVIDENCE_DIR||(process.platform==='win32'?'D:/软创文件夹/知行桥-AI提升-20261206':path.join(root,'reports/ai-execution'));
+const out=path.join(evidence,'evaluation-'+new Date().toISOString().replace(/[:.]/g,'-')),temp=path.join(out,'temporary');fs.mkdirSync(temp,{recursive:true});
+const env={...process.env,AI_EVIDENCE_DIR:evidence,TMP:temp,TEMP:temp,TMPDIR:temp,DEEPSEEK_API_KEY:'',EMBEDDING_API_KEY:'',DASHSCOPE_API_KEY:'',OPENAI_API_KEY:'',COUNSELOR_LOCAL_MODEL_VERIFIED:'false',COUNSELOR_LOCAL_MODEL_URL:'',COUNSELOR_LOCAL_MODEL:''};
+const tasks=[{name:'baseline',args:['baseline/run-baseline.mjs']},{name:'safety-and-retrieval-mechanisms',args:['baseline/run-matrices.mjs']},{name:'isolated-browser',args:['scripts/e2e/ai-baseline-ui.mjs']},{name:'backend-and-shared-llm',args:['--test','server/consult-memory-api.test.js','server/consult-memory-seed.test.js','server/ai/counselor-assist.test.js','server/ticket-chat.test.js','server/ticket-chat-api.test.js']},{name:'student-rules',args:['scripts/ai/eval-student-fixed.mjs','--mode','rules']},{name:'student-isolated-api',args:['scripts/ai/eval-student-fixed.mjs','--mode','api']}];
+const rows=[];for(const task of tasks){const started=Date.now(),r=spawnSync(process.execPath,task.args,{cwd:root,env,encoding:'utf8',timeout:120000,windowsHide:true,maxBuffer:16*1024*1024});fs.writeFileSync(path.join(out,task.name+'.stdout.txt'),r.stdout||'');fs.writeFileSync(path.join(out,task.name+'.stderr.txt'),r.stderr||'');const row={name:task.name,status:r.status===0?'completed-see-layer-report':'failed-or-incomplete',exitCode:r.status,durationMs:Date.now()-started,error:r.error?.message||null};rows.push(row);console.log(JSON.stringify(row))}
+const report={out,automatic:rows,realModel:'not-run',teacherReview:'deferred-by-user',realTrial:'deferred-by-user',limits:'Automatic success does not establish semantic quality, privacy completeness or teacher effectiveness.'};fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({report:path.join(out,'report.json'),realModel:report.realModel,teacherReview:report.teacherReview}));if(rows.some(r=>r.exitCode!==0))process.exitCode=1;

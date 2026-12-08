@@ -1,3 +1,4 @@
+import { localCounselorModel } from './local-counselor-model.js'
 import { anonymousValue, competitionMode, policyPayload } from '../competition-corpus.js'
 /**
  * B 部分 · 大模型调用链路加固（基础任务 1）
@@ -209,7 +210,7 @@ function recordProviderUsage(usage, totals) {
   }
 }
 
-const callOnce = async ({ prompt, payload, temperature, cfg, onDispatch }) => {
+const callOnce = async ({ prompt, payload, temperature, cfg, signal, onDispatch }) => {
   const { apiKey, baseUrl, model, timeoutMs } = cfg
   const built = prompt.build(anonymousValue(payload))
   const controller = new AbortController()
@@ -219,7 +220,7 @@ const callOnce = async ({ prompt, payload, temperature, cfg, onDispatch }) => {
     const requestBody = JSON.stringify({
         model,
         temperature: temperature ?? prompt.temperature ?? 0.2,
-        response_format: { type: 'json_object' },
+        response_format: cfg.local&&prompt.responseSchema?{type:'json_object',schema:prompt.responseSchema}:{type:'json_object'},
         ...(prompt.maxTokens ? { max_tokens: prompt.maxTokens } : {}),
         messages: [
           { role: 'system', content: built.system },
@@ -230,7 +231,8 @@ const callOnce = async ({ prompt, payload, temperature, cfg, onDispatch }) => {
     onDispatch?.()
     const response = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
-      signal: controller.signal,
+      ...(cfg.local?{redirect:'error'}:{}),
+      signal: signal ? AbortSignal.any([signal,controller.signal]) : controller.signal,
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: requestBody,
     })
@@ -312,12 +314,16 @@ const applyFault = async ({ timeoutMs }) => {
  * 统一入口：调用大模型并返回结构化 JSON。
  * 永不抛异常；失败时返回 { ok: false, reason, degraded: true }，业务层直接走本地规则。
  */
-export const chatJson = async ({ prompt, payload, temperature, cacheable = true, cacheKey } = {}) => {
+export const chatJson = async ({ prompt, payload, temperature, cacheable = true, cacheKey, signal, timeoutMs: explicitTimeout, maxRetries: explicitRetries } = {}) => {
   const started = Date.now()
   const attemptRecords = []
   const accounting = () => ({ actualAttempts: attemptRecords.filter(a => a.dispatched).length, simulatedAttempts: attemptRecords.filter(a => a.simulated).length, attempts: attemptRecords })
   runtime.metrics.calls += 1
   const cfg = config()
+  if(String(prompt?.id||'').startsWith('counselor')){const local=localCounselorModel();if(local)Object.assign(cfg,local)}
+  if(prompt?.id==='counselor-natural-assistant'&&cfg.local)cfg.timeoutMs=20000
+  if(Number.isSafeInteger(explicitTimeout)&&explicitTimeout>0)cfg.timeoutMs=Math.min(cfg.timeoutMs,explicitTimeout)
+  if(Number.isSafeInteger(explicitRetries)&&explicitRetries>=0)cfg.maxRetries=explicitRetries
   const { apiKey, timeoutMs, maxRetries, circuitFailures, cacheTtlMs, baseUrl, model } = cfg
 
   const fail = (reason, error) => {
@@ -331,7 +337,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     return { ok: false, reason, error: error?.message || '', degraded: true, meta: { latencyMs, accounting: accounting() } }
   }
 
-  if(competitionMode()&&process.env.ANONYMOUS_POLICY_ONLY==='true'){if(prompt?.id!=='consult.grounded')return fail('anonymous-policy-only');payload=policyPayload(payload)}
+  if(competitionMode()&&process.env.ANONYMOUS_POLICY_ONLY==='true'){if(prompt?.id==='consult.grounded')payload=policyPayload(payload);else if(!(String(prompt?.id||'').startsWith('counselor')&&cfg.local))return fail('anonymous-policy-only')}
   if (typeof prompt?.build !== 'function') return fail('bad-prompt')
   if (!apiKey) return fail('no-api-key')
 
@@ -340,7 +346,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
   let key
   try {
     if (cacheable && cacheTtlMs > 0 && !runtime.faultMode) {
-      key = JSON.stringify([baseUrl, model, prompt.id, prompt.version, temperature ?? prompt.temperature, cacheKey ?? payload])
+      key = JSON.stringify([baseUrl, model, prompt.id, prompt.version, temperature ?? prompt.temperature, cfg.local?prompt.responseSchema||null:null, cacheKey ?? payload])
     }
   } catch (error) {
     return fail('bad-payload', error)
@@ -359,6 +365,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
   let lastError = null
   try {
     if (!circuitAvailable()) return fail('circuit-open')
+    if(signal?.aborted)return fail('timeout')
     const generation = runtime.breakerGeneration
     const probe = runtime.breaker === 'half-open'
     if (probe) runtime.probing = true
@@ -373,7 +380,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
         lastError = fault
       } else {
         try {
-          const completion = await callOnce({ prompt, payload, temperature, cfg, onDispatch: () => { attemptRecord.dispatched = true } })
+          const completion = await callOnce({ prompt, payload, temperature, cfg, signal, onDispatch: () => { attemptRecord.dispatched = true } })
           Object.assign(attemptRecord, { status: 'succeeded', model: completion.model, usage: completion.usage })
           const data = completion.data
           onSuccess(generation)

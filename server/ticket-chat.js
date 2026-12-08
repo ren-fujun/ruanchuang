@@ -1,3 +1,4 @@
+import { observeDraftSend } from './ai/draft-observations.js';
 import crypto from 'node:crypto';
 import { isAcademicPersonActive } from './academic-relations.js';
 export const chatError = (status, code, message) => Object.assign(new Error(message), { status, code });
@@ -117,6 +118,7 @@ export function mountTicketChat(app, { db, save, requireAuth, now = Date.now }) 
         }
         else
             notifications.unshift({ id: crypto.randomUUID(), userId: recipient, ticketId: ticket.id, type: 'ticket_message', title: '诉求收到新回复', body: '请打开诉求查看回复。', tone: 'mint', at: item.createdAt, read: false, messageSeq: seq });
+        observeDraftSend(db,{traceId:req.body.assistantTraceId,actor:req.user,ticket,message:item,priorSeq:seq-1,now:now()});
         save();
         res.status(201).json({ item });
     }));

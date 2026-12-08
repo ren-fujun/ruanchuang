@@ -1,15 +1,17 @@
+import {reportedStatuses} from './reported-facts.js'
 import {activeConsultationText,consultationFacet,isExplicitCorrection} from './consult-memory.js'
 export function buildReplyPlan(context) {
  const text=activeConsultationText(context.sources),facet=consultationFacet(text)
  const clauses=text.split(/[，。；\n]/)
- const submitted=clauses.some(c=>(/已(?:经)?[^。；\n]{0,40}(?:提交|交给|交到|交了)|已交(?=给|到|了|过|[，。；\s]|$)|提交成功|已受理|显示受理/.test(c)||(/上周|昨天|前天|之前|早些时候|刚才/.test(c)&&/交给|交到|递交给|提交给/.test(c)))&&!/是否|有没有|尚未|没有.*提交|没提交|还未|未曾/.test(c))
- const hasReceipt=clauses.some(c=>/(?:有|保存|留有|留了|收到|拿到|保留|存了)[^，。；]{0,8}(?:凭证|回执|截图)/.test(c)&&!/没有|是否|有没有|无凭证|没保存/.test(c))
+ const status=reportedStatuses(text),submitted=status.submitted===true,hasReceipt=status.receipt===true
  const corrected=context.sources.filter(x=>x.kind==='student-statement').some(x=>isExplicitCorrection(x.text))
- const years=[...new Set(text.match(/20\d{2}(?:\s*[—–-]\s*20\d{2})?/g)||[])]
+ const years=[...new Set(text.match(/20\d{2}(?!级|\d)(?:\s*[—–-]\s*20\d{2})?/g)||[])]
  const currentYear=Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Shanghai',year:'numeric'}).format(new Date()))
- const oldPeriod=(years.length>1&&/通知|旧|照|日期|窗口|截止|时间/.test(text)) || (years.length===1&&/^20\d{2}$/.test(years[0])&&Number(years[0])<currentYear&&/通知/.test(text)&&/今年|本年度/.test(text))
+ const oldPeriod=(/上学期|上学年/.test(text)&&/通知|细则|办法/.test(text)&&/这学期|本学期|这学年|本学年/.test(text)) || (/去年|往年|上年度|旧年度/.test(text)&&/通知|细则|办法/.test(text)&&/今年|本年度|当前|照用|沿用/.test(text)) || (years.length>1&&/通知|旧|照|日期|窗口|截止|时间/.test(text)) || (years.length===1&&/^20\d{2}$/.test(years[0])&&Number(years[0])<currentYear&&/通知/.test(text)&&/今年|本年度/.test(text))
  const trackingOnly=/收齐|收件|回执|收没收到|办理进度|查询进度/.test(text)&&!/资格|申请条件|申请流程/.test(text)
- const crossScope=/其他学院|别的学院|另一学院/.test(text)||(/学院.*学院/.test(text)&&/通知|细则|要求|排名/.test(text))
+ const anonymousColleges=(text.match(/学院[甲乙丙丁戊]|[甲乙丙丁戊]学院/g)||[]).map(name=>name.startsWith('学院')?name:'学院'+name[0]);const otherColleges=(text.replace(/学院[甲乙丙丁戊]|[甲乙丙丁戊]学院/g,' ').match(/[\u4e00-\u9fff]{1,16}?学院/g)||[]).map(name=>name.split(/适用|照用|照搬|沿用|我在|我是|我来自|学生为|学生是|该生为|该生是|发布于|属于/).at(-1)).filter(Boolean);
+ const namedColleges=new Set([...anonymousColleges,...otherColleges]);
+ const crossScope=/其他学院|别的学院|另一学院|另一个学院|跨学院|不同学院/.test(text)||(namedColleges.size>=2&&/适用|照用|照搬|沿用/.test(text))
  let lead=facet?('你咨询的是'+facet+'办理事项，具体要求需要按适用的当期通知核对。'):'我可以先帮你梳理办理事项；目前还需要核对具体问题与适用的办理渠道。'
  let nextStep='请确认负责老师或学校官方渠道公布的办理要求，再按相应流程操作。',clarification=null
  if(facet==='学生证'){lead='学生证补办需要先核对学校当前的办理入口与材料要求，目前没有足够依据直接列出材料清单。';nextStep='可以先从学校官方办事入口或负责老师处核对补办流程。'}
@@ -38,7 +40,7 @@ export function buildReplyPlan(context) {
    clarification=null
    nextStep='如果暂时无法补充，可以把已有材料和问题交给负责老师，请其帮助确认适用通知和办理渠道。'
  }
- return {facet,text,submitted,hasReceipt,corrected,crossScope,oldPeriod,lead,nextStep,clarification}
+ return {facet,text,submitted,hasReceipt,corrected,crossScope,oldPeriod,knownCollege,knownYear,lead,nextStep,clarification}
 }
 export function renderReplyOpening(value,plan) {
  if(typeof value!=='string'||!value.trim()||value.length>220)return plan.lead

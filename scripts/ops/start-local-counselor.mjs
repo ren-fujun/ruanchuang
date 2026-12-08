@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import net from 'node:net';import crypto from 'node:crypto';import {spawn} from 'node:child_process';import {once} from 'node:events';
+const root=path.resolve(process.env.ZX_LOCAL_RUNTIME_DIR||'D:/软创文件夹/知行桥-AI提升-20261206/local-model'),port=Number(process.env.ZX_LOCAL_MODEL_PORT||11435),alias='zhixing-qwen2.5-7b-q4';
+const executable=path.join(root,'llama-b13023/llama-server.exe'),model=path.join(root,'models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf');
+if(!fs.existsSync(executable)||!fs.existsSync(model))throw Error('Verified local runtime/model files are missing.');
+const socket=net.createServer();socket.listen(port,'127.0.0.1');await once(socket,'listening');await new Promise(r=>socket.close(r));
+const logs=path.join(root,'logs'),temp=path.join(root,'temporary'),cache=path.join(root,'cache');for(const dir of [logs,temp,cache])fs.mkdirSync(dir,{recursive:true});
+const args=['--model',model,'--alias',alias,'--host','127.0.0.1','--port',String(port),'--ctx-size','4096','--parallel','1','--gpu-layers','99','--threads','8','--batch-size','512','--ubatch-size','128','--offline','--no-webui','--cache-ram','0','--log-verbosity','3'];
+const privateDir=path.join(root,'private');fs.mkdirSync(privateDir,{recursive:true});const keyFile=path.join(privateDir,'api-key.txt');if(!fs.existsSync(keyFile))fs.writeFileSync(keyFile,crypto.randomBytes(32).toString('hex'),{mode:0o600});args.push('--api-key-file',keyFile);
+const stdout=fs.openSync(path.join(logs,'server.stdout.log'),'a'),stderr=fs.openSync(path.join(logs,'server.stderr.log'),'a');
+const child=spawn(executable,args,{cwd:path.dirname(executable),env:{...process.env,LLAMA_CACHE:cache,TMP:temp,TEMP:temp,TMPDIR:temp},detached:true,windowsHide:true,stdio:['ignore',stdout,stderr]});await once(child,'spawn');child.unref();fs.closeSync(stdout);fs.closeSync(stderr);
+const manifest={pid:child.pid,executable,model,alias,baseUrl:'http://127.0.0.1:'+port+'/v1',args,startedAt:new Date().toISOString(),logDirectory:logs,offline:true,keyFile,realModelQuality:'not-yet-validated'};fs.writeFileSync(path.join(root,'active-process.json'),JSON.stringify(manifest,null,2));
+const started=Date.now();for(;;){try{const r=await fetch('http://127.0.0.1:'+port+'/health',{signal:AbortSignal.timeout(1000)});if(r.ok){console.log(JSON.stringify({...manifest,startupMs:Date.now()-started}));break}}catch{}if(Date.now()-started>120000)throw Error('Local model failed to become ready; inspect D-drive logs.');await new Promise(r=>setTimeout(r,1000))}

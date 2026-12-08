@@ -4,7 +4,8 @@ import './ticket-assist.css'
 
 type Source = { id: string; kind: string; text: string }
 export type Assist = {
-  memoryInfo?: {count:number; mode:string}
+  traceId?:string
+  memoryInfo?: {count:number; availableCount?:number; mode:string}
   handlingSuggestions?: {text:string;sourceId:string;quote:string;sampleCount:number}[]
   summary: { sourceId: string; kind: string; text: string; quote?: string; section: 'request' | 'progress' | 'conflict' }[]
   currentUnderstanding: { original: { sourceId: string; text: string }; latest: { sourceId: string; text: string } | null; needsReconciliation: boolean; verified: false }
@@ -25,7 +26,8 @@ export const TicketAssist = forwardRef<{ generate: (kind: 'summary' | 'reply') =
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
   const [messageError, setMessageError] = useState('')
-  const pending = useRef<{ text: string; id: string } | null>(null)
+  const pending = useRef<{ text: string; id: string; assistantTraceId?:string } | null>(null)
+  const draftOrigin=useRef<string|undefined>(undefined)
   const draftRef = useRef(draft)
   draftRef.current = draft
   const lock = useRef(false)
@@ -38,7 +40,7 @@ export const TicketAssist = forwardRef<{ generate: (kind: 'summary' | 'reply') =
       setBefore(page.nextBeforeSeq); setHasMore(page.hasMore); setMessageError('')
     } catch (error) { setMessageError(error instanceof Error ? error.message : '对话加载失败，请重试。') }
   }, [before, canRead, id])
-  useEffect(() => { setResult(null); setDraft(''); pending.current = null; setMessages([]); setNotice('') }, [id])
+  useEffect(() => { setResult(null); setDraft(''); draftOrigin.current=undefined; pending.current = null; setMessages([]); setNotice('') }, [id])
   useEffect(() => { if (canRead) void loadMessages() }, [id, canRead]) // load only on entry; refresh is explicit
   useImperativeHandle(ref, () => ({ generate: kind => { void generate(kind) } }))
   async function generate(kind: 'summary' | 'reply') {
@@ -50,7 +52,7 @@ export const TicketAssist = forwardRef<{ generate: (kind: 'summary' | 'reply') =
       const { item } = await request<{ item: Assist }>(`/tickets/${encodeURIComponent(id)}/ai-${kind === 'summary' ? 'summary' : 'reply-draft'}`, { method: 'POST', body: JSON.stringify(payload) })
       setResult(item); onGenerated(item)
       if (kind === 'reply' && item.draft != null) {
-        if (!draftRef.current.trim() || window.confirm('编辑框已有内容，是否用新草稿替换？取消将保留原文。')) { setDraft(item.draft); pending.current = null }
+        if (!draftRef.current.trim() || window.confirm('编辑框已有内容，是否用新草稿替换？取消将保留原文。')) { setDraft(item.draft); draftOrigin.current=item.traceId; pending.current = null }
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
@@ -62,11 +64,11 @@ export const TicketAssist = forwardRef<{ generate: (kind: 'summary' | 'reply') =
     const text = draft.trim()
     if (!text || draft.length > 2000 || lock.current || !canSend) return
     lock.current = true; setBusy('send'); setNotice('')
-    const attempt = pending.current?.text === text ? pending.current : { text, id: newId() }
+    const attempt = pending.current?.text === text ? pending.current : { text, id: newId(), assistantTraceId:draftOrigin.current }
     pending.current = attempt
     try {
-      await request(`/tickets/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify({ text, clientMessageId: attempt.id }) })
-      pending.current = null; setDraft(''); setNotice('消息已发送。'); await loadMessages(); reload()
+      await request(`/tickets/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify({ text, clientMessageId: attempt.id, assistantTraceId:attempt.assistantTraceId }) })
+      pending.current = null; draftOrigin.current=undefined; setDraft(''); setNotice('消息已发送。'); await loadMessages(); reload()
     } catch (error) { setNotice(error instanceof Error ? error.message : '发送失败，请重试；编辑内容已保留。') }
     finally { lock.current = false; setBusy('') }
   }

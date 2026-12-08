@@ -1,3 +1,4 @@
+import {mountExamRosters} from '../academic-exam-cycle.js'
 import { hashPassword } from '../trial-auth.js'
 import express from 'express'
 import crypto from 'node:crypto'
@@ -85,6 +86,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
       : res.status(403).json({ message: '无权访问此业务' })
   const visible = (c, u) => canAccessAcademicCase(c, u, db.users)
   const projected = caseView
+  mountExamRosters(r,{db,save,state,audit})
   mountLeaves(r, { db, save, state, audit })
   mountCollaboration(r, { db, save, state, visible, audit })
   const fail = (res, msg, status = 400) =>
@@ -143,6 +145,19 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
         .map((c) => projected(c, req.user)),
     }),
   )
+
+  r.post('/cases/:id/contact-note',allowed(['counselor']),(req,res)=>{
+    const c=state.cases.find(c=>c.id===req.params.id&&visible(c,req.user))
+    if(!c)return fail(res,'无权访问该学业任务',403)
+    if(!canFollowAcademicCase(c,req.user,db.users)||c.status==='completed')return fail(res,'事项不可新增联系记录',409)
+    const finish=operation(req,res,state,'contact-note:'+c.id);if(!finish)return
+    const {version,text,contacted}=req.body||{}
+    if(version!==c.version)return fail(res,'任务已更新，请刷新后重试',409)
+    if(typeof contacted!=='boolean'||typeof text!=='string'||!text.trim()||text.length>1000)return fail(res,'请选择联系结果并填写1000字以内的关键内容')
+    if(c.examCycle){c.examCycle.needsContact=!contacted}
+    c.records.push({roundId:c.examCycle?.roundId,id:id(),type:contacted?'contact_note':'contact_attempt',text:text.trim(),summary:contacted?'已联系学生':'暂未联系上',visibility:'private',actor:req.user.id,at:now()})
+    c.version++;audit(req,'academic_contact_note',c.id);finish({item:projected(c,req.user)});save()
+  })
   r.post('/cases/:id/events', allowed(['mentor', 'counselor']), (req, res) => {
     const c = state.cases.find(
       (c) => c.id === req.params.id && visible(c, req.user),
@@ -232,6 +247,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
       at,
       actor: req.user.id,
     })
+    if(c.examCycle)c.examCycle={...c.examCycle,roundId:crypto.randomUUID(),needsContact:result==='failed',archived:result==='passed'}
     c.status = result === 'passed' ? 'completed' : 'pending_contact'
     if (result === 'failed') c.collaboration = { status: 'unassigned', history: [...(c.collaboration?.history || []), { id: id(), action: 'result_reset', actor: req.user.id, at }] }
     c.version++

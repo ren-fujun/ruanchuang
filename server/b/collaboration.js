@@ -13,6 +13,7 @@ const latestOfficialRecord = item => item.records?.findLast(record => record.typ
 export function academicFollowUp(item, userId, now = Date.now()) {
   if (item.status === 'completed' || item.correctionCancelled ||
     ![item.mentorId, item.counselorId].includes(userId)) return null
+  if(item.examCycle && item.counselorId===userId)return item.examCycle.needsContact&&!item.examCycle.archived ? {statusLabel:'待联系',reason:item.examCycle.phase==='makeup'?'补考未通过，请再次联系学生':'期末未通过，请联系并记录',at:item.result?.at||item.createdAt}:null
   const plan = item.collaboration
   if (plan?.status === 'proposed') {
     return plan.assigneeId === userId ? {
@@ -63,7 +64,7 @@ function normalizeItems(items, c, db) {
 
 export function caseView(c, user) {
   const participant = (user.role === 'mentor' && c.mentorId === user.id) || (user.role === 'counselor' && c.counselorId === user.id)
-  const fields = ['id', 'studentId', 'studentName', 'college', 'mentorId', 'counselorId', 'course', 'status', 'version', 'createdAt', 'academicBatchId', 'assignmentHistory', 'correctionCancelled', 'result', 'resultHistory']
+  const fields = ['id', 'studentId', 'studentName', 'college', 'mentorId', 'counselorId', 'course', 'status', 'version', 'createdAt', 'academicBatchId', 'examCycle', 'assignmentHistory', 'correctionCancelled', 'result', 'resultHistory']
   if (participant) fields.push('referral')
   const safe = Object.fromEntries(fields.filter(key => c[key] !== undefined).map(key => [key, structuredClone(c[key])]))
   return { ...safe,

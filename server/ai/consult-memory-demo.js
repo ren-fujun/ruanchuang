@@ -1,8 +1,8 @@
 import { seedData } from '../seed.js'
 import { hashPassword } from '../trial-auth.js'
-import { safeMemoryActions } from './consult-memory.js'
+import { safeMemoryActions, consultationFacet } from './consult-memory.js'
 export function createMemoryDemo() {
- const db=seedData(), passwordHash=hashPassword('Memory-demo-2026!')
+ const db=structuredClone(seedData()), passwordHash=hashPassword('Memory-demo-2026!')
  const teacher={id:'memory-demo-c',role:'counselor',name:'演示辅导员',account:'memory-demo',studentIds:['memory-demo-s'],passwordHash}
  const student={id:'memory-demo-s',role:'student',name:'演示学生',account:'memory-demo-student',educationLevel:'undergraduate',counselorIds:[teacher.id],passwordHash}
  db.users.push(student,teacher)
@@ -19,7 +19,8 @@ export function createMemoryDemo() {
   const source=make(id,title,240)
   source.status='awaiting_confirm';source.resolutionMode='counselor-direct'
   source.timeline=[{id:id+'-resolved',type:'awaiting_confirm',title:'处置完成，等待学生确认',desc:'已答复咨询，请以当期学院通知为准。',at:source.updatedAt,actor:teacher.name},{id:id+'-marked',type:'counselor_resolved',title:'辅导员认为已解决',desc:'已标记处理参考。',at:source.updatedAt,actor:teacher.name}]
-  records[id]={eventId:id+'-resolved',at:source.updatedAt,actions:safeMemoryActions(description)}
+  source.timeline[0].desc=description
+  records[id]={schema:4,status:'ready',method:'rules',finalQuestion:{text:title,refs:[{kind:'ticket',id}]},replies:[{text:description,kind:'resolution-result',ref:{kind:'timeline',id:id+'-resolved'}}],facet:consultationFacet(title),policyRefs:[],policyClaims:[],policyMappingStatus:'methods-only',eventId:id+'-resolved',at:source.updatedAt,actions:safeMemoryActions(description)}
   db.tickets.push(source)
  }
  const target=make('DEMO-MEMORY-002','综测加分材料已提交，只想核对是否还要重交')

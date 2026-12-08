@@ -1,3 +1,4 @@
+import { memoryValidity } from './memory-validity.js'
 import { ticketChatState } from '../ticket-chat.js'
 // Only return fixed, general actions matched in the counselor's own description.
 // Never copy arbitrary case text, identities, deadlines, or policy conclusions.
@@ -48,11 +49,13 @@ export function isConsultationTicket(ticket) {
   if (!ticket || EXCLUDED_CATEGORIES.has(ticket.category)) return false
   return String(ticket.location || '').includes('咨询') || CONSULT_CATEGORIES.has(ticket.category)
 }
-export const isExplicitCorrection=text=>/更正|说错|改问|换个问题|不转专业/.test(text||'') && !(/是不是|是否/.test(text||'')&&!/更正|改问|问的是|只需要咨询/.test(text||''))
+export const isExplicitCorrection=text=>/更正|说错|改问|换个问题|不转专业|不是[^。；\n]{1,60}(?:而是|，是)/.test(text||'') && !(/是不是|是否/.test(text||'')&&!/更正|改问|问的是|只需要咨询/.test(text||''))
 export function activeConsultationText(sources) {
  const statements=sources.filter(s=>s.kind==='student-statement')
  let effective=[]
- for(const statement of statements) {
+ for(const original of statements) {
+   const markers=[...String(original.text||'').matchAll(/更正[：:]?|说错了[，：:]?|改问[：:]?|换个问题[：:]?/g)]
+   const statement=markers.length?{...original,text:original.text.slice(markers.at(-1).index)}:original
    if(isExplicitCorrection(statement.text)) {
      const nextFacet=consultationFacet(statement.text)
      const priorFacet=consultationFacet(effective.map(s=>s.text).join('\n'))
@@ -62,8 +65,8 @@ export function activeConsultationText(sources) {
  return effective.map(s=>s.text||'').join('\n')
 }
 export function consultationFacet(text) {
-  const cleaned=String(text||'').replace(/不是[^，。；\n]*?而是/g,'而是').replace(/不是[^，。；\n]+/g,'').replace(/不转专业/g,'')
-  const primary=/助学金|奖学金|贷款/.test(cleaned)?cleaned.replace(/困难认定(?=表|材料|证明|结果|凭证)/g,'认定材料'):cleaned
+  const cleaned=String(text||'').replace(/(?<!是)不是[^，。；\n]*?而是/g,'而是').replace(/(?<!是)不是[^，。；\n]+/g,part=>/[吗?？]/.test(part)?part:'').replace(/不转专业/g,'').replace(/不(?:再)?(?:问|咨询|谈)[^，。；\n]+/g,'')
+  const primary=/助学金|奖学金|贷款/.test(cleaned)?cleaned.replace(/困难认定(?=表|材料|证明|结果|凭证|还在办理|尚未完成|未完成|已经完成)/g,'认定材料'):cleaned
   const groups=[['综测',/综测|综合测评|综合素质/],['困难认定',/困难认定|家庭经济困难认定/],['临时困难补助',/临时困难补助|临时困难补贴|临时救助/],['困难补助',/(?<!临时)困难补助|(?<!临时)困难补贴/],['助学金',/助学金/],['奖学金',/奖学金/],['贷款',/贷款|续贷/],['成绩复核',/成绩复核|成绩复查/],['转专业',/转专业/],['学生证',/学生证/],['在读证明',/在读证明/],['校园卡',/校园卡/],['请假',/请假/]]
   const hits=groups.filter(([,re])=>re.test(primary)).map(([name])=>name)
   return hits.length===1?hits[0]:null
@@ -74,7 +77,7 @@ function queryTicket(db,target) {
  return {...target,title:text,description:text,ai:{...target.ai,summary:text,tags:[]}}
 }
 const loanMode=text=>/续贷/.test(text)?'renewal':/首次|第一次|初次/.test(text)?'first':null
-export function eligibleMemories(db, target, actor, {general=false, queryText=null, includeTarget=false}={}) {
+export function eligibleMemories(db, target, actor, {general=false, queryText=null, includeTarget=false,now=Date.now(),policies=db.memoryPolicyVersions||{}}={}) {
   if (!target || actor?.role !== 'counselor' || !ticketChatState(db,target,actor).canRead || !isConsultationTicket(target)) return []
   const student = db.users.find(u=>u.id===target.studentId && u.role==='student')
   const account=db.consultMemory?.byCounselor?.[actor.id]
@@ -90,7 +93,7 @@ export function eligibleMemories(db, target, actor, {general=false, queryText=nu
         !last || last.id!==record.eventId) return []
     const actions=(Array.isArray(record.actions)?record.actions:[]).filter(x=>ACTIONS.some(a=>a[2]===x))
     const replyPoints=(record.replyPoints||[]).filter(x=>x?.ref?.kind==='message' && (db.ticketMessages||[]).some(m=>m.id===x.ref.id&&m.ticketId===source.id&&m.senderId===actor.id) && ACTIONS.some(a=>a[2]===x.text))
-    if(record.needsReconciliation || (record.status && record.status!=='ready'))return []
+    if(!memoryValidity(record,{source,now,policies}).automatic)return []
     if(!actions.length&&!replyPoints.length)return []
     const sourceFacet=record.schema>=2 ? record.facet : consultationFacet(source.title||source.description||'')
     if(general) {
@@ -119,7 +122,8 @@ export function memoryProfile(items) {
 export function memoryManagement(db,target,actor) {
  if(!target || actor?.role!=='counselor' || !ticketChatState(db,target,actor).canRead)return []
  const account=db.consultMemory?.byCounselor?.[actor.id]
- const current=new Set(eligibleMemories(db,target,actor).map(x=>x.ticket.id))
+ const policies=db.memoryPolicyVersions||{}
+ const current=new Set(eligibleMemories(db,target,actor,{policies}).map(x=>x.ticket.id))
  return Object.entries(account?.records||{}).flatMap(([id,record])=>{
    const source=db.tickets.find(t=>t.id===id)
    if(!source || !ticketChatState(db,source,actor).canRead)return []
@@ -128,7 +132,7 @@ export function memoryManagement(db,target,actor) {
    const hidden=account.hidden?.includes(id)===true
    const reason=hidden?'已隐藏':account.enabled===false?'参考已关闭':
      source.resolutionMode!=='counselor-direct'||!['awaiting_confirm','completed'].includes(source.status)?'原处理已重新打开或失效':
-     event?.id!==record.eventId?'处理版本已变化':record.needsReconciliation?'存在未核实差异，仅供查看':!actions.length?'暂无可安全展示的处理动作':
+     event?.id!==record.eventId?'处理版本已变化':!memoryValidity(record,{source,policies}).automatic?'历史参考：'+memoryValidity(record,{source}).reason:record.needsReconciliation?'存在未核实差异，仅供查看':!actions.length?'暂无可安全展示的处理动作':
      !isConsultationTicket(source)?'不属于本期咨询范围':current.has(id)?'适用于本次咨询':'事项或情境不匹配'
    return [{ticketId:id,at:record.at,facet:consultationFacet(source.title||''),hidden,reason,reference:actions}]
  }).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,100)

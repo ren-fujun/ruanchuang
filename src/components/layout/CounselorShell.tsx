@@ -32,6 +32,7 @@ const navigation = [
 ]
 
 const auxiliaryNavigation = [
+  { to: '/counselor/memories', label: '处理记忆', icon: BookOpen },
 
   { to: '/counselor/notice-faq', label: '通知答疑', icon: MessageSquareText },
   { to: '/counselor/insights', label: '协同洞察', icon: ChartNoAxesCombined },
@@ -51,7 +52,16 @@ export function CounselorShell() {
   const menuButton = useRef<HTMLButtonElement>(null)
   const sidebar = useRef<HTMLElement>(null)
   const content = useRef<HTMLElement>(null)
-  const { data, reload } = useApi<{ unread: number }>('/notifications')
+  const { data, reload } = useApi<{ unread: number;notifications:{id:string;appointmentId?:string;type:string;read:boolean}[] }>('/notifications')
+  const {data:leaveData,reload:reloadLeaves}=useApi<{items:{status:string}[]}>('/b/leaves')
+  const pendingLeaves=leaveData?.items.filter(x=>x.status==='pending').length||0
+  const {data:appointmentData,reload:reloadAppointments}=useApi<{items:{id:string;status:string}[]}>('/appointments')
+  const {data:academicData,reload:reloadAcademic}=useApi<{items:{status:string,examCycle?:{needsContact:boolean;archived:boolean},records:{type:string}[]}[]}>('/b/cases')
+  const pendingAppointments=new Set((data?.notifications||[]).filter(n=>!n.read&&n.type==='appointment_request'&&appointmentData?.items.some(a=>a.id===n.appointmentId&&['pending','scheduled','waitlisted'].includes(a.status))).map(n=>n.appointmentId)).size
+  const pendingAcademic=academicData?.items.filter(x=>x.status!=='completed'&&!x.examCycle?.archived&&(x.examCycle?.needsContact??([...x.records].reverse().find(r=>['contact_note','contact_attempt'].includes(r.type))?.type!=='contact_note'))).length||0
+  const reminders:Record<string,{count:number,label:string}>={'/counselor/leaves':{count:pendingLeaves,label:'请假待审批'},'/counselor/appointments':{count:pendingAppointments,label:'新增预约'},'/counselor/academic':{count:pendingAcademic,label:'学业事项待联系'}}
+  useEffect(()=>{const update=()=>{reloadAppointments();reloadAcademic();reload()};window.addEventListener('focus',update);window.addEventListener('zhixing:academic-changed',update);const timer=setInterval(update,30000);update();return()=>{window.removeEventListener('focus',update);window.removeEventListener('zhixing:academic-changed',update);clearInterval(timer)}},[reloadAppointments,reloadAcademic,location.pathname])
+  useEffect(()=>{const update=()=>reloadLeaves();window.addEventListener('focus',update);window.addEventListener('zhixing:leaves-changed',update);const timer=setInterval(update,30000);return()=>{window.removeEventListener('focus',update);window.removeEventListener('zhixing:leaves-changed',update);clearInterval(timer)}},[reloadLeaves])
   const current = [...navigation, ...auxiliaryNavigation].find((item) =>
     location.pathname.startsWith(item.to),
   )
@@ -218,7 +228,7 @@ export function CounselorShell() {
               className={({ isActive }) => (isActive ? 'active' : '')}
             >
               <Icon size={19} strokeWidth={1.7} />
-              <span>{label}</span>
+              <span>{label}</span>{reminders[to]?.count>0&&<span className="sidebar-leave-alert" aria-label={reminders[to].count+'条'+reminders[to].label}><i/>{reminders[to].count}</span>}
             </NavLink>
           ))}
           <button type="button" className="workspace-tools-toggle" aria-expanded={toolsOpen}
@@ -229,7 +239,7 @@ export function CounselorShell() {
             {toolsOpen && auxiliaryNavigation.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}>
                 <Icon size={19} strokeWidth={1.7} />
-                <span>{label}</span>
+                <span>{label}</span>{reminders[to]?.count>0&&<span className="sidebar-leave-alert" aria-label={reminders[to].count+'条'+reminders[to].label}><i/>{reminders[to].count}</span>}
               </NavLink>
             ))}
           </div>

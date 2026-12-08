@@ -27,3 +27,7 @@ release/
 
 # Local anonymous launcher contains private machine paths
 .local-anonymous-candidate.mjs
+
+# Reproducible AI evidence is generated locally, never bundled as source.
+baseline/baseline-output/
+baseline/matrices-*/

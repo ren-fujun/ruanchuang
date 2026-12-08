@@ -31,7 +31,8 @@ test('generation rejects memory changed during model call and validates method s
  account.hidden=[]
  const context=assistContext(f.db,f.target,f.teacher)
  const result=await generateAssist({...args,generate:async()=>({ok:true,data:{summary:[{sourceId:'ticket',quote:f.target.description,text:'学生已提交材料，只想核对是否需要重交。'}],handlingSuggestions:[{methodId:context.handlingMemory[0].id,sourceId:'ticket',quote:'学院通知版本我不确定'},{methodId:'fabricated',sourceId:'ticket',quote:f.target.description}]}})})
- assert.equal(result.memoryInfo.count,3)
+ assert.equal(result.memoryInfo.availableCount,3)
+ assert.equal(result.memoryInfo.count,0) // summary supplied history, but no source-backed method was inserted
  assert.equal(result.handlingSuggestions.length,1)
  assert.equal(result.handlingSuggestions[0].text,context.handlingMemory[0].text)
  account.enabled=false

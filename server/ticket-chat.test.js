@@ -1,3 +1,4 @@
+import { rememberDraft } from './ai/draft-observations.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import express from 'express'
@@ -140,3 +141,7 @@ test('ticket creation coordinator merges async retries, persists idempotency and
   await assert.rejects(run(user, { clientRequestId: 'fail-12345' }, async () => { throw Error('failed') }), /failed/)
   assert.equal((await run(user, { clientRequestId: 'fail-12345' }, async () => ({ id: 'ok' }))).id, 'ok')
 })
+
+
+test('AI provenance is counted only after manual message persistence, with retry idempotency',async t=>{const f=await fixture(t),ticket=f.db.tickets[0];rememberDraft(f.db,{traceId:'draft-trace',actorId:'c',ticket,draft:'建议核对当期通知。',inputVersion:'v',engine:'source-extract-fallback',now:100000});assert.equal(f.db.counselorAssistantEvents,undefined);const body={text:'建议核对当期通知。',clientMessageId:'ai-manual-send-001',assistantTraceId:'draft-trace'};assert.equal((await f.request('/tickets/t/messages','c',body)).status,201);assert.equal((await f.request('/tickets/t/messages','c',body)).status,200);assert.equal(f.db.counselorAssistantEvents.filter(x=>x.event==='assistant.sent').length,1);assert.equal(f.db.counselorAssistantEvents[0].engine,'source-extract-fallback');assert.equal(f.db.counselorAssistantEvents.filter(x=>x.event==='assistant.accepted').length,1);assert.ok(!JSON.stringify([f.db.aiAssistantDrafts,f.db.counselorAssistantEvents]).includes(body.text))})
+test('stale source and student-forged trace cannot inflate accepted count',async t=>{const f=await fixture(t),ticket=f.db.tickets[0];rememberDraft(f.db,{traceId:'draft-trace',actorId:'c',ticket,draft:'建议核对当期通知。',inputVersion:'v',now:100000});await f.request('/tickets/t/messages','s',{text:'学生补充情况',clientMessageId:'ai-student-send-001',assistantTraceId:'draft-trace'});assert.equal(f.db.counselorAssistantEvents,undefined);await f.request('/tickets/t/messages','c',{text:'老师核对后自行发送',clientMessageId:'ai-teacher-send-002',assistantTraceId:'draft-trace'});assert.equal(f.db.counselorAssistantEvents[0].sourceChanged,true);assert.equal(f.db.counselorAssistantEvents.filter(x=>x.event==='assistant.accepted').length,0)})

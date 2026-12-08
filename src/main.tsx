@@ -21,6 +21,7 @@ import './features/c/portal.css'
 import './styles/counselor-purple.css'
 import './styles/student-campus.css'
 import './styles/student-mobile.css'
+import './styles/counselor-design-system.css'
 
 async function bootstrap() {
   if (import.meta.env.VITE_USE_MOCK === 'true') {
