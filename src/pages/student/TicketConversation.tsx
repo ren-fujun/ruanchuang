@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from '../../lib/api'
 import '../counselor/ticket-assist.css'
@@ -27,7 +28,7 @@ export function TicketConversation({ id, studentId, canRead, canSend }: { id: st
     const value = text.trim()
     if (!value || text.length > 2000 || lock.current || !canSend) return
     lock.current = true; setBusy(true); setNotice('')
-    const attempt = pending.current?.text === value ? pending.current : { text: value, id: crypto.randomUUID() }
+    const attempt = pending.current?.text === value ? pending.current : { text: value, id: createRequestId() }
     pending.current = attempt
     try {
       await request(`/tickets/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify({ text: value, clientMessageId: attempt.id }) })

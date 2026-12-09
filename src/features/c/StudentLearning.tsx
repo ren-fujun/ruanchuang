@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import {useRef,useState} from 'react'
 import {AlarmClock,BookOpen,CalendarClock,Check,ClipboardList,Pencil,Plus,Trash2,TrendingUp,X} from 'lucide-react'
 import {Link} from 'react-router-dom'
@@ -9,9 +10,9 @@ type Progress={id:string;course:string;status:string;createdAt:string;nextStep:s
 const date=(at:string)=>new Date(at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 const localInput=(at:string)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(at)).replace(' ','T')
 export function LearningAgenda(){
- const resource=useCData<{items:LearningEvent[]}>('/student/learning-events');const [kind,setKind]=useState<'exam'|'assignment'>('exam'),[title,setTitle]=useState(''),[course,setCourse]=useState(''),[at,setAt]=useState(''),[notes,setNotes]=useState(''),[editing,setEditing]=useState<LearningEvent|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[filter,setFilter]=useState('pending');const key=useRef(crypto.randomUUID())
- function reset(){setTitle('');setCourse('');setAt('');setNotes('');setEditing(null);setOpen(false);key.current=crypto.randomUUID()}
- function changed(){key.current=crypto.randomUUID()}
+ const resource=useCData<{items:LearningEvent[]}>('/student/learning-events');const [kind,setKind]=useState<'exam'|'assignment'>('exam'),[title,setTitle]=useState(''),[course,setCourse]=useState(''),[at,setAt]=useState(''),[notes,setNotes]=useState(''),[editing,setEditing]=useState<LearningEvent|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[filter,setFilter]=useState('pending');const key=useRef(createRequestId())
+ function reset(){setTitle('');setCourse('');setAt('');setNotes('');setEditing(null);setOpen(false);key.current=createRequestId()}
+ function changed(){key.current=createRequestId()}
  async function save(){const stamp=Date.parse(at+':00+08:00');if(!Number.isFinite(stamp)){setError('请选择有效的日期和时间。');return}setBusy(true);setError('');try{await request(editing?'/student/learning-events/'+editing.id:'/student/learning-events',{method:editing?'PATCH':'POST',body:JSON.stringify({kind,title,course,at:new Date(stamp).toISOString(),notes,...(editing?{version:editing.version,completed:editing.completed}:{requestId:key.current})})});reset();resource.reload()}catch(e){setError(e instanceof Error?e.message:'保存失败，请重试。')}finally{setBusy(false)}}
  async function act(item:LearningEvent,remove=false){setBusy(true);setError('');try{await request('/student/learning-events/'+item.id,{method:remove?'DELETE':'PATCH',body:JSON.stringify(remove?{version:item.version}:{...item,completed:!item.completed})});resource.reload()}catch(e){setError(e instanceof Error?e.message:'操作失败，请重试。');resource.reload()}finally{setBusy(false)}}
  const all=resource.data?.items||[],items=all.filter(i=>filter==='all'||(filter==='completed'?i.completed:!i.completed));

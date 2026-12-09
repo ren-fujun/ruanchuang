@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { request, ApiError } from "../../lib/api";
 import type { CaseItem } from "../b/Collaboration";
 
@@ -83,4 +84,4 @@ export async function cRequest<T>(
 }
 export const write = <T>(path: string, body: unknown, method = "POST") =>
   cRequest<T>(path, { method, body: JSON.stringify(body) });
-export const operationId = () => crypto.randomUUID();
+export const operationId = () => createRequestId();

@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { useState } from 'react'
 import './collaboration.css'
 
@@ -16,7 +17,7 @@ export type CaseItem = {
 const stateLabels = { unassigned: '待协商', proposed: '待对方确认', agreed: '已确认安排' }
 const eventLabels: Record<string, string> = { propose: '提出安排', accept: '确认安排', decline: '暂不接受', update_item: '更新行动状态' }
 const displayAt = (at: string) => new Date(at).toLocaleString('zh-CN', { hour12: false })
-const createItem = (ownerId: string): ScheduleItem => ({ id: crypto.randomUUID(), at: '', ownerId, title: '', status: 'planned' })
+const createItem = (ownerId: string): ScheduleItem => ({ id: createRequestId(), at: '', ownerId, title: '', status: 'planned' })
 
 export function AcademicCollaboration({ item, userId, call, refresh }: {
   item: CaseItem; userId: string; call: BCall; refresh: () => Promise<void>;
@@ -36,7 +37,7 @@ export function AcademicCollaboration({ item, userId, call, refresh }: {
     setBusy(true)
     setError('')
     try {
-      await call(`/b/cases/${item.id}/collaboration`, { action, ...fields, version: item.version, requestId: crypto.randomUUID() })
+      await call(`/b/cases/${item.id}/collaboration`, { action, ...fields, version: item.version, requestId: createRequestId() })
       await refresh()
       if (action === 'propose') setDraft([createItem(userId)])
     } catch (e) {

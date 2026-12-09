@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import "./trial-feedback.css";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../../lib/api";
@@ -16,7 +17,7 @@ export function TrialFeedback({
     [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
-  const key = useRef(crypto.randomUUID());
+  const key = useRef(createRequestId());
   const authHeaders = () => ({
     Authorization: "Bearer " + (localStorage.getItem(tokenKey) || ""),
   });
@@ -60,7 +61,7 @@ export function TrialFeedback({
               .then(() => {
                 setMessage("反馈已提交");
                 setDescription("");
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               })
               .catch((e) => setMessage(e.message || "提交失败"))
               .finally(() => setBusy(false));
@@ -72,7 +73,7 @@ export function TrialFeedback({
               value={type}
               onChange={(e) => {
                 setType(e.target.value);
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               }}
             >
               <option value="problem">问题</option>
@@ -86,7 +87,7 @@ export function TrialFeedback({
               value={rating}
               onChange={(e) => {
                 setRating(Number(e.target.value));
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               }}
             >
               {[1, 2, 3, 4, 5].map((n) => (
@@ -102,7 +103,7 @@ export function TrialFeedback({
               value={taskCompleted}
               onChange={(e) => {
                 setTaskCompleted(e.target.value);
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               }}
             >
               <option value="yes">已完成</option>
@@ -120,7 +121,7 @@ export function TrialFeedback({
               value={durationMinutes}
               onChange={(e) => {
                 setDurationMinutes(Number(e.target.value));
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               }}
             />
           </label>
@@ -132,7 +133,7 @@ export function TrialFeedback({
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value);
-                key.current = crypto.randomUUID();
+                key.current = createRequestId();
               }}
             />
           </label>

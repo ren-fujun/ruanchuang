@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { useEffect, useRef, useState } from "react";
 import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
 import { ArrowLeft, Plus, Wrench, Search, SlidersHorizontal } from "lucide-react";
@@ -188,7 +189,7 @@ export function RepairCreate() {
   const imageInput=useRef<HTMLInputElement>(null)
   async function chooseImages(files:FileList|null){if(!files)return;setImageError('');const selected=Array.from(files);if(images.length+selected.length>3){setImageError('最多上传3张图片。');if(imageInput.current)imageInput.current.value='';return}
     if(selected.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>1024*1024||!f.size)){setImageError('请选择1MB以内的JPG、PNG或WebP图片。');if(imageInput.current)imageInput.current.value='';return}
-    setImageBusy(true);try{const next=await Promise.all(selected.map(file=>new Promise<{name:string;type:string;dataUrl:string}>((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('读取图片失败，请重试。'));reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:String(reader.result)});reader.readAsDataURL(file)})));setImages(current=>[...current,...next]);key.current=crypto.randomUUID()}catch(e){setImageError(e instanceof Error?e.message:'读取图片失败。')}finally{setImageBusy(false);if(imageInput.current)imageInput.current.value=''}
+    setImageBusy(true);try{const next=await Promise.all(selected.map(file=>new Promise<{name:string;type:string;dataUrl:string}>((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('读取图片失败，请重试。'));reader.onload=()=>resolve({name:file.name,type:file.type,dataUrl:String(reader.result)});reader.readAsDataURL(file)})));setImages(current=>[...current,...next]);key.current=createRequestId()}catch(e){setImageError(e instanceof Error?e.message:'读取图片失败。')}finally{setImageBusy(false);if(imageInput.current)imageInput.current.value=''}
   }
 
   const meta = useCData<{
@@ -209,7 +210,7 @@ export function RepairCreate() {
     [room, setRoom] = useState(""),
     [location, setLocation] = useState(""),
     [description, setDescription] = useState("");
-  const key = useRef(crypto.randomUUID()),
+  const key = useRef(createRequestId()),
     navigate = useNavigate();
   const campusEntry = meta.data?.locations.find((item) => item.campus === campus);
   const building = campusEntry?.buildings.find((item) => item.id === buildingId);
@@ -252,7 +253,7 @@ export function RepairCreate() {
                 value={type}
                 onChange={(e) => {
                   setType(e.target.value);
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               >
                 <option value="">请选择</option>
@@ -271,7 +272,7 @@ export function RepairCreate() {
                   setCampus(e.target.value);
                   setBuildingId("");
                   setRoom("");
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               >
                 {meta.data?.locations.map((item) => (
@@ -287,7 +288,7 @@ export function RepairCreate() {
                 onChange={(e) => {
                   setBuildingId(e.target.value);
                   setRoom("");
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               >
                 <option value="">请选择楼栋</option>
@@ -304,7 +305,7 @@ export function RepairCreate() {
                 value={room}
                 onChange={(e) => {
                   setRoom(e.target.value);
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               >
                 <option value="">请选择房间或区域</option>
@@ -324,7 +325,7 @@ export function RepairCreate() {
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               />
             </label>}
@@ -336,11 +337,11 @@ export function RepairCreate() {
                 value={description}
                 onChange={(e) => {
                   setDescription(e.target.value);
-                  key.current = crypto.randomUUID();
+                  key.current = createRequestId();
                 }}
               />
             </label>
-            <fieldset className="repair-photo-field"><legend>现场图片（选填）</legend><p>最多3张，单张不超过1MB，支持JPG、PNG、WebP。</p><input ref={imageInput} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="选择报修图片" disabled={action.busy||imageBusy} onChange={e=>void chooseImages(e.target.files)}/><div className="repair-photo-grid">{images.map((image,i)=><figure key={i}><img src={image.dataUrl} alt={image.name}/><figcaption>{image.name}</figcaption><button type="button" aria-label={'移除图片：'+image.name} disabled={action.busy||imageBusy} onClick={()=>{setImages(current=>current.filter((_,n)=>n!==i));key.current=crypto.randomUUID()}}>移除</button></figure>)}</div><button type="button" className="repair-photo-upload" disabled={images.length>=3||imageBusy||action.busy} onClick={()=>imageInput.current?.click()}>{imageBusy?'正在读取…':'上传图片'}</button>{imageError&&<p role="alert">{imageError}</p>}</fieldset>
+            <fieldset className="repair-photo-field"><legend>现场图片（选填）</legend><p>最多3张，单张不超过1MB，支持JPG、PNG、WebP。</p><input ref={imageInput} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="选择报修图片" disabled={action.busy||imageBusy} onChange={e=>void chooseImages(e.target.files)}/><div className="repair-photo-grid">{images.map((image,i)=><figure key={i}><img src={image.dataUrl} alt={image.name}/><figcaption>{image.name}</figcaption><button type="button" aria-label={'移除图片：'+image.name} disabled={action.busy||imageBusy} onClick={()=>{setImages(current=>current.filter((_,n)=>n!==i));key.current=createRequestId()}}>移除</button></figure>)}</div><button type="button" className="repair-photo-upload" disabled={images.length>=3||imageBusy||action.busy} onClick={()=>imageInput.current?.click()}>{imageBusy?'正在读取…':'上传图片'}</button>{imageError&&<p role="alert">{imageError}</p>}</fieldset>
             {action.feedback}
             <button
               className="c-primary"
@@ -370,9 +371,9 @@ export function RepairDetail({ role }: { role: PortalRole }) {
   const [conclusion, setConclusion] = useState(""),
     [followUp, setFollowUp] = useState(""),
     [owner, setOwner] = useState("");
-  const key = useRef(crypto.randomUUID());
+  const key = useRef(createRequestId());
   const changed = () => {
-    key.current = crypto.randomUUID();
+    key.current = createRequestId();
   };
   const act = (path: string, body: object, message: string) =>
     void action.run(

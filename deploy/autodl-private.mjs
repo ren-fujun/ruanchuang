@@ -9,6 +9,7 @@ if (!Number.isInteger(firstPort) || firstPort < 1025 || firstPort + roles.length
   throw new Error('Invalid first portal port')
 }
 const backendPort = firstPort - 1
+const portalHost = process.env.ZHIXINGQIAO_PORTAL_HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1'
 process.env.PORT = String(backendPort)
 const { commit } = JSON.parse(await readFile(new URL('../release-manifest.json', import.meta.url), 'utf8'))
 
@@ -32,6 +33,7 @@ function proxy(req, res) {
     else res.status(502).json({ message: 'API unavailable' })
   })
   req.on('aborted', () => upstream.destroy())
+  res.on('close', () => upstream.destroy())
   req.pipe(upstream)
 }
 
@@ -45,6 +47,6 @@ for (const [index, role] of roles.entries()) {
   app.use('/api', proxy)
   app.use(express.static(root))
   app.get('*', (_req, res) => res.sendFile('index.html', { root }))
-  app.listen(firstPort + index, '127.0.0.1')
+  app.listen(firstPort + index, portalHost)
 }
 await import('../server/index.js')

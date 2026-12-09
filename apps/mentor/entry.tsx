@@ -1,3 +1,4 @@
+import { createRequestId } from '../../src/lib/requestId'
 import { TrialFeedback } from '../../src/features/c/TrialFeedback'
 import {
   BookOpen,
@@ -402,7 +403,7 @@ function App() {
                           text,
                           summary,
                           visibility,
-                          requestId: crypto.randomUUID(),
+                          requestId: createRequestId(),
                           scheduledAt: scheduledAt
                             ? new Date(scheduledAt).toISOString()
                             : undefined,

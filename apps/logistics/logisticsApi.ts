@@ -1,3 +1,4 @@
+import { createRequestId } from '../../src/lib/requestId'
 import { getToken, request, setToken } from '../../src/lib/api'
 
 export type RepairStatus =
@@ -112,7 +113,7 @@ export const logisticsApi = {
         method: 'POST',
         body: JSON.stringify({
           version: repair.version,
-          requestId: crypto.randomUUID(),
+          requestId: createRequestId(),
         }),
       },
     )
@@ -125,7 +126,7 @@ export const logisticsApi = {
         body: JSON.stringify({
           version: repair.version,
           result,
-          requestId: crypto.randomUUID(),
+          requestId: createRequestId(),
         }),
       },
     )
@@ -138,7 +139,7 @@ export const logisticsApi = {
         body: JSON.stringify({
           version: repair.version,
           response,
-          requestId: crypto.randomUUID(),
+          requestId: createRequestId(),
         }),
       },
     )

@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { forwardRef, useImperativeHandle, useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, request } from '../../lib/api'
 import './ticket-assist.css'
@@ -15,7 +16,7 @@ export type Assist = {
 }
 type Message = { id: string; seq: number; senderId: string; senderName: string; text: string; createdAt: string }
 type Page = { items: Message[]; hasMore: boolean; nextBeforeSeq: number | null }
-const newId = () => globalThis.crypto.randomUUID()
+const newId = () => createRequestId()
 
 export const TicketAssist = forwardRef<{ generate: (kind: 'summary' | 'reply') => void }, { id: string; studentId: string; canRead: boolean; canSend: boolean; reload: () => void; onGenerated: (item: Assist | null) => void; onBusy: (busy: boolean) => void }>(function TicketAssist({ id, studentId, canRead, canSend, reload, onGenerated, onBusy }, ref) {
   const [result, setResult] = useState<Assist | null>(null)

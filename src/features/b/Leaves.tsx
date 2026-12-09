@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, ClipboardList, Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -31,7 +32,7 @@ function Decision({ item, call, refresh }: { item: any; call: BCall; refresh: ()
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const act = async (action: string) => {
     setBusy(true); setError('')
-    try { await call(`/b/leaves/${item.id}/decision`, { action, note, version: item.version, requestId: crypto.randomUUID() }); await refresh(); window.dispatchEvent(new Event('zhixing:leaves-changed')) }
+    try { await call(`/b/leaves/${item.id}/decision`, { action, note, version: item.version, requestId: createRequestId() }); await refresh(); window.dispatchEvent(new Event('zhixing:leaves-changed')) }
     catch (e: any) { setError(e.message); await refresh().catch(() => {}) }
     finally { setBusy(false) }
   }
@@ -83,7 +84,7 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHo
       e.preventDefault(); if(!Number.isFinite(rangeStart)||!Number.isFinite(rangeEnd)||rangeEnd<=rangeStart||rangeStart<=Date.now()){setError('请选择未来的开始时间，结束时间需晚于开始时间。');return} setBusy(true); setError('')
       void (async () => {
         try {
-          await call('/b/leaves', { approverId, startsAt:new Date(rangeStart).toISOString(), endsAt:new Date(rangeEnd).toISOString(), reason, requestId: crypto.randomUUID() })
+          await call('/b/leaves', { approverId, startsAt:new Date(rangeStart).toISOString(), endsAt:new Date(rangeEnd).toISOString(), reason, requestId: createRequestId() })
           setReason(''); await refresh()
         } catch (err: any) { setError(err.message) } finally { setBusy(false) }
       })()

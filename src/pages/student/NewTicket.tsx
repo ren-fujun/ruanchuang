@@ -1,3 +1,4 @@
+import { createRequestId } from '../../lib/requestId'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { ChangeEvent } from 'react'
@@ -153,7 +154,7 @@ export function NewTicket() {
         ...(studentFlaggedHighRisk && { useLlm: false as const }),
       }
       const payload = JSON.stringify(details)
-      if (submission.current?.payload !== payload) submission.current = { payload, id: crypto.randomUUID() }
+      if (submission.current?.payload !== payload) submission.current = { payload, id: createRequestId() }
       const result = await api.createTicket({ ...details, clientRequestId: submission.current.id })
       setSubmitted(result.ticket)
       setSubmissionMessage(result.message)
