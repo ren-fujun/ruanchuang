@@ -43,6 +43,8 @@ Object.assign(process.env, {
   TRIAL_MODE: 'false',
   B_DEMO: 'false',
   DEEPSEEK_API_KEY: '',
+  COUNSELOR_CLOUD_DRAFT_ENABLED: 'false',
+  COUNSELOR_CLOUD_API_KEY: '',
   ASSISTANT_LLM_ENABLED: 'false',
   EMBEDDING_API_KEY: '',
   ANONYMOUS_CORPUS: 'true',

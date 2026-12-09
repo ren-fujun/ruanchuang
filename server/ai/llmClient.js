@@ -1,3 +1,4 @@
+import { CLOUD_DRAFT_PURPOSE, counselorCloudDraftInput, counselorCloudDraftPrompt, counselorCloudDraftProvider } from './counselor-cloud-draft.js'
 import { localCounselorModel } from './local-counselor-model.js'
 import { anonymousValue, competitionMode, policyPayload } from '../competition-corpus.js'
 /**
@@ -124,35 +125,37 @@ const writeCache = (key, value, ttlMs) => {
 }
 
 // ── 熔断器 ──────────────────────────────────────────────────
-const breakerState = () => {
+const cloudDraftBreaker = { breaker: 'closed', breakerGeneration: 0, probing: false, consecutiveFailures: 0, openedAt: 0 }
+
+const breakerState = (source = runtime) => {
   const { circuitCooldownMs } = config()
-  if (runtime.breaker === 'open' && Date.now() - runtime.openedAt >= circuitCooldownMs) {
-    runtime.breaker = 'half-open'
+  if (source.breaker === 'open' && Date.now() - source.openedAt >= circuitCooldownMs) {
+    source.breaker = 'half-open'
   }
-  return runtime.breaker
+  return source.breaker
 }
 
-const circuitAvailable = () => {
-  const state = breakerState()
-  return state === 'closed' || (state === 'half-open' && !runtime.probing)
+const circuitAvailable = (source) => {
+  const state = breakerState(source)
+  return state === 'closed' || (state === 'half-open' && !source.probing)
 }
 
-const onSuccess = (generation) => {
-  if (generation !== runtime.breakerGeneration) return
-  runtime.consecutiveFailures = 0
-  if (runtime.breaker === 'half-open') runtime.breakerGeneration += 1
-  runtime.breaker = 'closed'
-  runtime.probing = false
+const onSuccess = (source, generation) => {
+  if (generation !== source.breakerGeneration) return
+  source.consecutiveFailures = 0
+  if (source.breaker === 'half-open') source.breakerGeneration += 1
+  source.breaker = 'closed'
+  source.probing = false
 }
 
-const onFailure = (generation, circuitFailures) => {
-  if (generation !== runtime.breakerGeneration) return
-  runtime.consecutiveFailures += 1
-  if (runtime.breaker === 'half-open' || runtime.consecutiveFailures >= circuitFailures) {
-    runtime.breaker = 'open'
-    runtime.breakerGeneration += 1
-    runtime.probing = false
-    runtime.openedAt = Date.now()
+const onFailure = (source, generation, circuitFailures) => {
+  if (generation !== source.breakerGeneration) return
+  source.consecutiveFailures += 1
+  if (source.breaker === 'half-open' || source.consecutiveFailures >= circuitFailures) {
+    source.breaker = 'open'
+    source.breakerGeneration += 1
+    source.probing = false
+    source.openedAt = Date.now()
   }
 }
 
@@ -221,6 +224,7 @@ const callOnce = async ({ prompt, payload, temperature, cfg, signal, onDispatch 
         model,
         temperature: temperature ?? prompt.temperature ?? 0.2,
         response_format: cfg.local&&prompt.responseSchema?{type:'json_object',schema:prompt.responseSchema}:{type:'json_object'},
+        ...(cfg.cloudDraft ? { thinking: { type: 'disabled' } } : {}),
         ...(prompt.maxTokens ? { max_tokens: prompt.maxTokens } : {}),
         messages: [
           { role: 'system', content: built.system },
@@ -231,7 +235,7 @@ const callOnce = async ({ prompt, payload, temperature, cfg, signal, onDispatch 
     onDispatch?.()
     const response = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
-      ...(cfg.local?{redirect:'error'}:{}),
+      ...(cfg.local || cfg.cloudDraft ? { redirect: 'error' } : {}),
       signal: signal ? AbortSignal.any([signal,controller.signal]) : controller.signal,
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: requestBody,
@@ -320,7 +324,14 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
   const accounting = () => ({ actualAttempts: attemptRecords.filter(a => a.dispatched).length, simulatedAttempts: attemptRecords.filter(a => a.simulated).length, attempts: attemptRecords })
   runtime.metrics.calls += 1
   const cfg = config()
-  if(String(prompt?.id||'').startsWith('counselor')){const local=localCounselorModel();if(local)Object.assign(cfg,local)}
+  const cloudDraft = prompt?.id === CLOUD_DRAFT_PURPOSE
+  if (!cloudDraft && String(prompt?.id||'').startsWith('counselor')) { const local = localCounselorModel(); if (local) Object.assign(cfg, local) }
+  if (cloudDraft) {
+    const cloud = counselorCloudDraftProvider()
+    Object.assign(cfg, cloud || { apiKey: '' })
+    prompt = counselorCloudDraftPrompt
+    payload = counselorCloudDraftInput(payload)
+  }
   if(prompt?.id==='counselor-natural-assistant'&&cfg.local)cfg.timeoutMs=20000
   if(Number.isSafeInteger(explicitTimeout)&&explicitTimeout>0)cfg.timeoutMs=Math.min(cfg.timeoutMs,explicitTimeout)
   if(Number.isSafeInteger(explicitRetries)&&explicitRetries>=0)cfg.maxRetries=explicitRetries
@@ -337,11 +348,16 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     return { ok: false, reason, error: error?.message || '', degraded: true, meta: { latencyMs, accounting: accounting() } }
   }
 
-  if(competitionMode()&&process.env.ANONYMOUS_POLICY_ONLY==='true'){if(prompt?.id==='consult.grounded')payload=policyPayload(payload);else if(!(String(prompt?.id||'').startsWith('counselor')&&cfg.local))return fail('anonymous-policy-only')}
+  if (cloudDraft && !payload) return fail('bad-cloud-draft-input')
+  if (!cloudDraft && competitionMode() && process.env.ANONYMOUS_POLICY_ONLY === 'true') {
+    if (prompt?.id === 'consult.grounded') payload = policyPayload(payload)
+    else if (!(String(prompt?.id||'').startsWith('counselor') && cfg.local)) return fail('anonymous-policy-only')
+  }
   if (typeof prompt?.build !== 'function') return fail('bad-prompt')
   if (!apiKey) return fail('no-api-key')
 
-  if (!circuitAvailable()) return fail('circuit-open')
+  const breaker = cfg.cloudDraft ? cloudDraftBreaker : runtime
+  if (!circuitAvailable(breaker)) return fail('circuit-open')
 
   let key
   try {
@@ -364,13 +380,13 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
   let attempts = 0
   let lastError = null
   try {
-    if (!circuitAvailable()) return fail('circuit-open')
+    if (!circuitAvailable(breaker)) return fail('circuit-open')
     if(signal?.aborted)return fail('timeout')
-    const generation = runtime.breakerGeneration
-    const probe = runtime.breaker === 'half-open'
-    if (probe) runtime.probing = true
+    const generation = breaker.breakerGeneration
+    const probe = breaker.breaker === 'half-open'
+    if (probe) breaker.probing = true
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      if (generation !== runtime.breakerGeneration) break
+      if (generation !== breaker.breakerGeneration) break
       attempts += 1
       const attemptRecord = { number: attempts, dispatched: false, status: 'failed', model: null, usage: null, reason: null }
       attemptRecords.push(attemptRecord)
@@ -383,7 +399,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
           const completion = await callOnce({ prompt, payload, temperature, cfg, signal, onDispatch: () => { attemptRecord.dispatched = true } })
           Object.assign(attemptRecord, { status: 'succeeded', model: completion.model, usage: completion.usage })
           const data = completion.data
-          onSuccess(generation)
+          onSuccess(breaker, generation)
           runtime.metrics.success += 1
           runtime.metrics.lastSuccessAt = new Date().toISOString()
           const latencyMs = Date.now() - started
@@ -397,14 +413,14 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
       }
       attemptRecord.reason = lastError?.timeout ? 'timeout' : lastError?.badJson ? 'bad-json' : lastError?.status ? `http-${lastError.status}` : 'network-or-simulated-error'
       if (lastError?.timeout) runtime.metrics.timeouts += 1
-      if (attempt < maxRetries && lastError?.retryable && !probe && generation === runtime.breakerGeneration) {
+      if (attempt < maxRetries && lastError?.retryable && !probe && generation === breaker.breakerGeneration) {
         runtime.metrics.retries += 1
         await sleep(120 * 2 ** attempt + Math.floor(Math.random() * 60))
         continue
       }
       break
     }
-    onFailure(generation, circuitFailures)
+    onFailure(breaker, generation, circuitFailures)
     const reason = lastError?.timeout
       ? 'timeout'
       : lastError?.badJson

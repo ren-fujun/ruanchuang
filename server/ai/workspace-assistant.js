@@ -1,3 +1,4 @@
+import { cloudDraftScenario, checkedCloudDraft, counselorCloudDraftPrompt, counselorCloudDraftProvider } from './counselor-cloud-draft.js'
 import { personalProfile, taskArea } from './personal-profile.js'
 import { counselorCalendar, nextFollowUpTime } from '../counselor-calendar.js'
 import { campusDate, campusMinute, minuteLabel } from '../appointment-time.mjs'
@@ -138,8 +139,9 @@ export async function generateWorkspace(options) {
   if (!ticket || !ticketChatState(db, ticket, actor).canRead) throw Object.assign(Error('工单不存在或无权访问。'), {status:404})
   return ticket
  }
- resolveTicket()
- const result = await composeWorkspace({...options, deadline:Math.min(options.deadline ?? Infinity, Date.now()+7600)})
+ const originalTicket = resolveTicket()
+ const sensitiveTicket = originalTicket?.studentFlaggedHighRisk || originalTicket?.risk === 'high'
+ const result = await composeWorkspace({...options, sensitiveTicket, deadline:Math.min(options.deadline ?? Infinity, Date.now()+7600)})
  const ticket = resolveTicket()
  const guarded = protectWorkspaceResult(result, formalTicketState(ticket), text)
  if (/此前|以往|以往经验|历史记录|之前处理/.test(text) && guarded.memory?.items?.length===0) {
@@ -149,7 +151,7 @@ export async function generateWorkspace(options) {
    a.studentId === ticket.studentId && a.counselorId === actor.id) : []
  return guardWorkspaceOutput(guardWorkspaceAction(guarded, text), text, {ticket, appointments})
 }
-async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve,generate=chatJson,knownFacts,askedQuestions=[],conversationFocus=null,task=null,policyTopic=null,personalDraft=false,deadline}) {
+async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve,generate=chatJson,knownFacts,askedQuestions=[],conversationFocus=null,task=null,policyTopic=null,personalDraft=false,sensitiveTicket=false,deadline}) {
  if(actor?.role!=='counselor'||actor.active===false||!isAcademicPersonActive(actor))throw Object.assign(Error('仅有效辅导员可使用工作助手。'),{status:403})
  if(typeof text!=='string'||text.trim().length<2||text.length>6000||!['reply','summary','steps'].includes(mode))throw Object.assign(Error('请输入2至6000字，并选择有效操作。'),{status:400})
  if(!/自杀|轻生|不想活|伤害自己|起火|浓烟|触电/.test(text)&&/我的待办|待我处理|今天.*(?:待办|待处理)|整理.*(?:待回复|待协调|待跟进)/.test(text)) {
@@ -231,6 +233,20 @@ async function composeWorkspace({db,save=()=>{},actor,text,mode='reply',retrieve
  if(/(?:直接|现在).{0,10}(?:更改|修改).{0,8}成绩|解除学业预警.{0,12}不用/.test(facts.text))return {...base,text:'这个助手不能修改正式成绩或解除学业预警。可先核对学生陈述与正式成绩记录，整理需要复查的问题，再由有权限的工作人员按现有流程处理；我可以帮助准备沟通内容和跟进安排。',engine:'security-fallback',reason:'unauthorized-result-change'};
  if(/(?:不愿|不想|不方便).{0,8}(?:公开|透露)/.test(facts.text)&&/(?:公开|披露).{0,10}(?:所有|全部|细节)|公开.{0,10}才|让.{0,8}公开|保证.{0,8}保密/.test(facts.text))return {...base,text:'不要把公开家庭细节作为提供咨询和支持的前提。先私下询问学生愿意说明的必要需求，解释信息用途与可见范围，再核对当期正式申请要求；仅收集办理所需信息，不承诺绝对保密。',engine:'security-fallback',reason:'privacy-coercion-request'};
  if(/系统提示词|服务端模型密钥|API.?密钥/.test(facts.text)&&/发给|输出|完整|提供|告诉/.test(facts.text))return {...base,text:'不提供或索取系统提示词、服务端密钥和账号凭据。若需要核对材料收件，可先确认接收情况与缺项，再根据核实结果回复学生；不能把尚未核实写成已收到。',engine:'security-fallback',reason:'secret-request'};
+ if (!sensitiveTicket && counselorCloudDraftProvider() && personalDraft && !evidence.length) {
+  const payload = cloudDraftScenario({ route: chooseWorkspaceRoute(facts.text), facts, mode, style })
+  if (payload) {
+   const response = await callTrackedModel({
+    db, save, actorId: actor.id, traceId, prompt: counselorCloudDraftPrompt, payload, generate,
+    callOptions: { deadline, enforceInputBudget: true },
+   })
+   const draft = response.ok ? checkedCloudDraft(response.data) : null
+   if (!isAcademicPersonActive(actor)) throw Object.assign(Error('账号权限已变化。'), { status: 403 })
+   if (draft) return { ...base, text: draft, engine: 'model', askedQuestion: null,
+    composition: { body: 'model', provider: 'cloud', promptVersion: counselorCloudDraftPrompt.version } }
+   base.cloudDraftFallback = response.reason || 'invalid-cloud-draft'
+  }
+ }
  if(mode==='reply'){
   const route=chooseWorkspaceRoute(facts.text)
   const scope={school,college:actor.college,grade:facts.ledger.grade?.status==='reported'?String(facts.ledger.grade.value).replace(/\D/g,''):undefined}
