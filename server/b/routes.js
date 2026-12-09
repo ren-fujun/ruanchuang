@@ -54,7 +54,7 @@ export function mountB(app, { db, save, requireAuth, modelFor }) {
     state.cases.push({
       id: 'case-demo',
       studentId: 'stu-lin',
-      studentName: '林知夏',
+      studentName: '林同学',
       college: '信息工程学院',
       mentorId: 'mentor-demo',
       counselorId: 'cou-chen',

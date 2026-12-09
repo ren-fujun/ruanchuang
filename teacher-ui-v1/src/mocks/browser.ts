@@ -10,7 +10,7 @@ import type {
 } from "../types";
 const user: User = {
   userId: "C1001",
-  name: "陈予安",
+  name: "陈老师",
   role: "COUNSELOR",
   college: "信息工程学院",
   scope: "2024 级 · 信息工程学院",
@@ -21,42 +21,42 @@ const departments: Department[] = [
     name: "后勤保障处",
     short: "后勤保障",
     slaHours: 24,
-    handlers: [{ handlerId: "U1003", name: "周明" }],
+    handlers: [{ handlerId: "U1003", name: "周师傅" }],
   },
   {
     deptId: "DEPT_DORM",
     name: "学生公寓管理中心",
     short: "宿管中心",
     slaHours: 12,
-    handlers: [{ handlerId: "U1004", name: "张岚" }],
+    handlers: [{ handlerId: "U1004", name: "张老师" }],
   },
   {
     deptId: "DEPT_OFFICE",
     name: "学院教务办公室",
     short: "学院办公室",
     slaHours: 48,
-    handlers: [{ handlerId: "U1005", name: "李文" }],
+    handlers: [{ handlerId: "U1005", name: "李老师" }],
   },
   {
     deptId: "DEPT_IT",
     name: "信息化建设中心",
     short: "信息中心",
     slaHours: 24,
-    handlers: [{ handlerId: "U1006", name: "赵阳" }],
+    handlers: [{ handlerId: "U1006", name: "赵老师" }],
   },
   {
     deptId: "DEPT_SECURITY",
     name: "校园安全保卫处",
     short: "保卫处",
     slaHours: 4,
-    handlers: [{ handlerId: "U1007", name: "王磊" }],
+    handlers: [{ handlerId: "U1007", name: "王老师" }],
   },
   {
     deptId: "DEPT_PSYCH",
     name: "心理健康教育中心",
     short: "心理中心",
     slaHours: 4,
-    handlers: [{ handlerId: "U1008", name: "许宁" }],
+    handlers: [{ handlerId: "U1008", name: "许老师" }],
   },
 ];
 const categories = [
@@ -79,7 +79,7 @@ function seed(): Ticket[] {
       "HIGH",
       "PENDING_REVIEW",
       "DEPT_PSYCH",
-      "林知夏",
+      "林同学",
       "最近连续几晚难以入睡，白天也无法集中精神，希望能和老师聊一聊。",
     ],
     [
@@ -151,7 +151,7 @@ function seed(): Ticket[] {
       "LOW",
       "ARCHIVED",
       "DEPT_DORM",
-      "顾言",
+      "顾同学",
       "门锁旋转困难，已申请维修。",
     ],
     [
@@ -169,7 +169,7 @@ function seed(): Ticket[] {
       "LOW",
       "CONFIRMED",
       "DEPT_OFFICE",
-      "赵一诺",
+      "赵同学",
       "需要核对学籍信息中的专业名称。",
     ],
     [

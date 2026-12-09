@@ -1,8 +1,9 @@
 from docx import Document
-import sys, json
+from argparse import ArgumentParser
 
-path = r"C:\Users\Lenovo\Downloads\【智汇中枢】——基于AI大模型的辅导员跨部门协同督办系统.docx"
-doc = Document(path)
+parser = ArgumentParser(description="Extract paragraphs and tables from a Word document.")
+parser.add_argument("document", help="Path to the .docx file")
+doc = Document(parser.parse_args().document)
 print("== PARAGRAPHS ==")
 for i, p in enumerate(doc.paragraphs):
     if p.text.strip():

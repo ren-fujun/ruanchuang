@@ -264,7 +264,7 @@ export function DormCheck() {
                 <strong>{activeRoom.building} · {activeRoom.room}</strong>
                 <small>{activeRoom.floor} 层 · {activeRoom.students.length} 人寝室</small>
               </div>
-              <span className="dorm-sheet-inspector">查寝人：陈予安</span>
+              <span className="dorm-sheet-inspector">查寝人：陈老师</span>
             </div>
 
             <div className="form-label-row">

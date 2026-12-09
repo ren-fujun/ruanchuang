@@ -3,7 +3,7 @@ async function login(page: Page) {
   await page.goto("/login");
   await page.getByRole("button", { name: "一键体验教师端" }).click();
   await expect(
-    page.getByRole("heading", { name: "你好，陈予安老师." }),
+    page.getByRole("heading", { name: "你好，陈老师老师." }),
   ).toBeVisible();
 }
 test("审核、分派、催办、备注及持久化", async ({ page }) => {

@@ -297,7 +297,7 @@ try {
       version: current.version,
       conclusion: '后勤现场修复属实，楼下痕迹为相邻房间存量积水，双方理解差异已核实。',
       followUp: '辅导员联系相邻房间学生并安排一次回访。',
-      owner: '陈予安',
+      owner: '陈老师',
       dueAt: '2026-11-20T10:00:00.000Z',
       requestId: requestId(),
     })
@@ -393,7 +393,7 @@ try {
       version: timeoutCase.version,
       conclusion: '后勤未在配置期限内补充回应。',
       followUp: '人工决定是否新建关联维修任务。',
-      owner: '陈予安',
+      owner: '陈老师',
       dueAt: '2026-11-21T10:00:00.000Z',
       requestId: requestId(),
     })

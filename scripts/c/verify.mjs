@@ -125,7 +125,7 @@ try {
       items: [
         {
           id: "case-demo",
-          studentName: "林知夏",
+          studentName: "林同学",
           course: "高等数学",
           status: "pending_contact",
           version: 2,

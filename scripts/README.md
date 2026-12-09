@@ -55,7 +55,7 @@ node scripts\screenshots\core-pages.mjs
 
 | 脚本 | 作用 | 注意 |
 | --- | --- | --- |
-| `extract-spec.py` | 从需求 `.docx` 中导出段落与表格，供需求整理 | 需 `python-docx`，且源文件路径写死在脚本里，用前改成自己的路径 |
+| `extract-spec.py` | 从需求 `.docx` 中导出段落与表格，供需求整理 | 需 `python-docx`，运行时传入文件路径，例如 `python scripts/tools/extract-spec.py 需求.docx` |
 | `recover-encoding.py` | 从 GBK/UTF-8 二次编码事故中恢复 `Messages.tsx` / `Profile.tsx` | 历史一次性工具；其输出路径仍指向旧的 `scripts/recovered-*.tsx`，现在对应 `scripts/archive/` |
 
 ## archive/ · 留档产物
