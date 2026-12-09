@@ -23,7 +23,7 @@ import { TrialPasswordGate } from "./components/TrialPasswordGate";
 import { BrandMark } from "./components/ui";
 import { LoginPage } from "./pages/Login";
 import { StudentHome } from "./pages/student/Home";
-import { CounselorHome } from "./pages/counselor/Home";
+import { CounselorHome, CounselorOverviewTabs } from "./pages/counselor/Home";
 import { StudentTickets } from "./pages/student/Tickets";
 import { StudentProgress } from "./pages/student/Progress";
 import { NewTicket } from "./pages/student/NewTicket";
@@ -154,15 +154,15 @@ export default function App() {
             </RequireRole>
           }
         >
-          <Route
-            path="/counselor/home"
-            element={<CounselorHome />}
-          />
+          <Route element={<CounselorOverviewTabs />}>
+            <Route path="/counselor/home" element={<CounselorHome />} />
+            <Route path="/counselor/tickets" element={<CounselorTickets />} />
+            <Route path="/counselor/repairs" element={<RepairList role="counselor" />} />
+          </Route>
           <Route
             path="/counselor/knowledge"
             element={<KnowledgeCorrections />}
           />
-          <Route path="/counselor/tickets" element={<CounselorTickets />} />
           <Route
             path="/counselor/tickets/:id"
             element={<CounselorTicketDetail />}
@@ -170,10 +170,6 @@ export default function App() {
           <Route
             path="/counselor/bundles"
             element={<Navigate to="/counselor/repairs" replace />}
-          />
-          <Route
-            path="/counselor/repairs"
-            element={<RepairList role="counselor" />}
           />
           <Route
             path="/counselor/repairs/:id"

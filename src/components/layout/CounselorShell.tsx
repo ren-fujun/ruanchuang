@@ -8,13 +8,11 @@ import {
   ChevronDown,
   ChevronRight,
   DoorOpen,
-  Inbox,
   LayoutDashboard,
   Menu,
   MessageSquareText,
   Search,
   Sparkles,
-  Wrench,
   X,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
@@ -29,11 +27,9 @@ const navigationGroups = [
     { to: '/counselor/calendar', label: '我的日程', icon: CalendarDays },
   ] },
   { title: '学生日常', items: [
-    { to: '/counselor/tickets', label: '工单管理', icon: Inbox },
     { to: '/counselor/academic', label: '学业跟进', icon: BookOpen },
     { to: '/counselor/leaves', label: '请假审批', icon: ChartNoAxesCombined },
     { to: '/counselor/appointments', label: '预约与排班', icon: CalendarDays },
-    { to: '/counselor/repairs', label: '报修监督', icon: Wrench },
     { to: '/counselor/dorm-check', label: '宿舍查寝', icon: DoorOpen },
   ] },
 ]
@@ -72,12 +68,19 @@ export function CounselorShell() {
   const current = [...auxiliaryNavigation, ...navigation].find((item) =>
     location.pathname.startsWith(item.to),
   )
+  const overviewNames: Record<string, { list: string; detail: string }> = {
+    tickets: { list: '工单管理', detail: '工单详情' },
+    repairs: { list: '报修监督', detail: '报修详情' },
+  }
+  const [, , section, recordId] = location.pathname.split('/')
+  const overviewSection = overviewNames[section]
+  const overviewPageName = recordId ? overviewSection?.detail : overviewSection?.list
   const pageName =
     location.pathname === '/counselor/profile'
       ? '个人中心'
       : location.pathname === '/counselor/messages'
         ? '消息中心'
-        : current?.label || '工单详情'
+        : overviewPageName || current?.label || '工单详情'
   const unread = data?.unread || 0
 
   useEffect(() => {
@@ -233,7 +236,7 @@ export function CounselorShell() {
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) => (isActive ? 'active' : '')}
+              className={({ isActive }) => (isActive || to === '/counselor/home' && overviewSection ? 'active' : '')}
             >
               <Icon size={19} strokeWidth={1.7} />
               <span>{label}</span>{reminders[to]?.count>0&&<span className="sidebar-leave-alert" aria-label={reminders[to].count+'条'+reminders[to].label}><i/>{reminders[to].count}</span>}

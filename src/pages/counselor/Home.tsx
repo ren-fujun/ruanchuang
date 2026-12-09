@@ -1,9 +1,8 @@
 import { CounselorInsights } from './Insights'
-import { useSearchParams } from 'react-router-dom'
 import { ReviewDemoGuide } from './ReviewDemoGuide'
 import { WorkspaceAssistant } from './WorkspaceAssistant'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Clock3, Inbox, ShieldAlert, Wrench,
 } from 'lucide-react'
@@ -156,17 +155,26 @@ function CounselorOverview() {
   )
 }
 
-export function CounselorHome() {
-  const [params] = useSearchParams()
-  const observing = params.get('view') === 'insights'
+export function CounselorOverviewTabs() {
+  const { pathname, search } = useLocation()
+  const observing = pathname === '/counselor/home' && new URLSearchParams(search).get('view') === 'insights'
   return <>
     <div className="page counselor-overview-tabs">
       <nav className="work-tools-shortcuts" aria-label="总览视图">
-        <Link to="/counselor/home" aria-current={!observing ? 'page' : undefined}>工作概览</Link>
+        <Link to="/counselor/home" aria-current={pathname === '/counselor/home' && !observing ? 'page' : undefined}>工作概览</Link>
         <Link to="/counselor/home?view=insights" aria-current={observing ? 'page' : undefined}>协同观察</Link>
+        <Link to="/counselor/tickets" aria-current={pathname === '/counselor/tickets' ? 'page' : undefined}>工单管理</Link>
+        <Link to="/counselor/repairs" aria-current={pathname === '/counselor/repairs' ? 'page' : undefined}>报修监督</Link>
       </nav>
     </div>
-    {observing ? <CounselorInsights /> : <>
+    <Outlet />
+  </>
+}
+
+export function CounselorHome() {
+  const [params] = useSearchParams()
+  return <>
+    {params.get('view') === 'insights' ? <CounselorInsights /> : <>
       <div className="page"><ReviewDemoGuide /><nav className="work-tools-shortcuts" aria-label="快捷工作入口">
         <Link className="work-tools-link" to="/counselor/assistant">打开个人 AI 助手</Link>
         <Link className="work-tools-link" to="/counselor/calendar">查看我的日程</Link>
