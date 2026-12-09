@@ -13,6 +13,8 @@ const implementationIds = new WeakMap(); let nextImplementationId = 1
 function implementationId(fn) { if (!implementationIds.has(fn)) implementationIds.set(fn, nextImplementationId++); return implementationIds.get(fn) }
 const dataDir = () => path.resolve(process.env.RAG_DATA_DIR || path.join(root, 'server/data/rag'))
 const snapshotPath = () => path.join(dataDir(), 'index.json')
+const readDir = () => !process.env.RAG_DATA_DIR && competitionMode()
+  ? path.join(root, 'server/anonymous-corpus') : dataDir()
 const atomicJson = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(`${file}.tmp`, JSON.stringify(data)); fs.renameSync(`${file}.tmp`, file) }
 export function ragConfig() {
   return { qdrant: (process.env.QDRANT_URL || 'http://127.0.0.1:6333').replace(/\/$/, ''),
@@ -167,7 +169,7 @@ export async function importCorpus({ manifest, sourceDir, fetchImpl = fetch, emb
 }
 export function corpusStatus() {
   try {
-    const snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8'))
+    const snapshot = JSON.parse(fs.readFileSync(path.join(readDir(), 'index.json'), 'utf8'))
     const enabled = !snapshot.testOnly || (process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production')
     const docs = new Map(snapshot.chunks.map(c => [c.documentId, c.reviewed !== false && !c.referenceOnly]))
     return { available: enabled, testOnly: Boolean(snapshot.testOnly), documents: docs.size, chunks: snapshot.chunks.length, pendingDocuments: [...docs.values()].filter(v => v === false).length }
@@ -187,12 +189,12 @@ export function retrievalDiagnostics(snapshot,{scope={},policyCatalog=[],include
 }
 export async function retrieve(query, { scope = {}, fetchImpl = fetch, embedImpl = embed, mode = 'hybrid', includeReferences = false } = {}) {
   let snapshot
-  try { snapshot = JSON.parse(fs.readFileSync(snapshotPath(), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
+  try { snapshot = JSON.parse(fs.readFileSync(path.join(readDir(), 'index.json'), 'utf8')) } catch { return { citations: [], engine: 'unavailable', reason: 'index-not-imported' } }
   if(competitionMode()&&snapshot.anonymized!==true)return {citations:[],engine:'unavailable',reason:'anonymous-corpus-required'}
   scope=anonymousScope(scope);query=anonymousText(query)
   if (snapshot.testOnly && (process.env.RAG_TEST_MODE !== 'true' || process.env.NODE_ENV === 'production')) return { citations: [], engine: 'unavailable', reason: 'test-corpus-disabled' }
   const isolatedTest = snapshot.testOnly === true && process.env.RAG_TEST_MODE === 'true' && process.env.NODE_ENV !== 'production'
-  let policyCatalog=[];try{policyCatalog=JSON.parse(fs.readFileSync(path.join(dataDir(),'catalog.json'),'utf8'))}catch{}
+  let policyCatalog=[];try{policyCatalog=JSON.parse(fs.readFileSync(path.join(readDir(),'catalog.json'),'utf8'))}catch{}
   const policyState=buildPolicyState(snapshot,policyCatalog).policies
   const diagnostics=retrievalDiagnostics(snapshot,{scope,policyCatalog,includeReferences,isolatedTest});
   const candidates = snapshot.chunks.filter(c => !policyState[c.documentId]?.retired && !policyState[c.documentId]?.clauses[c.clauseId]?.retired && (!c.testOnly || isolatedTest) && (isolatedTest || (c.reviewed !== false || includeReferences && c.referenceOnly === true) && (!c.referenceOnly || includeReferences)) && permitted(c, scope))

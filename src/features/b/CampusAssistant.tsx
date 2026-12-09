@@ -5,11 +5,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, CalendarDays, ClipboardList, Droplets, HeartHandshake, MessageCircle, Plus, Send, Shield, Sparkles } from 'lucide-react'
 import './assistant.css'
+import { useApi } from '../../lib/useApi'
+import type { Preferences } from '../../pages/counselor/PersonalProfile'
 import { api, request } from '../../lib/api'
 import { safeStudentPath } from './safe-student-path.mjs'
 
 type KnowledgeBase = {available:boolean;testOnly:boolean;documents:number;chunks:number;pendingDocuments:number}
 type ConsultationReply = {
+  personalNote?: string
   knowledgeBase?: KnowledgeBase
   sessionId: string
   studentSummary?: string
@@ -35,9 +38,9 @@ type ConsultationReply = {
 }
 
 const suggestedQuestions = [
-  { text: '宿舍漏水怎么办？', icon: Droplets, tone: 'blue' },
-  { text: '国家奖学金有哪些申请条件？', icon: ClipboardList, tone: 'lilac' },
-  { text: '怎么预约辅导员？', icon: CalendarDays, tone: 'green' },
+  { area: 'repair', text: '宿舍漏水怎么办？', icon: Droplets, tone: 'blue' },
+  { area: 'academic', text: '国家奖学金有哪些申请条件？', icon: ClipboardList, tone: 'lilac' },
+  { area: 'appointment', text: '怎么预约辅导员？', icon: CalendarDays, tone: 'green' },
 ]
 
 export function CampusAssistant() {
@@ -59,6 +62,9 @@ export function CampusAssistant() {
   },[])
   const questionInput = useRef<HTMLTextAreaElement>(null)
   const navigate = useNavigate()
+  const { data: preferences } = useApi<Preferences>('/ai/personal-profile')
+  const suggestions = preferences?.enabled ? [...suggestedQuestions].sort((a, b) =>
+    Number(b.area === preferences.focus) - Number(a.area === preferences.focus)) : suggestedQuestions
   const nextAction = reply?.next
   const canHandoff = reply && ['handoff', 'urgent_handoff', 'clarify'].includes(reply.action)
   const send = async (question=text) => {
@@ -90,17 +96,18 @@ export function CampusAssistant() {
       <header className="b-assistant-intro">
         <span className="b-assistant-intro-icon"><MessageCircle size={25} aria-hidden="true" /><Sparkles size={14} aria-hidden="true" /></span>
         <img className="student-assistant-art" src="/student-campus/study.webp" alt="" />
-        <h1>AI 咨询与追问</h1><Link className="text-button" to="/student/assistant/knowledge">查询学校资料与出处</Link>
+        <h1>AI 咨询与追问</h1><Link className="text-button" to="/student/assistant/knowledge">查询学校资料与出处</Link><Link className="text-button" to="/student/assistant/memory">个人记忆</Link>
         <p>从宿舍报修到请假，先问问怎么处理。需要老师协助时，可核对摘要后转交。</p>
         <div className="b-assistant-capabilities"><span><ClipboardList size={15} aria-hidden="true"/>资料解读</span><span><CalendarDays size={15} aria-hidden="true"/>办事指引</span></div>
       </header>
       {restored && <aside className="b-history-notice" role="status"><p>当前是已保存的历史回答，不会随系统更新自动改写。</p><button type="button" className="secondary-button" disabled={busy || history.length>=12} onClick={()=>void send(history.at(-1)?.text || '')}>重新回答上一条</button></aside>}
       {knowledge?.available&&knowledge.testOnly&&<aside className="b-history-notice" role="status">测试资料库已接入 {knowledge.documents} 篇资料，其中 {knowledge.pendingDocuments} 篇尚未审核。回答可用于测试核对，办理前请确认适用版本。</aside>}
+      {reply?.personalNote && <aside className="b-history-notice"><strong>我的备忘</strong><p>{reply.personalNote}</p></aside>}
       {history.length === 0 && (
         <section className="b-assistant-suggestions" aria-label="常见问题">
           <h2>试着这样问</h2>
           <div>
-            {suggestedQuestions.map(({ text: question, icon: Icon, tone }) => (
+            {suggestions.map(({ text: question, icon: Icon, tone }) => (
               <button key={question} type="button" disabled={busy} onClick={() => {
                 setText(question)
                 questionInput.current?.focus()

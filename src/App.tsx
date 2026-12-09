@@ -1,3 +1,7 @@
+import { PersonalProfile } from './pages/counselor/PersonalProfile'
+import { CounselorCalendar } from './pages/counselor/CounselorCalendar'
+import { CounselorAssistantPage } from './pages/counselor/WorkspaceAssistant'
+import { PolicySearch } from './features/b/PolicySearch'
 import { MemoryLibrary } from './pages/counselor/MemoryLibrary'
 
 import './features/c/student-handling.css'
@@ -26,7 +30,6 @@ import { NewTicket } from "./pages/student/NewTicket";
 import { StudentTicketDetail } from "./pages/student/TicketDetail";
 import { CounselorTickets } from "./pages/counselor/Tickets";
 import { CounselorTicketDetail } from "./pages/counselor/TicketDetail";
-import { CounselorInsights } from "./pages/counselor/Insights";
 import { NoticeFaq } from "./pages/counselor/NoticeFaq";
 import { DormCheck } from "./pages/counselor/DormCheck";
 import { ContractTicketsDemo } from "./features/contract-demo/ContractTicketsDemo";
@@ -122,7 +125,8 @@ export default function App() {
             element={<RepairDetail role="student" />}
           />
           <Route path="/student/assistant" element={<CampusAssistant />} />
-          <Route path="/student/assistant/knowledge" element={<Navigate to="/student/assistant" replace />} />
+          <Route path="/student/assistant/knowledge" element={<PolicySearch />} />
+          <Route path="/student/assistant/memory" element={<PersonalProfile student />} />
           <Route path="/student/leaves" element={<LeavePage />} />
           <Route
             path="/student/academic"
@@ -189,9 +193,13 @@ export default function App() {
           />
           <Route path="/counselor/dorm-check" element={<DormCheck />} />
           <Route path="/counselor/leaves" element={<LeavePage />} />
-          <Route path="/counselor/insights" element={<CounselorInsights />} />
+          <Route path="/counselor/insights" element={<Navigate to="/counselor/home?view=insights" replace />} />
           <Route path="/counselor/notice-faq" element={<NoticeFaq />} />
+          <Route path="/counselor/assistant" element={<CounselorAssistantPage />} />
+          <Route path="/counselor/calendar" element={<CounselorCalendar />} />
+          <Route path="/counselor/policy-search" element={<PolicySearch />} />
           <Route path="/counselor/memories" element={<MemoryLibrary />} />
+          <Route path="/counselor/assistant/memory" element={<PersonalProfile />} />
           <Route path="/counselor/messages" element={<MessagesPage />} />
           <Route path="/counselor/profile" element={<Navigate to="/counselor/home" replace />} />
         </Route>

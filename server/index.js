@@ -8,6 +8,9 @@ import { mountStudentLearning } from './student-learning.js'
 import { mountTimetable } from './student-timetable.js'
 import { mountB } from './b/routes.js'
 import { mountAppointments } from './appointments.js'
+import { mountCounselorCalendar } from './counselor-calendar.js'
+import { mountPersonalProfile } from './ai/personal-profile.js'
+import { mountPolicySearch } from './ai/policy-search.js'
 import { createNotificationAlerts } from './notification-alerts.js'
 import { mountConsult } from './ai/consult.js'
 import { mountKnowledgeFiles } from './knowledge-files.js'
@@ -1835,6 +1838,9 @@ mountTimetable(app, { db, save, requireAuth })
 mountB(app, { db, save, requireAuth, modelFor: trackedFor })
 mountKnowledgeFiles(app, { requireAuth })
 mountConsult(app, { db, save, requireAuth, retrieve })
+mountPersonalProfile(app, { db, save, requireAuth })
+mountPolicySearch(app, { requireAuth, retrieve })
+mountCounselorCalendar(app, { db, save, requireAuth })
 mountTicketChat(app, { db, save, requireAuth })
 const workspaceSessions = mountWorkspaceAssistant(app, { db, save, requireAuth, retrieve })
 mountCounselorAssist(app, { db, save, requireAuth, retrieve })

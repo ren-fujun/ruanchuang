@@ -13,6 +13,7 @@ import {
   Menu,
   MessageSquareText,
   Search,
+  Sparkles,
   Wrench,
   X,
 } from 'lucide-react'
@@ -22,22 +23,28 @@ import { BRAND_SLOGAN } from '../../lib/brand'
 import { Avatar, BrandMark } from '../ui'
 import { TrialFeedback } from '../../features/c/TrialFeedback'
 
-const navigation = [
-  { to: '/counselor/home', label: '工作概览', icon: LayoutDashboard },
-  { to: '/counselor/tickets', label: '工单管理', icon: Inbox },
-  { to: '/counselor/repairs', label: '报修监督', icon: Wrench },
-  { to: '/counselor/academic', label: '学业跟进', icon: BookOpen },
-  { to: '/counselor/leaves', label: '请假审批', icon: ChartNoAxesCombined },
-  { to: '/counselor/appointments', label: '预约与排班', icon: CalendarDays },
+const navigationGroups = [
+  { title: '工作事务', items: [
+    { to: '/counselor/home', label: '总览', icon: LayoutDashboard },
+    { to: '/counselor/calendar', label: '我的日程', icon: CalendarDays },
+  ] },
+  { title: '学生日常', items: [
+    { to: '/counselor/tickets', label: '工单管理', icon: Inbox },
+    { to: '/counselor/academic', label: '学业跟进', icon: BookOpen },
+    { to: '/counselor/leaves', label: '请假审批', icon: ChartNoAxesCombined },
+    { to: '/counselor/appointments', label: '预约与排班', icon: CalendarDays },
+    { to: '/counselor/repairs', label: '报修监督', icon: Wrench },
+    { to: '/counselor/dorm-check', label: '宿舍查寝', icon: DoorOpen },
+  ] },
 ]
-
+const navigation = navigationGroups.flatMap(group => group.items)
 const auxiliaryNavigation = [
+{ to: '/counselor/assistant', label: '个人 AI 助手', icon: Sparkles },
+{ to: '/counselor/policy-search', label: '政策查询', icon: BookOpen },
+  { to: '/counselor/assistant/memory', label: '个人记忆', icon: Sparkles },
   { to: '/counselor/memories', label: '处理记忆', icon: BookOpen },
-
   { to: '/counselor/notice-faq', label: '通知答疑', icon: MessageSquareText },
-  { to: '/counselor/insights', label: '协同洞察', icon: ChartNoAxesCombined },
   { to: '/counselor/knowledge', label: '知识纠错', icon: BookOpen },
-  { to: '/counselor/dorm-check', label: '宿舍查寝', icon: DoorOpen },
 ]
 
 export function CounselorShell() {
@@ -62,7 +69,7 @@ export function CounselorShell() {
   const reminders:Record<string,{count:number,label:string}>={'/counselor/leaves':{count:pendingLeaves,label:'请假待审批'},'/counselor/appointments':{count:pendingAppointments,label:'新增预约'},'/counselor/academic':{count:pendingAcademic,label:'学业事项待联系'}}
   useEffect(()=>{const update=()=>{reloadAppointments();reloadAcademic();reload()};window.addEventListener('focus',update);window.addEventListener('zhixing:academic-changed',update);const timer=setInterval(update,30000);update();return()=>{window.removeEventListener('focus',update);window.removeEventListener('zhixing:academic-changed',update);clearInterval(timer)}},[reloadAppointments,reloadAcademic,location.pathname])
   useEffect(()=>{const update=()=>reloadLeaves();window.addEventListener('focus',update);window.addEventListener('zhixing:leaves-changed',update);const timer=setInterval(update,30000);return()=>{window.removeEventListener('focus',update);window.removeEventListener('zhixing:leaves-changed',update);clearInterval(timer)}},[reloadLeaves])
-  const current = [...navigation, ...auxiliaryNavigation].find((item) =>
+  const current = [...auxiliaryNavigation, ...navigation].find((item) =>
     location.pathname.startsWith(item.to),
   )
   const pageName =
@@ -219,9 +226,10 @@ export function CounselorShell() {
             <span>学工事务协同</span>
           </div>
         </div>
-        <div className="workspace-nav-label">工作空间</div>
         <nav className="workspace-navigation" aria-label="辅导员主导航">
-          {navigation.map(({ to, label, icon: Icon }) => (
+          {navigationGroups.map(group => <div key={group.title}>
+            <p className="workspace-nav-group">{group.title}</p>
+            {group.items.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -230,10 +238,11 @@ export function CounselorShell() {
               <Icon size={19} strokeWidth={1.7} />
               <span>{label}</span>{reminders[to]?.count>0&&<span className="sidebar-leave-alert" aria-label={reminders[to].count+'条'+reminders[to].label}><i/>{reminders[to].count}</span>}
             </NavLink>
-          ))}
+            ))}
+          </div>)}
           <button type="button" className="workspace-tools-toggle" aria-expanded={toolsOpen}
             aria-controls="workspace-auxiliary-tools" onClick={() => setToolsOpen(open => !open)}>
-            <span>辅助工具</span><ChevronDown size={16} aria-hidden="true" />
+            <span>AI 个性化</span><ChevronDown size={16} aria-hidden="true" />
           </button>
           <div id="workspace-auxiliary-tools" className="workspace-tools-list" hidden={!toolsOpen}>
             {toolsOpen && auxiliaryNavigation.map(({ to, label, icon: Icon }) => (

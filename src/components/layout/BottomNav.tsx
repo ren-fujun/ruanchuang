@@ -22,8 +22,7 @@ const studentItems = [
 const counselorItems = [
   { to: '/counselor/home', label: '中枢', icon: LayoutDashboard },
   { to: '/counselor/tickets', label: '工单', icon: Inbox, badgeCount: true },
-  { to: '/counselor/insights', label: '洞察', icon: ChartNoAxesCombined },
-]
+  ]
 
 export function BottomNav({ role }: { role: Role }) {
   const location = useLocation()

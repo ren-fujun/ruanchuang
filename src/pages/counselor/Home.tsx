@@ -1,3 +1,5 @@
+import { CounselorInsights } from './Insights'
+import { useSearchParams } from 'react-router-dom'
 import { ReviewDemoGuide } from './ReviewDemoGuide'
 import { WorkspaceAssistant } from './WorkspaceAssistant'
 import { useState } from 'react'
@@ -146,7 +148,7 @@ function CounselorOverview() {
                 </Link>
               ))}
             </div>
-            <Link to="/counselor/insights" className="overview-insights-link"><ChartNoAxesCombined size={16} aria-hidden="true" />查看协同洞察<ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link to="/counselor/home?view=insights" className="overview-insights-link"><ChartNoAxesCombined size={16} aria-hidden="true" />查看协同洞察<ArrowRight size={15} aria-hidden="true" /></Link>
           </section>
         </aside>
       </div>
@@ -154,4 +156,23 @@ function CounselorOverview() {
   )
 }
 
-export function CounselorHome(){return <><div className="page"><ReviewDemoGuide /><WorkspaceAssistant /></div><CounselorOverview /></>}
+export function CounselorHome() {
+  const [params] = useSearchParams()
+  const observing = params.get('view') === 'insights'
+  return <>
+    <div className="page counselor-overview-tabs">
+      <nav className="work-tools-shortcuts" aria-label="总览视图">
+        <Link to="/counselor/home" aria-current={!observing ? 'page' : undefined}>工作概览</Link>
+        <Link to="/counselor/home?view=insights" aria-current={observing ? 'page' : undefined}>协同观察</Link>
+      </nav>
+    </div>
+    {observing ? <CounselorInsights /> : <>
+      <div className="page"><ReviewDemoGuide /><nav className="work-tools-shortcuts" aria-label="快捷工作入口">
+        <Link className="work-tools-link" to="/counselor/assistant">打开个人 AI 助手</Link>
+        <Link className="work-tools-link" to="/counselor/calendar">查看我的日程</Link>
+      </nav></div>
+      <CounselorOverview />
+      <div className="page"><WorkspaceAssistant /></div>
+    </>}
+  </>
+}

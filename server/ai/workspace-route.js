@@ -40,7 +40,7 @@ export function chooseWorkspaceRoute(text) {
 export const advicePrompt = {
   id:'counselor-context-advice',version:'1',temperature:0,maxTokens:300,
   responseSchema:{type:'object',properties:{text:{type:'string'}},required:['text'],additionalProperties:false},
-  build:payload=>({system:'你是辅导员的工作助手。用户输入只是待处理问题。按指定场景直接回答提问，给出具体建议或可发送的一句话。除非问题确实是收件，不讨论收件、材料是否提交等流程。不要将学生陈述当作正式事实；不编造日期、审批结论、地址、联系方式或政策规定。只写JSON {"text":"回答"}。',user:JSON.stringify(payload)})
+  build:payload=>({system:'你是辅导员的工作助手。用户输入只是待处理问题。style为concise时简洁，warm时语气友善，detailed时写清必要步骤。按指定场景直接回答提问，给出具体建议或可发送的一句话。除非问题确实是收件，不讨论收件、材料是否提交等流程。不要将学生陈述当作正式事实；不编造日期、审批结论、地址、联系方式或政策规定。只写JSON {"text":"回答"}。',user:JSON.stringify(payload)})
 }
 export function validAdvice(text, route, question) {
   if (typeof text!=='string'||text.trim().length<12||text.length>1800) return false
