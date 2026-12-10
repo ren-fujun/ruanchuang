@@ -40,7 +40,7 @@ export function BottomNav({ role }: { role: Role }) {
     /\/tickets\/[^/]+$/.test(location.pathname) ||
     location.pathname.endsWith('/new') ||
     location.pathname.endsWith('/dorm-check')
-  if (isDetail) return null
+  if (role !== 'student' && isDetail) return null
 
   const renderStudentItem = (item: (typeof studentItems)[number]) => {
     const Icon = item.icon

@@ -1,14 +1,14 @@
 import { AppointmentAdvice } from './AppointmentAdvice';
 import { AvailabilityGrid } from './AvailabilityGrid';
 import './staff-appointments.css';
-import { CalendarDays, ArrowLeft } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import "./student-appointments.css";
 import { useEffect, useRef, useState } from "react";
 import type { PortalRole } from "./config";
 import { operationId, write, type Appointment, type AppointmentBookingMode, type AppointmentCategory, type Slot } from "./api";
 import { LoadState, Panel, statusLabel, useAction, useCData } from "./ui";
 import { request } from "../../lib/api";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { AppointmentChat, useAppointmentActivity } from "./AppointmentChat";
 import { AppointmentWeek } from "./AppointmentWeek";
 import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
@@ -140,10 +140,6 @@ export function Appointments({ role, historyOnly = false }: { role: PortalRole; 
   }
   return <div className={ "c-page c-appointments" + (student ? " student-appointments" : "") }>
     {student ? <StudentPageIntro service="appointments" title={historyOnly ? "预约沟通进度" : "申请预约"} /> : <h1>{historyOnly ? "预约沟通进度" : "预约与排班"}</h1>}
-    {historyOnly && <div className="c-actions">
-      <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
-      <Link className="c-primary" to="/student/appointments">查看周课表</Link>
-    </div>}
     {!historyOnly && student && <Panel title="选择预约时段">
       <p>已开放时段有空位即可预约成功，满额自动候补，无需辅导员再次确认。</p>
       <form className="c-form" onSubmit={e => {

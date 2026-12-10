@@ -18,7 +18,7 @@ export function PersonalProfile({ student = false }: { student?: boolean }) {
   return <main className="page work-tools">
     <header className="work-tools-header">
       <div><span className="work-tools-icon"><BrainCircuit aria-hidden="true" /></span><h1>个人记忆</h1></div>
-      <Link className="work-tools-link" to={student ? '/student/assistant' : '/counselor/assistant'}>返回 AI 助手</Link>
+      {!student && <Link className="work-tools-link" to="/counselor/assistant">返回 AI 助手</Link>}
     </header>
     {profile.error && <p role="alert">{profile.error} <button onClick={profile.reload}>重试</button></p>}
     {profile.loading && !profile.data && <p role="status">正在读取个人记忆…</p>}

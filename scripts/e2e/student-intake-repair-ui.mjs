@@ -38,7 +38,7 @@ try{
  await page.getByRole('checkbox',{name:'标记为高危，请辅导员尽快查看'}).check();assert.ok(await page.getByText('如有人身危险，请立即求助，不要等待平台回复。',{exact:true}).isVisible())
  await page.screenshot({path:path.join(dir,'ticket-intake-390.png'),fullPage:true});checks.push('concise-ticket-copy-and-privacy-reminder')
  await page.goto('http://127.0.0.1:'+webPort+'/student/repairs/new')
- await page.getByRole('link',{name:'返回首页',exact:true}).waitFor();await page.getByRole('combobox',{name:/报修类型/}).selectOption('水电')
+ await page.getByRole('button',{name:'返回',exact:true}).waitFor();await page.getByRole('combobox',{name:/报修类型/}).selectOption('水电')
  assert.ok(!(await page.locator('body').innerText()).includes('预计'));assert.ok(!(await page.locator('body').innerText()).includes('（主校区）'))
  const location=page.getByLabel('报修地点',{exact:true});await location.fill('学生公寓一栋101');assert.equal(await location.evaluate(el=>el.validity.patternMismatch),true);await location.fill('本部校区学生公寓一栋101');await page.getByLabel('故障描述',{exact:true}).fill('合成故障说明：灯具无法正常照明。')
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;const ctx=c.getContext('2d');ctx.fillStyle='#315b43';ctx.fillRect(0,0,2,2);return c.toDataURL('image/png')})

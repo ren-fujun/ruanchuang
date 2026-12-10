@@ -92,7 +92,6 @@ export function CampusAssistant() {
   }
   return (
     <div className="page b-assistant">
-      <header className="student-service-header b-consult-page-header"><Link className="student-service-home" to="/student/home">返回首页</Link></header>
       <header className="b-assistant-intro">
         <span className="b-assistant-intro-icon"><MessageCircle size={25} aria-hidden="true" /><Sparkles size={14} aria-hidden="true" /></span>
         <img className="student-assistant-art" src="/student-campus/study.webp" alt="" />

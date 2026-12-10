@@ -24,7 +24,7 @@ export function PolicySearch() {
   return <main className="page work-tools">
     <header className="work-tools-header">
       <div><span className="work-tools-icon"><BookOpen aria-hidden="true" /></span><h1>政策查询</h1></div>
-      <Link className="work-tools-link" to={student ? '/student/assistant' : '/counselor/assistant'}>返回 AI 助手</Link>
+      {!student && <Link className="work-tools-link" to="/counselor/assistant">返回 AI 助手</Link>}
     </header>
     <form className="work-tools-panel work-tools-form policy-search-form" onSubmit={e => {
       e.preventDefault()

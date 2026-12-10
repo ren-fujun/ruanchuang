@@ -1,0 +1,27 @@
+.role-student .student-back-row {
+  display: flex;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  padding-block-start: 16px;
+}
+
+.role-student .student-back-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--campus-line, #cddce7);
+  border-radius: 14px;
+  background: #ffffffeb;
+  color: var(--campus-brand, #185782);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.role-student .student-back-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

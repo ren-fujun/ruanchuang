@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BottomNav } from './BottomNav'
+import { isStudentPrimaryPage, StudentBackNavigation } from './StudentBackNavigation'
 import { TrialFeedback } from '../../features/c/TrialFeedback'
 
 export function AppShell() {
@@ -24,10 +25,11 @@ export function AppShell() {
     <div className="app-stage role-student" data-service={service}>
       <main className="app-device">
         <div className="app-scroll" ref={scrollRef}>
+          <StudentBackNavigation />
           <Outlet />
           <TrialFeedback />
         </div>
-        <BottomNav role="student" />
+        {isStudentPrimaryPage(location.pathname) && <BottomNav role="student" />}
       </main>
     </div>
   )

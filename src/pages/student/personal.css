@@ -4,8 +4,6 @@
   --personal-line: #e7dfd4;
   --personal-paper: #f8f5ef;
   --personal-card: #fffdf9;
-  width: min(100%, 740px);
-  margin-inline: auto;
   background: var(--personal-paper);
   color: var(--personal-ink);
 }
@@ -31,9 +29,7 @@
   align-content: start;
   align-items: start;
   gap: 17px;
-  width: 100%;
   min-height: 0;
-  max-width: none;
   padding: 20px var(--campus-gutter) 18px;
   background: transparent;
   color: var(--campus-title);

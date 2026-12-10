@@ -4,8 +4,6 @@
   --intake-surface: #fffdf9;
   --intake-line: #e6e0d6;
   --intake-green: #405e49;
-  max-width: 760px;
-  margin-inline: auto;
   color: var(--intake-ink);
 }
 

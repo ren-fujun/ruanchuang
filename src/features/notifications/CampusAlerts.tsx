@@ -156,7 +156,7 @@ export function CampusAlertsProvider({ children }: { children: ReactNode }) {
   }
 
   async function setPush(enabled: boolean) {
-    if (!publicKey || !pushSupported()) throw new Error('此部署尚未启用后台通知。')
+    if (!publicKey || !pushSupported()) throw new Error('当前无法开启手机通知，请在消息中心查看更新。')
     if (enabled && await Notification.requestPermission() !== 'granted') {
       throw new Error('请在浏览器或安卓系统设置中允许通知。')
     }
@@ -203,7 +203,11 @@ export function AlertSettings() {
       onClick={() => void change(() => setPush(!push))}>
       <BellRing size={17} />{push ? '后台通知已开启' : '开启后台通知'}
     </button>}
-    <p>{canPush ? '锁屏提醒的声音由安卓系统通知设置控制。' : '锁屏提醒需要开通 HTTPS 后台通知。'}</p>
+    <p>{canPush
+      ? push
+        ? '可在手机的通知设置里调整提示音和锁屏显示。'
+        : '开启后按提示允许浏览器发送通知，切到其他应用时也能收到提醒。'
+      : '当前无法在锁屏时接收提醒，可在消息中心查看新消息。'}</p>
     {feedback && <p role="alert">{feedback}</p>}
   </section>
 }

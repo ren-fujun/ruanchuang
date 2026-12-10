@@ -4,7 +4,7 @@
   "paidModelCalls": 0,
   "checks": [
     "week-1-2-parity-filtering-and-unknown-weeks-separated",
-    "all-handling-home-links-top-right-and-repair-entry-left"
+    "shared-back-navigation-and-repair-entry"
   ],
-  "screenshots": ".tmp\\student-handling-ui\\run-GpLWsW"
+  "screenshots": ".tmp\\student-handling-ui\\run-ffWxAB"
 }

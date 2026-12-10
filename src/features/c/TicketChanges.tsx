@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useApi } from "../../lib/useApi";
 import type { TicketDetailData } from "../../types";
 import { operationId, write } from "./api";
@@ -24,7 +24,6 @@ export function TicketChanges() {
       : ticket.status !== "completed");
   return (
     <div className="c-page">
-      <Link className="student-progress-back" to={"/student/tickets/" + id}>← 工单进度</Link>
       <StudentPageIntro service="tickets" title={reopen ? "申请重新办理" : "补充诉求材料"} />
       <LoadState resource={resource}>
         {ticket && (

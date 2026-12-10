@@ -79,8 +79,8 @@ export function StudentProgress() {
     {
       name: "后勤报修", icon: Wrench, tone: "peach",
       to: repairsToConfirm.length ? "/student/repairs?status=awaiting_feedback" : "/student/repairs",
-      summary: summaryState(repairs, repairsToConfirm.length ? `${repairsToConfirm.length} 项待确认`
-        : repairsInProgress ? `${repairsInProgress} 项正在处理`
+      summary: summaryState(repairs, repairsToConfirm.length ? `${repairsToConfirm.length} 项待我确认`
+        : repairsInProgress ? `${repairsInProgress} 项办理中`
         : repairItems.length ? `${repairItems.length} 条报修记录` : "暂无报修记录"),
     },
     {

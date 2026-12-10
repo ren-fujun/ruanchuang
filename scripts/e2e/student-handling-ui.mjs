@@ -45,15 +45,14 @@ try{
  await page.screenshot({path:path.join(dir,'schedule-390.png'),fullPage:true})
  for(const route of ['/student/academic','/student/leaves','/student/progress/leaves','/student/appointments','/student/progress/appointments','/student/repairs','/student/tickets','/student/progress']){
   await page.goto('http://127.0.0.1:'+webPort+route)
-  const home=page.getByRole('link',{name:'返回首页',exact:true});await home.waitFor()
-  const link=await home.boundingBox();const heading=await page.locator('h1,h2').first().boundingBox()
-  assert.ok(link&&heading&&link.x>heading.x && Math.abs(link.y-heading.y)<60,'home link should be top right: '+route)
+  const back=page.getByRole('button',{name:'返回',exact:true})
+  if(route!=='/student/progress')await back.waitFor()
   if(route==='/student/leaves'){await page.getByLabel('请假原因').waitFor();assert.ok(!(await page.locator('body').innerText()).includes('本科生请假 · 由关联辅导员审批'))}
-  if(route==='/student/repairs'){const start=await page.getByRole('link',{name:'申请报修',exact:true}).boundingBox();assert.ok(start.x<link.x)}
+  if(route==='/student/repairs')await page.getByRole('link',{name:'提交报修',exact:true}).waitFor()
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow: '+route)
   await page.screenshot({path:path.join(dir,route.replaceAll('/','_')+'.png'),fullPage:true})
  }
- checks.push('all-handling-home-links-top-right-and-repair-entry-left')
+ checks.push('shared-back-navigation-and-repair-entry')
  assert.deepEqual(errors,[])
  const report={passed:true,mode:'actual-http-and-browser-isolated-fictional-data',paidModelCalls:0,checks,screenshots:path.relative(process.cwd(),dir)}
  await fs.mkdir('reports/2026-12-04',{recursive:true});await fs.writeFile('reports/2026-12-04/student-handling-ui.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report))

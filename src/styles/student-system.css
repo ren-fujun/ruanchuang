@@ -58,9 +58,16 @@ body.theme-student .sheet-panel :focus-visible {
   font-size: clamp(23px, 4.5vw, 32px);
   font-weight: 620;
 }
-.role-student .app-scroll > :is(.student-request-list, .student-personal-messages, .new-ticket-page, .page:has(> .b-leaves)) {
+/* The device sets the maximum width. Every student route uses the same inner edges. */
+.role-student .app-scroll > :is(.page, .c-page, .student-back-row) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-inline: auto;
   padding-inline: var(--campus-gutter);
 }
+.role-student .page > .b-leaves { max-width: none; }
 .role-student .app-scroll > :is(.student-request-list, .student-personal-messages, .page:has(> .b-leaves)) {
   min-height: 0;
   padding-bottom: 20px;
@@ -71,8 +78,6 @@ body.theme-student .sheet-panel :focus-visible {
   align-content: start;
   gap: 16px;
   min-width: 0;
-  max-width: 1024px;
-  margin-inline: auto;
   padding: 20px var(--campus-gutter);
 }
 
@@ -414,7 +419,6 @@ body.theme-student .toast-error .toast-icon { background: var(--coral-soft); col
 
 body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel {
   border-color: var(--campus-border);
-  border-radius: var(--campus-radius) var(--campus-radius) 0 0;
   background: var(--campus-surface);
   color: var(--campus-title);
   box-shadow: var(--campus-shadow);
@@ -426,6 +430,45 @@ body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel .prim
   color: var(--campus-brand);
 }
 body.theme-student:has(.role-student[data-service="profile"]) .sheet-panel :focus-visible { outline-color: var(--campus-brand); }
+
+/* The same dialog and keyboard controls serve the mobile sheet and desktop modal. */
+body.theme-student .sheet-panel {
+  width: 100%;
+  border-radius: var(--campus-radius) var(--campus-radius) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: var(--campus-font);
+}
+body.theme-student .sheet-panel:has(.sheet-footer) { padding-bottom: 0; }
+body.theme-student .sheet-body { min-height: 0; overscroll-behavior: contain; }
+body.theme-student .sheet-head .icon-button { min-width: 44px; min-height: 44px; }
+body.theme-student .sheet-body :is(.privacy-sheet, .help-faq, .help-contact, .department-sheet-row) strong {
+  font-size: 16px;
+}
+body.theme-student .sheet-body :is(.privacy-sheet p, .help-faq p, .help-contact small, .help-feedback,
+  .switch-sheet p, .about-sheet p, .department-sheet-row div > span) {
+  font-size: 15px;
+  line-height: 1.6;
+}
+body.theme-student .sheet-body .privacy-sheet svg { flex: none; margin-top: 2px; }
+@media (min-width: 761px) {
+  body.theme-student .sheet-layer { align-items: center; padding: 20px; }
+  body.theme-student .sheet-panel {
+    width: min(100%, 600px);
+    max-height: calc(100dvh - 40px);
+    padding: 20px 24px 0;
+    border-radius: var(--campus-radius);
+    animation: fadeIn 160ms ease-out;
+  }
+  body.theme-student .sheet-grabber { display: none; }
+  body.theme-student .sheet-head { align-items: center; }
+  body.theme-student .sheet-head h3 { font-size: 22px; }
+  body.theme-student .sheet-body { scrollbar-width: thin; padding-bottom: 24px; }
+  body.theme-student .sheet-body::-webkit-scrollbar { display: block; width: 6px; }
+  body.theme-student .sheet-footer { margin-inline: -24px; padding-inline: 24px; border-radius: 0 0 var(--campus-radius) var(--campus-radius); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-student :is(.sheet-panel, .sheet-backdrop) { animation: none; }
+}
 
 /* Student sign-in shares the brand tokens with Home and Profile. */
 .landing.student-landing {

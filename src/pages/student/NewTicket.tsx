@@ -1,6 +1,6 @@
 import { createRequestId } from '../../lib/requestId'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ChangeEvent } from 'react'
 import {
   ArrowLeft,
@@ -36,15 +36,36 @@ import { RiskBadge } from '../../components/ui'
 import './student-intake.css'
 
 const categoryOptions = [
-  { name: '宿舍生活', icon: BedDouble, tone: 'sage' },
-  { name: '校园设施', icon: Wrench, tone: 'peach' },
-  { name: '学籍教务', icon: FileText, tone: 'lilac' },
-  { name: '奖助资助', icon: GraduationCap, tone: 'yellow' },
-  { name: '心理支持', icon: HeartHandshake, tone: 'rose' },
-  { name: '安全保卫', icon: Shield, tone: 'sage' },
-  { name: '网络服务', icon: Wifi, tone: 'blue' },
-  { name: '其他', icon: MoreHorizontal, tone: 'neutral' },
+  { name: '宿舍生活', icon: BedDouble, tone: 'sage',
+    guide: '说明宿舍里遇到的情况、持续了多久，以及对生活的影响。',
+    example: '这周宿舍楼下连续几晚有噪声，影响休息，想请老师帮忙协调。' },
+  { name: '校园设施', icon: Wrench, tone: 'peach',
+    guide: '写清设施的位置、出现的问题和对使用的影响。',
+    example: '图书馆二楼东侧的饮水机今天一直不出水，请帮忙联系工作人员查看。' },
+  { name: '学籍教务', icon: FileText, tone: 'lilac',
+    guide: '说明要办理的事项、用途，以及需要办好的时间。',
+    example: '我下周实习报到需要一份盖章的在读证明，想确认去哪里办、要带什么材料。' },
+  { name: '奖助资助', icon: GraduationCap, tone: 'yellow',
+    guide: '写下申请的项目、目前办理到哪一步，以及需要确认的问题。',
+    example: '我正在准备助学金申请，系统显示还需补交材料，想确认缺哪一项。' },
+  { name: '心理支持', icon: HeartHandshake, tone: 'rose',
+    guide: '只写你愿意分享的感受，也可以直接说希望得到怎样的支持。',
+    example: '最近备考时很难放松，想和老师单独聊聊，可以帮我约个时间吗？' },
+  { name: '安全保卫', icon: Shield, tone: 'sage',
+    guide: '描述发现的情况、时间和大致位置。有眼前的危险，请立即向现场人员求助。',
+    example: '今天傍晚看到东门通道被杂物挡住，行人需要绕到车道上，希望有人协调清理。' },
+  { name: '网络服务', icon: Wifi, tone: 'blue',
+    guide: '说明在哪儿、用什么设备上网，以及连接时看到的提示。',
+    example: '今天下午在教学楼，手机能连校园网，电脑却反复跳回登录页，该怎么处理？' },
+  { name: '其他', icon: MoreHorizontal, tone: 'neutral',
+    guide: '说明想办什么事、已经问过哪里，以及还缺哪一步帮助。',
+    example: '我想借一间教室办社团例会，已经问过班委，还想确认该找哪位老师申请。' },
 ]
+
+const generalGuidance = {
+  guide: '写下你想办的事，以及希望得到的帮助。选好类型后可以查看对应示例。',
+  example: '我有一项手续快到截止时间了，还不清楚下一步该找谁，可以帮我确认吗？',
+}
 
 const locations = ['学生公寓', '图书馆', '教学楼', '线上咨询']
 const urgencyOptions = [
@@ -59,21 +80,34 @@ const formatSize = (bytes: number) => {
 }
 
 export function NewTicket() {
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  return <NewTicketForm key={searchParams.toString()} searchParams={searchParams} />
+}
+
+function NewTicketForm({ searchParams }: { searchParams: URLSearchParams }) {
+  const navigate = useNavigate()
   const { toast } = useToast()
-  const initialCategory = searchParams.get('category')
+  const requestedCategory = searchParams.get('category')
+  // 校园服务是办事指南的分类，诉求表单中归入“其他”。
+  const initialCategory = requestedCategory === '校园服务' ? '其他' : requestedCategory
   const hint = searchParams.get('hint')
   const draftKey = `zhihui_student_draft_${getToken().slice(-10) || 'guest'}`
-  const savedDraft = (() => {
-    try { return JSON.parse(localStorage.getItem(draftKey) || 'null') as { category?: string; text?: string; location?: string; urgency?: string; studentFlaggedHighRisk?: boolean } | null }
+  const [savedDraft] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(draftKey) || 'null') as { entry?: string; category?: string; text?: string; location?: string; urgency?: string; studentFlaggedHighRisk?: boolean } | null }
     catch { return null }
-  })()
+  })
+  const entry = searchParams.toString()
+  const resumingEntry = savedDraft?.entry === entry
+  const startingCategory = resumingEntry ? savedDraft?.category : initialCategory || savedDraft?.category
   const [step, setStep] = useState(1)
   const [category, setCategory] = useState(
-    categoryOptions.some((item) => item.name === initialCategory) ? initialCategory! : savedDraft?.category || '智能识别',
+    categoryOptions.find((item) => item.name === startingCategory)?.name || '智能识别',
   )
-  const [text, setText] = useState(searchParams.get('description') || savedDraft?.text || '')
+  const [text, setText] = useState(resumingEntry ? savedDraft?.text || '' : searchParams.get('description') || savedDraft?.text || '')
+  const showGuideHint = Boolean(hint && category === initialCategory)
+  const guidance = showGuideHint && requestedCategory === '校园服务'
+    ? { guide: '说明你在办理这项校园服务时遇到的具体问题，以及还需要哪一步帮助。', example: `关于“${hint}”，我已经看过办事指南，想再确认需要准备哪些材料。` }
+    : categoryOptions.find(item => item.name === category) ?? generalGuidance
   const [location, setLocation] = useState(savedDraft?.location || '')
   const [urgency, setUrgency] = useState(savedDraft?.urgency || 'normal')
   const [studentFlaggedHighRisk, setHighRisk] = useState(savedDraft?.studentFlaggedHighRisk === true)
@@ -94,9 +128,11 @@ export function NewTicket() {
 
   useEffect(() => {
     if (step === 1 && (text || location || category !== '智能识别' || urgency !== 'normal' || studentFlaggedHighRisk)) {
-      localStorage.setItem(draftKey, JSON.stringify({ category, text, location, urgency, studentFlaggedHighRisk, savedAt: Date.now() }))
+      localStorage.setItem(draftKey, JSON.stringify({ entry, category, text, location, urgency, studentFlaggedHighRisk, savedAt: Date.now() }))
+    } else if (step === 1) {
+      localStorage.removeItem(draftKey)
     }
-  }, [draftKey, category, text, location, urgency, studentFlaggedHighRisk, step])
+  }, [draftKey, entry, category, text, location, urgency, studentFlaggedHighRisk, step])
 
   useEffect(() => {
     return () => {
@@ -136,7 +172,7 @@ export function NewTicket() {
   const submitTicket = async () => {
     if (submitLock.current) return
     if (text.trim().length < 6) {
-      setError('请至少填写 6 个字，说明发生了什么和当前地点。')
+      setError('请至少填写 6 个字，说明需要什么帮助。')
       return
     }
     submitLock.current = true
@@ -229,15 +265,7 @@ export function NewTicket() {
 
   return (
     <div className="page new-ticket-page">
-      <PageHeader
-        title={step === 3 ? '提交完成' : '发起诉求'}
-        back={false}
-        right={
-          step < 3 ? (
-            <Link className="student-service-home" to="/student/home">返回首页</Link>
-          ) : undefined
-        }
-      />
+      <PageHeader title={step === 3 ? '提交完成' : '发起诉求'} />
 
       {step < 3 && (
         <div className="wizard-steps" aria-label="诉求提交步骤">
@@ -262,9 +290,10 @@ export function NewTicket() {
         <div className="wizard-body enter-up">
           <section className="wizard-intro">
             <span className="intake-intro-icon"><PencilLine size={23} aria-hidden="true" /></span>
-            <h2>诉求内容</h2><p className="intake-intro-copy">把问题和需要的帮助说清楚。</p><div className="intake-intro-tags"><span>问题现状</span><span>影响范围</span><span>期望帮助</span></div>
+            <h2>诉求内容</h2>
+            <p id="intake-writing-guide" className="intake-intro-copy" aria-live="polite">{guidance.guide}</p>
 
-            {hint && (
+            {showGuideHint && (
               <div className="hint-banner">
                 <Sparkles size={14} />
                 正在查看「{hint}」
@@ -309,7 +338,8 @@ export function NewTicket() {
                   setText(event.target.value)
                   setError('')
                 }}
-                placeholder="请说明问题现状、影响及希望获得的帮助。"
+                aria-describedby="intake-writing-guide"
+                placeholder={`例如：${guidance.example}`}
               />
               <div className="composer-tools">
                 <button
@@ -626,7 +656,7 @@ export function NewTicket() {
           </div>
 
           <div className="success-actions">
-            <button className="primary-button" onClick={() => navigate(`/student/tickets/${submitted.id}`)}>
+            <button className="primary-button" onClick={() => navigate(`/student/tickets/${submitted.id}`, { replace: true })}>
               查看办理进度
               <ArrowRight size={17} />
             </button>

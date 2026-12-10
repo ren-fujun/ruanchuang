@@ -30,10 +30,10 @@ try{
  browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});page.on('pageerror',e=>errors.push(e.message))
  await page.goto(`http://127.0.0.1:${webPort}`);await page.evaluate(token=>localStorage.setItem('zhihui_token',token),auth.token)
  await page.goto('http://127.0.0.1:'+webPort+'/student/new')
- await page.getByRole('heading',{name:'诉求内容',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'返回',exact:true}).count(),0);await page.getByRole('link',{name:'返回首页',exact:true}).waitFor()
- await page.getByText('问题现状',{exact:true}).waitFor();await page.waitForFunction(()=>{const body=document.querySelector('.wizard-body');return body&&Number(getComputedStyle(body).opacity)>.99});await page.screenshot({path:path.join(dir,'ticket-intro.png'),fullPage:true})
+ await page.getByRole('heading',{name:'诉求内容',exact:true}).waitFor();await page.getByRole('button',{name:'返回',exact:true}).waitFor()
+ await page.getByText('写下你想办的事，以及希望得到的帮助。选好类型后可以查看对应示例。',{exact:true}).waitFor();await page.waitForFunction(()=>{const body=document.querySelector('.wizard-body');return body&&Number(getComputedStyle(body).opacity)>.99});await page.screenshot({path:path.join(dir,'ticket-intro.png'),fullPage:true})
  await page.goto('http://127.0.0.1:'+webPort+'/student/assistant?new=1')
- for(const name of ['资料解读','办事指引','文件获取'])await page.getByText(name,{exact:true}).waitFor()
+ for(const name of ['AI 咨询与追问','资料解读','办事指引','查询学校资料与出处','个人记忆'])await page.getByText(name,{exact:true}).waitFor()
  const button=page.getByRole('button',{name:'新建对话',exact:true});assert.ok(await button.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16));assert.ok((await button.boundingBox()).height>=48)
  assert.ok(!(await page.getByLabel('咨询内容').getAttribute('placeholder')).includes('比如'));assert.ok(!(await page.locator('body').innerText()).includes('0 / 2000'))
  for(const width of [390,771]){await page.setViewportSize({width,height:881});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(dir,'assistant-'+width+'.png'),fullPage:true})}

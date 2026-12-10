@@ -2,7 +2,7 @@ import { createRequestId } from '../../lib/requestId'
 import {useState} from 'react';
 import './staff-records.css';
 import { LearningAgenda, StudentAcademicProgress } from "./StudentLearning";
-import { ArrowLeft, BookOpen, CalendarDays, Clock3, MapPin, TrendingUp } from "lucide-react";
+import { BookOpen, CalendarDays, Clock3, MapPin, TrendingUp } from "lucide-react";
 import "./academic-student.css";
 import { StudentSchedule } from "./StudentSchedule";
 import { Link, useSearchParams } from "react-router-dom";
@@ -29,7 +29,6 @@ function StaffAcademic({ role }: { role: PortalRole }) {
     <div className="c-page">
       <h1>学业跟进</h1>
       {!caseId&&<div className="academic-cycle-tabs" role="group" aria-label="学业记录范围"><button aria-pressed={!history} onClick={()=>setHistory(false)}>当前跟进（{all.filter(c=>!archived(c)).length}）</button><button aria-pressed={history} onClick={()=>setHistory(true)}>历史记录（{all.filter(archived).length}）</button></div>}
-      {role === "student" && <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>}
       {role === "counselor" && caseId && <Link className="c-outline" to="/counselor/academic">查看全部学业事项</Link>}
 
       {role === "student" && resource.error.includes("尚未接入") ? <Panel title="学业跟进记录暂未开放"><p>这里用于查看与你相关的课程、学业跟进状态和教务结果。目前学生端的记录展示尚未开放，暂时无法查看。</p><p>需要确认学业事项时，请联系辅导员。</p></Panel> : <LoadState resource={resource}>
@@ -59,10 +58,10 @@ function StaffAcademic({ role }: { role: PortalRole }) {
 }
 
 function StudentAcademic() {
- return <div className="c-page student-academic"><header className="sa-header"><div><h1><BookOpen size={28} aria-hidden="true"/>我的学业</h1></div><Link className="sa-back" to="/student/home"><ArrowLeft size={18} aria-hidden="true"/>返回首页</Link></header>
+ return <div className="c-page student-academic"><header className="sa-header"><div><h1><BookOpen size={28} aria-hidden="true"/>我的学业</h1></div></header>
  <StudentSchedule/>
  <LearningAgenda/><StudentAcademicProgress/></div>
 }
-export function Academic({role,historyOnly=false}:{role:PortalRole;historyOnly?:boolean}) { if(role==='student'&&historyOnly)return <div className="c-page student-academic"><header className="student-service-header"><h1><TrendingUp size={27} aria-hidden="true"/>学业帮扶进度</h1><Link className="student-service-home" to="/student/progress"><ArrowLeft size={18} aria-hidden="true"/>返回进度总览</Link></header><StudentAcademicProgress progressOnly/></div>;return role==='student'?<StudentAcademic/>:<StaffAcademic role={role}/> }
+export function Academic({role,historyOnly=false}:{role:PortalRole;historyOnly?:boolean}) { if(role==='student'&&historyOnly)return <div className="c-page student-academic"><header className="student-service-header"><h1><TrendingUp size={27} aria-hidden="true"/>学业帮扶进度</h1></header><StudentAcademicProgress progressOnly/></div>;return role==='student'?<StudentAcademic/>:<StaffAcademic role={role}/> }
 
 function ContactNote({item,refresh}:{item:AcademicCase;refresh:()=>void}){const[open,setOpen]=useState(false),[contacted,setContacted]=useState(true),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');async function save(){setBusy(true);setError('');try{await request('/b/cases/'+item.id+'/contact-note',{method:'POST',body:JSON.stringify({version:item.version,text,contacted,requestId:createRequestId()})});setText('');setOpen(false);refresh();window.dispatchEvent(new Event('zhixing:academic-changed'))}catch(e){setError(e instanceof Error?e.message:'保存失败，内容已保留')}finally{setBusy(false)}}return item.status==='completed'?null:<div className="academic-contact"><button type="button" className="academic-contact-button" onClick={()=>setOpen(!open)}>联系学生 · 记录结果</button>{open&&<div className="academic-contact-form"><div role="group" aria-label="联系结果"><button type="button" aria-pressed={contacted} onClick={()=>setContacted(true)}>已联系</button><button type="button" aria-pressed={!contacted} onClick={()=>setContacted(false)}>暂未联系上</button></div><label>关键内容<textarea maxLength={1000} value={text} onChange={e=>setText(e.target.value)} placeholder="记录学生反馈、约定或下次需要关注的事"/></label><button disabled={busy||!text.trim()} onClick={()=>void save()}>{busy?'保存中…':'保存记录'}</button>{error&&<p role="alert">{error}</p>}</div>}</div>}

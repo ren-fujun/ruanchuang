@@ -1,7 +1,6 @@
 import { createRequestId } from '../../lib/requestId'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, ClipboardList, Clock3 } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { StudentPageIntro } from '../../components/layout/StudentPageIntro'
 import type { BCall } from './Collaboration'
 import './leaves.css'
@@ -72,10 +71,6 @@ export function LeavePanel({ role, call, historyOnly = false, leaveId, studentHo
     {role === 'student' ? <StudentPageIntro service="leaves" title={historyOnly ? '请假审批进度' : '我的请假'}>
       <p>{historyOnly ? '查看审批结果和老师的处理意见。' : '填写请假时间和事由，提交给对应的审批老师。'}</p>
     </StudentPageIntro> : <h2>请假审批</h2>}
-    {role === 'student' && historyOnly && <div className="c-actions">
-      <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
-      <Link className="c-primary" to="/student/leaves">申请请假</Link>
-    </div>}
     {!historyOnly && <p>{role === 'student' ? level === 'undergraduate' ? '本科生请假 · 由所选辅导员审批' : level === 'postgraduate' ? '研究生请假 · 由所选班导师审批' : '尚未配置学生类型，请联系管理员。' : '仅展示分配给你且仍在授权范围内的申请。'}</p>}
     {error && <p role="alert">{error}</p>}
     {!loaded && !error && <p>正在加载…</p>}

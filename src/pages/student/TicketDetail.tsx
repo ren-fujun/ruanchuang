@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  ArrowLeft,
   BadgeCheck,
   BellRing,
   Check,
@@ -82,7 +81,7 @@ export function StudentTicketDetail() {
   if (error && !data) {
     return (
       <div className="page">
-        <PageHeader title="工单详情" back />
+        <PageHeader title="工单详情" />
         <EmptyState title="没有找到这张工单" body={error} action={<button className="primary-button small" onClick={reload}>重新加载</button>} />
       </div>
     )
@@ -173,9 +172,6 @@ export function StudentTicketDetail() {
     <div className="page detail-page student-request-detail">
       <section className="detail-status-hero" data-risk={ticket.risk}>
         <div className="detail-nav">
-          <button className="icon-button on-dark" onClick={() => navigate(-1)} aria-label="返回">
-            <ArrowLeft size={19} />
-          </button>
           <span>诉求编号 · {ticket.id}</span>
           <button className="icon-button on-dark" onClick={() => navigate('/student/messages')} aria-label="消息">
             <BellRing size={18} />

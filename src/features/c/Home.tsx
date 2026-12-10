@@ -20,6 +20,7 @@ import type { StudentHomeData, CounselorDashboard, Ticket } from "../../types";
 import { LoadState, Panel, statusLabel, useCData } from "./ui";
 import type { AcademicCase, Appointment, Bundle } from "./api";
 import type { PortalRole } from "./config";
+import { studentRepairLabel } from "./studentRepairStatus";
 
 const quickLinks = [
   ["home", "工作台", ClipboardList],
@@ -106,8 +107,7 @@ function RepairRows({
               {repair.repairType} · {repair.location}
             </strong>
             <small>
-              {repair.statusLabel}
-              {repair.responseOverdue ? " · 异议回应超时" : ""}
+              {studentRepairLabel(repair.status)}
             </small>
           </span>
           <span className="c-outline">查看进度</span>

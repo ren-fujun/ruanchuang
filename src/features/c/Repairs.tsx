@@ -1,11 +1,12 @@
 import { createRequestId } from '../../lib/requestId'
 import { useEffect, useRef, useState } from "react";
 import { StudentPageIntro } from "../../components/layout/StudentPageIntro";
-import { ArrowLeft, Plus, Wrench, Search, SlidersHorizontal } from "lucide-react";
+import { Wrench, Search, SlidersHorizontal } from "lucide-react";
 import "./student-repairs.css";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { request } from "../../lib/api";
 import { RepairImageGallery } from "./RepairImageGallery";
+import { studentRepairLabel, studentRepairLabels, studentRepairStage } from "./studentRepairStatus";
 import { LoadState, Panel, useAction, useCData } from "./ui";
 import type { PortalRole } from "./config";
 
@@ -59,11 +60,15 @@ export function RepairList({ role }: { role: PortalRole }) {
   const resource = useCData<{ items: Repair[] }>("/repairs");
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const filter = params.get("status") || "all";
+  const rawFilter = params.get("status") || "all";
+  // Bookmarks from the seven-status list still open the corresponding student group.
+  const filter = role === "student"
+    ? studentRepairStage(rawFilter) ?? "all"
+    : rawFilter;
   const data =
     resource.data?.items.filter(
       (r) =>
-        (filter === "all" || r.status === filter || (role === "counselor" && filter === "coordination" && r.needsCoordination)) &&
+        (filter === "all" || (role === "student" ? studentRepairStage(r.status) : r.status) === filter || (role === "counselor" && filter === "coordination" && r.needsCoordination)) &&
         (r.id + r.location + r.description + r.studentName + r.repairType).includes(
           query.trim(),
         ),
@@ -75,7 +80,6 @@ export function RepairList({ role }: { role: PortalRole }) {
       </StudentPageIntro> : <h1>报修监督</h1>}
       {role === "student" && (
         <div className="c-actions">
-          <Link className="student-progress-back" to="/student/progress">← 返回进度总览</Link>
           <Link className="c-primary" to="/student/repairs/new">提交报修</Link>
         </div>
       )}
@@ -89,7 +93,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               className="c-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="编号、地点、类型或学生"
+              placeholder={role === "student" ? "编号、地点或类型" : "编号、地点、类型或学生"}
             />
           </label>
           <label>
@@ -108,6 +112,9 @@ export function RepairList({ role }: { role: PortalRole }) {
               }}
             >
               <option value="all">全部</option>
+              {role === "student" ? Object.entries(studentRepairLabels).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              )) : <>
               {role === "counselor" && <option value="coordination">需要协调（含回应超时）</option>}
               <option value="pending_assignment">待后勤分配</option>
               <option value="processing">处理中</option>
@@ -116,6 +123,7 @@ export function RepairList({ role }: { role: PortalRole }) {
               <option value="pending_coordination">待协调</option>
               <option value="satisfied">已确认解决</option>
               <option value="coordinated_closed">协调结案</option>
+              </>}
             </select>
           </label>
         </div>}
@@ -169,12 +177,12 @@ export function RepairList({ role }: { role: PortalRole }) {
                     {r.repairType} · {r.location}
                   </strong>
                   <small>
-                    {r.studentName} · {r.statusLabel}
-                    {r.responseOverdue ? " · 异议回应超时" : ""} ·{" "}
+                    {role === "student" ? studentRepairLabel(r.status) : `${r.studentName} · ${r.statusLabel}`}
+                    {role !== "student" && r.responseOverdue ? " · 异议回应超时" : ""} ·{" "}
                     {when(r.createdAt)}
                   </small>
                 </span>
-                查看详情 →
+                {role === "student" && r.status === "awaiting_feedback" ? "确认结果" : "查看详情"} →
               </Link>
             ))
           )}
@@ -241,7 +249,7 @@ export function RepairCreate() {
                   requestId: key.current,
                 })) as { repair: Repair };
                 if (!result.repair?.id) throw Error("服务响应缺少报修编号");
-                navigate("/student/repairs/" + result.repair.id);
+                navigate("/student/repairs/" + result.repair.id, { replace: true });
               }, "报修已提交");
             }}
           >
@@ -391,7 +399,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
   const r = resource.data?.repair;
   return (
     <div className="c-page">
-      <Link to={"/" + role + "/repairs"}>← 返回报修列表</Link>
+      {role !== "student" && <Link to={"/" + role + "/repairs"}>← 返回报修列表</Link>}
       {role === "student" ? <StudentPageIntro service="repairs" title="报修进度" /> : <h1>报修进度</h1>}
       <LoadState resource={resource}>
         {r && (
@@ -399,11 +407,11 @@ export function RepairDetail({ role }: { role: PortalRole }) {
             <Panel title={r.repairType + " · " + r.location}>
               <p>报修编号：{r.id}</p>
               <p>
-                {r.statusLabel}
-                {r.responseOverdue ? " · 异议回应已超时" : ""}
+                {role === "student" ? studentRepairLabel(r.status) : r.statusLabel}
+                {role !== "student" && r.responseOverdue ? " · 异议回应已超时" : ""}
               </p>
               <div className="repair-next-step">
-                <strong>下一步</strong>
+                <strong>{role === "student" && r.terminal ? "办理结果" : "下一步"}</strong>
                 <span>{nextRepairStep(r.status)}</span>
               </div>
               {role === "student" && r.status === "pending_assignment" && (
@@ -419,7 +427,7 @@ export function RepairDetail({ role }: { role: PortalRole }) {
               <RepairImageGallery repairId={r.id} images={r.images}/>
               <p>
                 提交时间：{when(r.createdAt)} · 后勤：
-                {r.claimantName || "待后勤分配"}
+                {r.claimantName || (role === "student" ? "等待接单" : "待后勤分配")}
               </p>
               {r.result && <p>后勤处置结果：{r.result.text}</p>}
               {r.feedback && (
