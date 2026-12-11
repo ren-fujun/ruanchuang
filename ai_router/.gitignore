@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+config.local.yaml
+config.local.json

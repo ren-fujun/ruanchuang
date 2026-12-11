@@ -1,0 +1,21 @@
+# 修改此文件会在下一个 /chat 请求生效。请用环境变量注入实际密钥。
+use_adapter: auto
+workflow_version: v1_stable
+models:
+  local:
+    model: qwen-local
+    base_url: http://127.0.0.1:11434/v1
+    temperature: 0.2
+    timeout_seconds: 10
+    api_key: null
+  cloud:
+    model: deepseek-chat
+    base_url: https://api.deepseek.com/v1
+    temperature: 0.3
+    timeout_seconds: 15
+    api_key: null
+# auto 下公共任务默认走云端。启用 quick: local 可让快速任务优先走本地。
+task_routes:
+  general: cloud
+  quick: cloud
+  analysis: cloud

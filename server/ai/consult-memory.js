@@ -49,12 +49,20 @@ export function isConsultationTicket(ticket) {
   if (!ticket || EXCLUDED_CATEGORIES.has(ticket.category)) return false
   return String(ticket.location || '').includes('咨询') || CONSULT_CATEGORIES.has(ticket.category)
 }
-export const isExplicitCorrection=text=>/更正|说错|改问|换个问题|不转专业|不是[^。；\n]{1,60}(?:而是|，是)/.test(text||'') && !(/是不是|是否/.test(text||'')&&!/更正|改问|问的是|只需要咨询/.test(text||''))
+// A correction marker starts a statement. A verb inside a request (e.g. 修改表单)
+// does not replace earlier facts or strip the beginning of the question.
+export const correctionMarkers = /(?<![^，,。！？!?；;\n])\s*(?:我(?:刚才|再)?|最后)?(?:更正(?:一下)?|(?:把[^，,。！？!?；;\n]{1,24})?说错了|改问|换个问题)[，,：:]?/g
+export function isExplicitCorrection(text = '') {
+ const source = String(text || '')
+ if ([...source.matchAll(correctionMarkers)].length) return true
+ return /不转专业|不是[^。；\n]{1,60}(?:而是|，是)/.test(source) &&
+  !(/是不是|是否/.test(source) && !/问的是|只需要咨询/.test(source))
+}
 export function activeConsultationText(sources) {
  const statements=sources.filter(s=>s.kind==='student-statement')
  let effective=[]
  for(const original of statements) {
-   const markers=[...String(original.text||'').matchAll(/更正[：:]?|说错了[，：:]?|改问[：:]?|换个问题[：:]?/g)]
+   const markers=[...String(original.text||'').matchAll(correctionMarkers)]
    const statement=markers.length?{...original,text:original.text.slice(markers.at(-1).index)}:original
    if(isExplicitCorrection(statement.text)) {
      const nextFacet=consultationFacet(statement.text)

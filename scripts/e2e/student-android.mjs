@@ -156,7 +156,7 @@ try {
       await page.getByText('已提交：有空位自动预约，满额进入候补，请查看下方结果', { exact: true }).waitFor()
       await assertMobileLayout(page, device.viewport.width)
 
-      await page.getByRole('link', { name: '首页', exact: true }).tap()
+      await page.getByRole('button', { name: '返回', exact: true }).tap()
       await page.waitForURL('**/student/home')
       await page.getByRole('link', { name: 'AI 咨询与追问', exact: true }).tap()
       const composer = page.getByRole('textbox', { name: '咨询内容' })

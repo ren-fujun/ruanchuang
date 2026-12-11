@@ -63,10 +63,12 @@ import { promptVersions } from './ai/prompts.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(__dirname, '..')
-try {
-  process.loadEnvFile?.()
-} catch {
-  // .env is optional; environment variables still work.
+for (const envFile of ['.env.local', '.env']) {
+  try {
+    process.loadEnvFile?.(path.join(rootDir, envFile))
+  } catch {
+    // Local env files are optional. Inherited process variables take precedence.
+  }
 }
 const version = runtimeVersion(rootDir)
 const PORT = Number(process.env.PORT || 8787)

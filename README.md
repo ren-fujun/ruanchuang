@@ -1,6 +1,32 @@
-# 智汇中枢 · 校园诉求协同督办系统
+# 知行桥 · 校园事务协同系统
 
-## B 成员导师与 AI 交付
+## 当前答辩版本
+
+`main` 是答辩版的统一源码入口，包含学生、辅导员、教务、后勤和导师五端。现场演示可走学业帮扶结果回写、报修处置与学生确认、请假审批、预约及候补补位。辅导员工作台包含周日程、个性化辅助与独立政策查询。
+
+### 本地运行与 Android
+
+在仓库根目录执行 `npm ci`。运行 `npm run dev:api` 后，按需在其他终端运行五端启动命令。
+
+| 角色 | 命令 | 本地端口 |
+| --- | --- | --- |
+| 学生 | `npm run dev:student` | 5191 |
+| 辅导员 | `npm run dev:counselor` | 5192 |
+| 教务 | `npm run dev:academic` | 5193 |
+| 后勤 | `npm run dev:logistics` | 5194 |
+| 导师 | `npm run dev:mentor` | 5195 |
+
+`npm run build:portals` 输出五份静态前端。手机上的 Android App 是五端 WebView 入口，使用答辩电脑上的后台处理业务。已打包的 Windows 演示版从 `Start-Demo.cmd` 启动，手机安装、网络和重新构建步骤见 [Android 答辩指南](android/README.md)。
+
+### AI 与回归
+
+现场可用本地规则和匿名政策语料运行。辅导员云端草稿默认关闭，可以在服务端通过 `.env.example` 所列配置启用。独立的 [FastAPI 路由骨架](ai_router/README.md) 包含模拟适配器和人工复核队列，可单独启动。
+
+合并后主要检查 `npm run typecheck`、`npm run build:portals`、`npm run test:backend-journey`、`npm run test:appointments:e2e` 和 `npm run test:student-android`。日常开发从 `main` 开分支，成员交付先做回归，再合回主干。
+
+以下早期交付记录用于追溯功能演进。
+
+## 历史记录 · B 成员导师与 AI 交付
 
 分支 `feat/b-mentor-ai`：导师登录与学业跟进、受限协同、知识审核版本、学生追问与工单转人工。运行 `npm run demo:b`，完整接口、账号与验收见 [B 五端交付](docs/B五端交付.md)。
 
@@ -11,7 +37,7 @@ D 后勤端已在 `feat/d-logistics-workbench` 接通学生直达报修、责任
 五端独立启动命令为 `dev:student`、`dev:counselor`、`dev:academic`、`dev:logistics`、`dev:mentor`，分别使用 5191–5195 端口；当前 PowerShell 使用 `npm.cmd run <命令>`。`npm.cmd run build:portals` 生成五份独立产物。公网 HTTPS、正式账号、请假/学业协商整合和五端统一挂载仍未完成，不能把当前分支称为试用已上线。
 
 
-## 明日演示入口（2026-11-12 更新）
+## 历史记录 · 2026-11-12 演示入口
 
 当前可运行的集成版本在 **feat/counselor-neo-ui** 分支，包含学生端、已接后端的辅导员桌面/手机界面、AI 认知链路。进入仓库根目录执行 `npm run demo`，打开 http://127.0.0.1:18792 。首次运行先 `npm ci`。
 
@@ -240,7 +266,7 @@ push "说明" -NoPush     # 只提交不推送
 | POST | `/api/tickets/:id/confirm` | 学生确认办结 + 评价 |
 | GET/POST | `/api/notifications*` | 消息中心 |
 
-## 8. 已验收
+## 8. 早期版本验收记录
 
 - `npm run build` 通过。
 - Playwright 以 390 × 844 移动视口完整走查学生端、辅导员端全部页面，浏览器控制台无报错。
@@ -248,7 +274,7 @@ push "说明" -NoPush     # 只提交不推送
 - AI 认知层（B 部分）自检全部通过：`eval-b.mjs` 18/18、`drill-degrade.mjs` 35/35，GraphRAG 与风险预警演示脚本退出码均为 0。
 - 容灾验证：无 API Key、模型超时、网络不可达、脏 JSON、上游 500 五种情形下业务结论与规则基线零差异。
 
-## 9. 下一阶段建议
+## 9. 早期版本后续设想
 
 1. 增加职能部门移动端与学工/党委驾驶舱。
 2. 接入对象存储、消息推送（订阅消息 / WebSocket）与统一身份认证。

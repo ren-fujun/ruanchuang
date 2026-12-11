@@ -2,13 +2,13 @@ import {consultationPolicyTopic} from './policy-focus.js'
 import {reportedStatuses} from './reported-facts.js'
 import { consultationTask, consultationFocus } from './conversation-focus.js'
 import crypto from 'node:crypto'
-import { consultationFacet, isExplicitCorrection } from './consult-memory.js'
+import { consultationFacet, correctionMarkers, isExplicitCorrection } from './consult-memory.js'
 const MINUTE=60000
 const fields=['facet','college','grade','period','submitted','receipt','received','reviewed','approved']
 const normalized=value=>typeof value==='string'?value.normalize('NFKC').replace(/\s+/g,'').replace(/[—–]/g,'-'):value
 export function mergeFacts(previous={},text,turn=1,{collegeAliases={},now=Date.now()}={}){
  const originalText=text;text=String(text).normalize('NFKC').replace(/[—–]/g,'-').replace(/,/g,'，').replace(/;/g,'；')
- const matches=[...text.matchAll(/更正[：:]?|说错了[，：:]?|改问[：:]?|换个问题[：:]?/g)]
+ const matches=[...text.matchAll(correctionMarkers)]
  const current=(matches.length?text.slice(matches.at(-1).index):text).replace(/不是[^，。；\n]*?(?:而是|[，,]\s*(?:而是|是))/g,'是')
  const prefixFacet=matches.length&&!/改问|换个问题/.test(matches.at(-1)[0])?consultationFacet(text.slice(0,matches.at(-1).index)):null;
  const facet=consultationFacet(current)||prefixFacet,switching=facet&&previous.facet?.value&&facet!==previous.facet.value

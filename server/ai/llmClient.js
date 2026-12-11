@@ -1,4 +1,4 @@
-import { CLOUD_DRAFT_PURPOSE, counselorCloudDraftInput, counselorCloudDraftPrompt, counselorCloudDraftProvider } from './counselor-cloud-draft.js'
+import { CLOUD_DRAFT_PURPOSE, counselorCloudDraftInput, counselorCloudDraftPrompt, counselorCloudDraftProvider, counselorCloudDraftTemperature } from './counselor-cloud-draft.js'
 import { localCounselorModel } from './local-counselor-model.js'
 import { anonymousValue, competitionMode, policyPayload } from '../competition-corpus.js'
 /**
@@ -330,6 +330,7 @@ export const chatJson = async ({ prompt, payload, temperature, cacheable = true,
     const cloud = counselorCloudDraftProvider()
     Object.assign(cfg, cloud || { apiKey: '' })
     prompt = counselorCloudDraftPrompt
+    temperature = counselorCloudDraftTemperature()
     payload = counselorCloudDraftInput(payload)
   }
   if(prompt?.id==='counselor-natural-assistant'&&cfg.local)cfg.timeoutMs=20000
